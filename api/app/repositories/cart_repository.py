@@ -88,3 +88,10 @@ def available_by_product(
         )
     ).all()
     return {product_id: available for product_id, available in rows}
+
+
+def get_products(db: Session, product_ids: list[uuid.UUID]) -> dict[uuid.UUID, Product]:
+    """Produits demandés, en UNE requête (fusion du panier invité). Les identifiants inconnus sont absents."""
+    if not product_ids:
+        return {}
+    return {product.id: product for product in db.scalars(select(Product).where(Product.id.in_(product_ids)))}

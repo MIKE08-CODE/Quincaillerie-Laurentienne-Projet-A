@@ -14,7 +14,14 @@ from app.api.deps import require_roles
 from app.db.session import get_db
 from app.models import User, UserRole
 from app.schemas.auth import ErrorResponse
-from app.schemas.cart import CartItemCreate, CartItemUpdate, CartOut, CartStoreUpdate
+from app.schemas.cart import (
+    CartItemCreate,
+    CartItemUpdate,
+    CartMergeIn,
+    CartMergeOut,
+    CartOut,
+    CartStoreUpdate,
+)
 from app.services import cart_service
 
 router = APIRouter(
@@ -97,3 +104,24 @@ def update_item(
 def remove_item(item_id: uuid.UUID, user: User = Depends(client_only), db: Session = Depends(get_db)) -> dict:
     """Retire l'article et renvoie le panier à jour. L'article d'un autre client répond 404."""
     return cart_service.remove_item(db, user, item_id)
+
+
+@router.post(
+    "/merge",
+    response_model=CartMergeOut,
+    summary="Fusionner le panier invité après la connexion",
+    responses={404: {"model": ErrorResponse, "description": "Magasin inconnu (`store_not_found`)."}},
+)
+def merge(body: CartMergeIn, user: User = Depends(client_only), db: Session = Depends(get_db)) -> dict:
+    """Ajoute au panier du serveur le panier gardé sur l'appareil en mode invité (A-ORD-01).
+
+    À appeler **une fois, juste après la connexion**, puis vider le panier local.
+
+    - Produit déjà dans le panier : on garde la **plus grande** des deux quantités (au plus 20), sans
+      les additionner. Renvoyer la même fusion (p. ex. après une coupure réseau) ne change donc rien.
+    - Produit inconnu ou retiré du catalogue : ignoré et listé dans `ignored_items`; le reste est fusionné.
+    - `store_id` : appliqué seulement si aucun magasin n'est encore choisi.
+    - Au plus 50 articles, chaque produit une seule fois; aucun prix n'est accepté.
+    """
+    items = [(item.product_id, item.quantity) for item in body.items]
+    return cart_service.merge_guest_cart(db, user, items, body.store_id)

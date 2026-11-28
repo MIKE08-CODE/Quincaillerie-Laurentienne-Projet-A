@@ -173,3 +173,47 @@ def _own_item(db: Session, cart: Cart, item_id: uuid.UUID) -> CartItem:
     if item is None:
         raise NotFound("cart_item_not_found", "Article introuvable dans votre panier.")
     return item
+
+
+# ---------------------------------------------------------------------------
+# Fusion du panier invité (A-ORD-01, #71)
+# ---------------------------------------------------------------------------
+def merge_guest_cart(
+    db: Session, user: User, items: list[tuple[uuid.UUID, int]], store_id: uuid.UUID | None
+) -> dict:
+    """Fusionne le panier invité (gardé sur l'appareil) dans le panier du serveur, après la connexion.
+
+    Règles validées :
+    - F1 : produit déjà présent → quantité = max(serveur, invité), plafonnée à 20 (et non la somme) :
+      la fusion est IDEMPOTENTE si le mobile la renvoie après une coupure réseau;
+    - F2 : produit inconnu ou désactivé → ignoré et signalé dans `ignored_items`, le reste est fusionné;
+    - F3 : `store_id` appliqué seulement si le panier n'a pas encore de magasin; magasin inconnu → 404
+      et rien n'est fusionné;
+    - F6 : tout dans une seule transaction, sous le même verrou que les autres routes du panier.
+    Les doublons et la taille de la liste (F4, F5) sont déjà refusés par le schéma.
+    """
+    if store_id is not None and db.get(Store, store_id) is None:
+        raise NotFound("store_not_found", "Magasin introuvable.")
+
+    cart = _locked_cart(db, user)
+    if store_id is not None and cart.store_id is None:
+        cart.store_id = store_id
+
+    products = cart_repository.get_products(db, [product_id for product_id, _ in items])
+    ignored = []
+    for product_id, quantity in items:
+        product = products.get(product_id)
+        if product is None:
+            ignored.append({"product_id": product_id, "reason": "product_not_found"})
+            continue
+        if not product.is_active:
+            ignored.append({"product_id": product_id, "reason": "product_inactive"})
+            continue
+
+        existing = cart_repository.get_item_by_product(db, cart.id, product_id)
+        if existing is None:
+            cart_repository.add_item(db, CartItem(cart_id=cart.id, product_id=product_id, quantity=quantity))
+        else:
+            existing.quantity = min(MAX_ITEM_QUANTITY, max(existing.quantity, quantity))
+
+    return {**_commit_and_view(db, cart), "ignored_items": ignored}
