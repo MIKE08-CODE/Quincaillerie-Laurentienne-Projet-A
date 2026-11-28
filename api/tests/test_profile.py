@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models import Consent, ConsentType, UserRole
-from tests.conftest import auth_header, error_code
+from tests.conftest import PASSWORD, auth_header, error_code
 
 ME = "/api/v1/auth/me"
 
@@ -60,7 +60,7 @@ def test_empty_body_changes_nothing(client, make_user):
     [
         {"email": "pirate@example.com"},
         {"role": "admin"},
-        {"password": "Nouveau-Mot-De-Passe-77"},
+        {"password": PASSWORD},  # constante de test (conftest) : aucun secret écrit ici
         {"is_email_verified": True},
         {"first_name": None},
         {"language": None},
@@ -135,7 +135,6 @@ def test_privacy_consent_is_never_touched(client, db, make_user):
 def test_marketing_chosen_at_registration_is_visible(client, db):
     """Le choix fait à l'inscription (A-AUTH-01) est relu par GET /auth/me."""
     from app.models import User
-    from tests.conftest import PASSWORD
 
     client.post(
         "/api/v1/auth/register",
