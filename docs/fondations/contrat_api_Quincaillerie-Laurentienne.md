@@ -632,6 +632,47 @@ Des filtres supplémentaires sur `GET /products` (fourchette de prix, marque, di
 
 **Contraintes transactionnelles :** réservation de stock avec verrouillage concurrent (`SELECT ... FOR UPDATE` ou mécanisme équivalent validé), expiration et libération des réservations non payées, webhook signé et idempotent, aucune confirmation de paiement sur simple retour navigateur. Les choix d'arrondi des taxes, de clé d'idempotence et de fournisseur Stripe sont à confirmer. Les courriels de confirmation et de disponibilité (A-ORD-08, Should) sont des effets métier, non des endpoints supplémentaires obligatoires.
 
+#### 15.2.1 Machine à états des commandes (A-ORD-07) — **implémentée** (#75)
+
+Service `app/services/order_state.py` (aucune route propre : appelé par le webhook, l'expiration et les
+routes du personnel). Toute paire absente de la table est refusée (**409 `invalid_order_transition`**) ;
+un acteur sans le droit requis reçoit **403 `transition_not_allowed`** ; un client qui n'est pas le
+propriétaire reçoit **404 `order_not_found`** (IDOR, A-D4). Chaque transition ajoute une ligne à
+`order_status_history` (de, vers, `actor_id` — `null` pour le système —, heure). La commande est
+verrouillée (`SELECT … FOR UPDATE`) ; le service ne valide pas la transaction (l'appelant le fait).
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_payment
+    pending_payment --> paid : système (webhook vérifié)
+    pending_payment --> expired : système (15 min)
+    pending_payment --> cancelled : client propriétaire
+    paid --> preparing : personnel
+    paid --> cancelled : client propriétaire ou gérant
+    preparing --> ready_for_pickup : personnel
+    preparing --> cancelled : gérant
+    ready_for_pickup --> picked_up : personnel
+    ready_for_pickup --> cancelled : gérant
+    cancelled --> refunded : système (remboursement confirmé)
+```
+
+| De → vers | Acteur autorisé | Source |
+| :--- | :--- | :--- |
+| `pending_payment` → `paid` | Système | A-ORD-05 |
+| `pending_payment` → `expired` | Système | A-ORD-04, RA-A-02 |
+| `pending_payment` → `cancelled` | Client propriétaire | Abandon avant paiement |
+| `paid` → `preparing` | Personnel (commis, gérant, admin) | A-INV-05 |
+| `paid` → `cancelled` | Client propriétaire, gérant ou admin | RA-A-05, A-ORD-09 |
+| `preparing` → `ready_for_pickup` | Personnel | A-INV-05, A-PCK-01 |
+| `preparing` → `cancelled` | Gérant ou admin | RA-A-05 |
+| `ready_for_pickup` → `picked_up` | Personnel | A-PCK-03 |
+| `ready_for_pickup` → `cancelled` | Gérant ou admin | A-PCK-04 |
+| `cancelled` → `refunded` | Système | A-ORD-09 (remboursement asynchrone) |
+
+10 transitions autorisées sur 64 paires ; `picked_up`, `refunded` et `expired` sont finaux. Les retours
+après cueillette (RA-A-08, A-INV-06 : Could) ne sont pas couverts. Le contrôle du magasin du personnel
+reste dans `deps.require_store_access`, sur les routes du personnel.
+
 ### 15.3 Cueillette QR et préparation (A-PCK-01 à 04, A-INV-05)
 
 | Méthode et route | Entrée | Succès et schéma | Erreurs spécifiques | Règle métier |
