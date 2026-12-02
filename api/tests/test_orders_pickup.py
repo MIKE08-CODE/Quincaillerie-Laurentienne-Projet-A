@@ -292,7 +292,19 @@ def test_simultaneous_scans_of_the_same_code_succeed_only_once(db, world, paid_o
         statuses = sorted(pool.map(scan, range(4)))
     assert statuses == [200, 409, 409, 409]
     db.expire_all()
-    assert db.get(Inventory, (world["drill"].id, world["s1"].id)).on_hand == 8  # une seule vente
+    stock = db.get(Inventory, (world["drill"].id, world["s1"].id))
+    assert (stock.on_hand, stock.reserved) == (8, 0)  # 2 unités déduites UNE seule fois
+    sales = db.scalars(
+        select(StockMovement).where(StockMovement.order_id == order.id, StockMovement.type == "sale")
+    ).all()
+    assert [m.quantity for m in sales] == [-2]  # un seul mouvement de vente
+    picked = db.scalars(
+        select(OrderStatusHistory).where(
+            OrderStatusHistory.order_id == order.id, OrderStatusHistory.to_status == OrderStatus.PICKED_UP
+        )
+    ).all()
+    assert len(picked) == 1  # une seule transition vers picked_up
+    assert inventory_service.find_discrepancies(db) == []
 
 
 def test_lock_rereads_an_order_already_loaded_in_the_session(db, world, paid_order):
@@ -307,3 +319,25 @@ def test_lock_rereads_an_order_already_loaded_in_the_session(db, world, paid_ord
         other.commit()
     assert order_repository.get_for_update(db, stale.id).status == OrderStatus.PREPARING
     db.rollback()
+
+
+@pytest.mark.parametrize("field", ["o", "s", "e"])
+def test_any_modified_field_of_the_token_is_detected(field):
+    """Résistance aux modifications non autorisées : changer UN champ signé invalide le jeton."""
+    order_id, store_id = uuid.uuid4(), uuid.uuid4()
+    token = pickup_token.sign(order_id, store_id, datetime.now(UTC) + timedelta(days=7))
+    payload, signature = token.split(".")
+    data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    data[field] = str(uuid.uuid4()) if field in ("o", "s") else data["e"] + 86400 * 365
+    forged = base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b"=").decode() + "." + signature
+    with pytest.raises(pickup_token.PickupTokenError) as error:
+        pickup_token.verify(forged)
+    assert error.value.code == "invalid_pickup_token"
+
+
+def test_token_signed_with_another_key_is_rejected(monkeypatch):
+    """Un jeton signé avec une autre clé (p. ex. un autre déploiement) est refusé."""
+    other = pickup_token.sign(uuid.uuid4(), uuid.uuid4(), datetime.now(UTC) + timedelta(days=1))
+    monkeypatch.setattr(pickup_token, "_key", lambda: b"une-autre-cle-de-32-octets-minimum!!")
+    with pytest.raises(pickup_token.PickupTokenError):
+        pickup_token.verify(other)
