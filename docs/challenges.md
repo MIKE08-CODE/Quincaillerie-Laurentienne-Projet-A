@@ -9,7 +9,7 @@ la correction, (3) prouver la correction par un test automatisé, (4) l'explique
 | A-D1 | Survente des dernières unités (condition de course) | **Résolu au niveau du service** (#72) ; test de charge HTTP à ajouter avec `/checkout` (#73) |
 | A-D2 | Falsification de prix | En cours : panier (#70) refuse tout prix ; recalcul au paiement à démontrer avec `/checkout` (#73) |
 | A-D3 | Webhooks Stripe en double et falsifiés | À faire (#73) ; seul l'acteur système peut confirmer un paiement (#75) |
-| A-D4 | IDOR sur `/orders/{id}` et routes du personnel | À faire (#74) ; règles déjà en place dans le panier (#70) et la machine à états (#75) |
+| A-D4 | IDOR sur `/orders/{id}` et routes du personnel | **Résolu** (#74 commandes et cueillette, #99 stock du personnel) ; aussi dans le panier (#70) et la machine à états (#75) |
 | A-D5 | Injection d'invite par du contenu ingéré | Hors back-end mobile (agent RAG, L3) |
 | A-D6 | Virgule flottante et arrondi des taxes | Montants en cents entiers partout ; arrondi des taxes à documenter avec `/checkout` (#73) |
 
@@ -90,3 +90,35 @@ le profil de charge changeait.
 **À compléter avec #73 :** le cahier cite un test de charge (Locust, k6 ou script asyncio) de
 **50 paiements** simultanés. Il sera fait sur `POST /checkout` quand la route existera ; ses résultats
 seront ajoutés ici.
+
+---
+
+## A-D4 — IDOR sur les commandes et les routes du personnel
+
+**Exigence (A.10) :** le client A ne peut pas lire la commande de B (404 ou 403) ; le commis du magasin 1 ne peut pas valider une cueillette du magasin 2.
+
+### 1. Le problème
+
+Une route comme `GET /orders/{id}` qui chargerait la commande par son seul identifiant donnerait à tout client connecté la commande d'un autre, puisque les identifiants circulent : courriels, captures, historique du navigateur. Une route du personnel qui ne vérifierait que le rôle (« commis ») laisserait un commis agir sur tous les magasins.
+
+### 2. La correction
+
+- **Client** (`order_service._owned`) : la commande est chargée puis comparée au propriétaire. Une commande d'un autre client répond **404 `order_not_found`**, exactement comme une commande inexistante, pour ne pas révéler qu'elle existe. Le code QR suit la même règle.
+- **Personnel** (`deps.ensure_store_access`) : le magasin de la ressource (commande, comptoir, stock) est comparé aux affectations du membre du personnel, relues en base à chaque requête. Un autre magasin répond **403 `store_access_denied`**.
+- **Cueillette :** même avec un code QR valide, une commande d'un autre magasin est refusée (**409 `wrong_store`**, avec le nom du bon magasin), car le jeton porte un identifiant de magasin signé.
+
+### 3. La preuve (tests automatisés)
+
+| Test | Fichier | Vérifie |
+|---|---|---|
+| `test_a_d4_client_cannot_read_another_clients_order` | `test_orders_pickup.py` | Bob → 404 sur la commande et le QR d'Alice ; sa liste est vide |
+| `test_a_d4_staff_of_another_store_cannot_prepare_or_list` | `test_orders_pickup.py` | Commis du magasin 2 → 403 sur la préparation et la liste du magasin 1 |
+| `test_clerk_cannot_validate_at_a_counter_outside_his_store` | `test_orders_pickup.py` | Commis du magasin 1 au comptoir du magasin 2 → 403 |
+| `test_order_of_another_store_is_refused_with_a_clear_message` | `test_orders_pickup.py` | QR valide présenté au mauvais magasin → 409 `wrong_store`, commande inchangée |
+| `test_staff_of_store_1_cannot_read_store_2` (×3 routes) | `test_staff_inventory.py` (#99) | Stock, mouvements et réconciliation d'un autre magasin → 403 |
+| `test_cannot_touch_another_clients_item` | `test_cart.py` (#70) | Article du panier d'un autre client → 404 |
+
+### 4. Défaut trouvé en cours de route
+
+Le test de quatre cueillettes simultanées du même code a révélé que `order_repository.get_for_update` renvoyait l'objet déjà chargé dans la session, **sans relire** la ligne verrouillée. Les quatre lectures réussissaient. La correction (`populate_existing=True`) fait relire la ligne : une seule cueillette réussit, les trois autres reçoivent 409 `already_picked_up`. Un test de non-régression le garantit.
+

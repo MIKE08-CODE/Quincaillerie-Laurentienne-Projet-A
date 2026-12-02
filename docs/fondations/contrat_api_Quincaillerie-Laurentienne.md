@@ -507,7 +507,7 @@ Elles proviennent de la liste A.7. Les jalons suivent la portée de L2 et de L3 
 | `POST /cart/items`, `DELETE /cart/items/{id}` | Client | A-ORD-01, RA-A-07 | Ajouter ou retirer un article (quantité de 1 à 20\) — **implémenté**, plus `PATCH /cart/items/{id}` (#70) |
 | `POST /checkout` | Client | A-ORD-03, A-ORD-04 | Recalcul des prix, réservation du stock, intention de paiement |
 | `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent |
-| `GET /orders`, `GET /orders/{id}` | Client (propriétaire) | A-ORD-07 | Historique et détail des commandes |
+| `GET /orders`, `GET /orders/{id}` | Client (propriétaire) | A-ORD-07 | Historique et détail des commandes — **implémenté** (#74) ; autre client → 404 |
 | `GET /orders/{id}/pickup-qr` | Client (propriétaire) | A-PCK-01 | Jeton de cueillette signé pour le code QR |
 | `GET /staff/orders?store=` | Commis ou gérant (son magasin) | A-INV-05 | Commandes à préparer |
 | `POST /staff/orders/{id}/ready` | Commis ou gérant (son magasin) | A-INV-05, A-ORD-07 | Marquer la commande prête |
@@ -677,10 +677,10 @@ reste dans `deps.require_store_access`, sur les routes du personnel.
 
 | Méthode et route | Entrée | Succès et schéma | Erreurs spécifiques | Règle métier |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET /orders/{id}/pickup-qr` | UUID | 200 `PickupQrOut` | 404, 409 | Commande propre au client, prête à récupérer |
-| `GET /staff/orders` | `store` (UUID), `page`, `size`, `status` (proposé) | 200 `Page[StaffOrderSummary]` | 403 | Magasin autorisé du membre du personnel |
-| `POST /staff/orders/{id}/ready` | UUID | 200 `StaffOrderSummary` | 403, 404, 409 | Transition autorisée vers `ready_for_pickup` |
-| `POST /staff/pickups/validate` | `PickupValidationIn` | 200 `PickupValidationOut` | 400, 403, 404, 409 | QR signé/expirant, magasin conforme, usage unique atomique |
+| `GET /orders/{id}/pickup-qr` | UUID | 200 `PickupQrOut` | 404, 409 | Commande propre au client, prête à récupérer — **implémenté** (#74), jeton identique à chaque appel, valable 7 jours |
+| `GET /staff/orders` | `store_id` (UUID), `page`, `size`, `status` | 200 `Page[StaffOrderOut]` | 403, 404, 422 | Magasin autorisé du membre du personnel — **implémenté** (#74) ; client affiché « prénom + initiale » |
+| `POST /staff/orders/{id}/ready` | UUID | 200 `StaffOrderOut` | 403, 404, 409 | Transition autorisée vers `ready_for_pickup` — **implémenté** (#74), plus `POST /staff/orders/{id}/prepare` (`paid → preparing`) |
+| `POST /staff/pickups/validate` | `PickupValidationIn` (+ `store_id` du comptoir) | 200 `PickupValidationOut` | 400, 403, 404, 409, 422, 429 | QR signé/expirant, magasin conforme, usage unique atomique — **implémenté** (#74) : `wrong_store`, `already_picked_up`, `order_not_ready`, `invalid_pickup_token`, `pickup_token_expired` ; vente enregistrée au grand livre |
 
 | Schéma | Champs et types | Contraintes / notes |
 | :--- | :--- | :--- |
