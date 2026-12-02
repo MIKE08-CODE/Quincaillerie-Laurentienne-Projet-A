@@ -225,5 +225,31 @@
       "body": "Adresse de contact : À compléter."
     }
   },
+  "chat": {
+    "open": "Conseiller Laurentien",
+    "close": "Fermer",
+    "title": "Conseiller Laurentien",
+    "intro": "Bonjour! Posez une question sur nos politiques (retours, garantie, cueillette) ou demandez un conseil sur un produit ou un projet.",
+    "privacy": "N'écrivez aucun renseignement personnel (adresse, téléphone, numéro de carte). Le prix et la disponibilité se trouvent sur la fiche de chaque produit.",
+    "label": "Votre question au conseiller",
+    "placeholder": "Ex. : Puis-je retourner une perceuse ouverte?",
+    "send": "Envoyer",
+    "clear": "Effacer la conversation",
+    "thinking": "Le conseiller cherche dans nos documents…",
+    "you": "Vous",
+    "agent": "Conseiller",
+    "sources": "Sources :",
+    "helpful": "Utile",
+    "notHelpful": "Pas utile",
+    "thanks": "Merci pour votre avis.",
+    "errors": {
+      "rate_limited": "Trop de questions en peu de temps. Réessayez dans une minute.",
+      "unavailable": "Le conseiller n'est pas encore disponible. Téléphonez à votre magasin pour toute question.",
+      "invalid": "Votre question est vide ou trop longue (1000 caractères au plus).",
+      "network": "Le serveur est injoignable. Vérifiez votre connexion, puis réessayez.",
+      "generic": "Une erreur est survenue. Réessayez plus tard.",
+      "feedback": "Votre avis n'a pas pu être enregistré."
+    }
+  },
   "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle."
 }
