@@ -57,11 +57,23 @@ Le workflow `mobile-ci` exécute les types, les tests, le bundle Android et `npm
 
 **Audit ciblé, sans exception globale** (`scripts/audit-check.mjs`) : le contrôle échoue sur toute
 vulnérabilité élevée ou critique et sur tout avis non documenté. Deux avis **modérés** sont tolérés
-nommément, jusqu'au **2026-12-21** (date de réévaluation obligatoire) : `glob` GHSA-3g3m-2fjr-6pw4 et
-`minimatch` GHSA-g3hv-75wg-m249, présents dans l'outillage en ligne de commande d'Expo et de Jest, qui
+nommément, jusqu'au **2026-12-21** (date de réévaluation obligatoire) : `glob` GHSA-3g3m-2fjr-6pw4,
+`minimatch` GHSA-g3hv-75wg-m249, `glob` GHSA-qxr8-q827-836c et `minimatch` GHSA-c859-jr93-m5j4, présents dans l'outillage en ligne de commande d'Expo et de Jest, qui
 n'est pas embarqué dans l'application installée. Réévaluation du 2026-11-21 : aucune version d'Expo SDK
 58 ne les corrige ; npm ne propose qu'une rétrogradation vers Expo 52 ou des montées majeures de `glob`
 et `minimatch` dans les dépendances d'Expo, écartées sans validation.
+
+Réévaluation du 2026-12-02 (avis publiés le 2026-12-01) :
+
+- `cross-spawn` GHSA-ghv9-86vm-4v8m (**critique**, injection de commande sous Windows) : **corrigé**, 7.0.6 →
+  7.1.2 dans la plage déjà déclarée par Expo et Jest (`^7.0.x`), sans montée majeure ni `npm audit fix --force`.
+- `glob` GHSA-qxr8-q827-836c (modéré) : seule la version majeure 14.0.6 le corrige, et Jest 30.5.2 (dernière
+  version) exige `glob ^13.0.6` ; ajouté aux exceptions nommées, avec la même date de réévaluation. Il ne
+  touche que l'outillage de test (dépendance de développement).
+- `node-forge` GHSA-w73w-hhm4-q25p (faible) : **corrigé**, 1.4.3 → 1.4.4 dans la plage déclarée par Expo
+  (`^1.4.0`).
+- `minimatch` GHSA-c859-jr93-m5j4 (modéré) : corrigé seulement en 11.0.8 (majeure) ; les versions installées
+  (9.0.9, 10.2.6) sont les dernières de leur branche, exigées par Expo et Jest ; ajouté aux exceptions nommées.
 
 **Non vérifié dans ce dépôt** : exécution sur un appareil ou un émulateur (aucun émulateur dans
 l'environnement de développement utilisé) ; la compilation du bundle Android et l'appel de l'API réelle
