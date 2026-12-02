@@ -13,6 +13,12 @@ import { execFileSync } from "node:child_process";
 const ALLOWED = new Map([
   ["GHSA-3g3m-2fjr-6pw4", "glob : contournement de l'annulation par AbortSignal (modérée)"],
   ["GHSA-g3hv-75wg-m249", "minimatch : déni de service par amplification de motifs (modérée)"],
+  // Ajouté le 2026-12-02 : publié le 2026-12-01, corrigé seulement en glob 14.0.6 (majeure). Jest 30.5.2
+  // (dernière version) exige glob ^13.0.6 : aucune version compatible ne le corrige. Outillage de test, dev.
+  ["GHSA-qxr8-q827-836c", "glob : motifs `ignore` sans limite d'expansion des accolades (modérée)"],
+  // Ajouté le 2026-12-02 : publié le 2026-12-01, corrigé seulement en minimatch 11.0.8 (majeure); les versions
+  // installées (9.0.9, 10.2.6) sont les dernières de leur branche, exigées par Expo et Jest (^9 / ^10).
+  ["GHSA-c859-jr93-m5j4", "minimatch : escape() ne correspond pas exactement au texte littéral (modérée)"],
 ]);
 const REVIEW_BY = "2026-12-21"; // réévaluer au plus tard à cette date (mise à jour d'Expo)
 
