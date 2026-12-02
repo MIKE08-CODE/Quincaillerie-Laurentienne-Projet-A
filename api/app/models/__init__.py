@@ -9,6 +9,7 @@ from app.models.catalog import Brand, Category, Product, ProductImage
 from app.models.consent import Consent, ConsentType
 from app.models.inventory import PHYSICAL_MOVEMENT_TYPES, Inventory, StockMovement, StockMovementType
 from app.models.order import Cart, CartItem, Order, OrderItem, OrderStatus, OrderStatusHistory, PaymentEvent
+from app.models.rag import DocumentChunk, RagDocument
 from app.models.store import StaffAssignment, Store
 from app.models.user import STAFF_ROLES, User, UserRole
 
@@ -21,6 +22,7 @@ __all__ = [
     "Category",
     "Consent",
     "ConsentType",
+    "DocumentChunk",
     "Inventory",
     "OneTimeToken",
     "OneTimeTokenPurpose",
@@ -31,6 +33,7 @@ __all__ = [
     "PaymentEvent",
     "Product",
     "ProductImage",
+    "RagDocument",
     "RefreshToken",
     "StaffAssignment",
     "StockMovement",
