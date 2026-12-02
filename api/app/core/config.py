@@ -100,6 +100,13 @@ class Settings(BaseSettings):
     # relais y AJOUTENT des adresses, si bien que sa première valeur peut être inventée par le client.
     client_ip_header: str = ""
 
+    # --- Paiements Stripe, MODE TEST seulement (A.2.2, A-ORD-05; ADR-012) ---
+    # Les paiements sont actifs seulement si la clé secrète ET le secret du webhook sont configurés.
+    # Une clé « live » (sk_live_, pk_live_) est refusée au démarrage : aucun paiement réel.
+    stripe_secret_key: SecretStr | None = None
+    stripe_webhook_secret: SecretStr | None = None
+    stripe_publishable_key: str = ""
+
     @property
     def effective_email_backend(self) -> str:
         if self.email_backend is not None:
@@ -157,6 +164,28 @@ class Settings(BaseSettings):
             raise ValueError("CLOUDINARY_FOLDER doit être un nom de dossier simple.")
         self.cloudinary_cloud_name = self.cloudinary_cloud_name.strip()
         return self
+
+    @model_validator(mode="after")
+    def _check_stripe_settings(self) -> "Settings":
+        secret = self.stripe_secret_key.get_secret_value().strip() if self.stripe_secret_key else ""
+        if secret and not secret.startswith("sk_test_"):
+            raise ValueError(
+                "STRIPE_SECRET_KEY doit être une clé de TEST (sk_test_…) : paiements réels exclus."
+            )
+        if self.stripe_publishable_key and not self.stripe_publishable_key.startswith("pk_test_"):
+            raise ValueError("STRIPE_PUBLISHABLE_KEY doit être une clé de TEST (pk_test_…).")
+        hook = self.stripe_webhook_secret.get_secret_value().strip() if self.stripe_webhook_secret else ""
+        if hook and not hook.startswith("whsec_"):
+            raise ValueError("STRIPE_WEBHOOK_SECRET doit commencer par whsec_.")
+        if not secret:
+            self.stripe_secret_key = None
+        if not hook:
+            self.stripe_webhook_secret = None
+        return self
+
+    @property
+    def payments_enabled(self) -> bool:
+        return self.stripe_secret_key is not None and self.stripe_webhook_secret is not None
 
     @model_validator(mode="after")
     def _check_production_safety(self) -> "Settings":
