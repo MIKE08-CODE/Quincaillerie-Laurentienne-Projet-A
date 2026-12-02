@@ -84,6 +84,9 @@ def _payment_succeeded(db: Session, event_id: str, intent: dict, client: StripeC
         return "amount_mismatch"
     if order.status == OrderStatus.PENDING_PAYMENT:
         order_state.transition(db, order.id, OrderStatus.PAID, order_state.SYSTEM)
+        from app.services.checkout_service import clear_cart_after_payment  # évite une importation circulaire
+
+        clear_cart_after_payment(db, order)
         return "paid"
     if order.status in LATE_STATUSES:
         if client is None:

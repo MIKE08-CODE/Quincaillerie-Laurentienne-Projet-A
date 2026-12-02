@@ -6,12 +6,12 @@ la correction, (3) prouver la correction par un test automatisé, (4) l'explique
 
 | Défi | Sujet | État |
 |---|---|---|
-| A-D1 | Survente des dernières unités (condition de course) | **Résolu au niveau du service** (#72) ; test de charge HTTP à ajouter avec `/checkout` (#73) |
-| A-D2 | Falsification de prix | En cours : panier (#70) refuse tout prix ; recalcul au paiement à démontrer avec `/checkout` (#73) |
-| A-D3 | Webhooks Stripe en double et falsifiés | À faire (#73) ; seul l'acteur système peut confirmer un paiement (#75) |
+| A-D1 | Survente des dernières unités (condition de course) | **Résolu** : service (#72) et test de charge HTTP de 50 paiements simultanés (#73) |
+| A-D2 | Falsification de prix | **Résolu** : le panier (#70) refuse tout prix ; `/checkout` (#73) ignore un total forgé et relit les prix en base (tests `test_a_d2_*`) |
+| A-D3 | Webhooks Stripe en double et falsifiés | **Résolu** (#73) : signature HMAC vérifiée (400), rejeu et livraisons simultanées traités une fois (`test_stripe_webhook.py`) |
 | A-D4 | IDOR sur `/orders/{id}` et routes du personnel | À faire (#74) ; règles déjà en place dans le panier (#70) et la machine à états (#75) |
 | A-D5 | Injection d'invite par du contenu ingéré | Hors back-end mobile (agent RAG, L3) |
-| A-D6 | Virgule flottante et arrondi des taxes | Montants en cents entiers partout ; arrondi des taxes à documenter avec `/checkout` (#73) |
+| A-D6 | Virgule flottante et arrondi des taxes | **Résolu** (#73) : cents entiers et `Decimal` ; TPS et TVQ calculées sur le sous-total après rabais, arrondies au cent, la demie vers le haut (ADR-012, `test_pricing.py`) |
 
 ---
 
@@ -87,6 +87,10 @@ le profil de charge changeait.
 | Libérations simultanées → une seule | `test_concurrent_releases_release_only_once` |
 | Exécution en CI | Workflow `api-ci` (PostgreSQL 16 réel) sur la PR de #72 |
 
-**À compléter avec #73 :** le cahier cite un test de charge (Locust, k6 ou script asyncio) de
-**50 paiements** simultanés. Il sera fait sur `POST /checkout` quand la route existera ; ses résultats
-seront ajoutés ici.
+**Test de charge HTTP (#73, partie 2) :** `test_a_d1_fifty_concurrent_http_checkouts_for_five_units` (`api/tests/test_checkout.py`) lance **50 requêtes `POST /api/v1/checkout` simultanées** : 50 clients distincts, 50 threads synchronisés par une barrière, une connexion PostgreSQL réelle par requête, sur 5 unités. Résultat vérifié :
+- **exactement 5 réponses 201** et 45 réponses 409 `insufficient_stock` ;
+- stock : en main 5, réservé 5, donc aucune survente ;
+- 5 commandes `pending_payment` ;
+- `find_discrepancies` vide.
+
+Ce test s'exécute contre la base de test isolée et dans la CI, **jamais contre la production**.

@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 
-from app.api.v1.routers import admin_catalog, auth, cart, catalog, webhooks
+from app.api.v1.routers import admin_catalog, auth, cart, catalog, checkout, webhooks
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.rate_limit import limiter
@@ -185,6 +185,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_catalog.router, prefix=API_V1_PREFIX)
     app.include_router(cart.router, prefix=API_V1_PREFIX)
     app.include_router(webhooks.router, prefix=API_V1_PREFIX)
+    app.include_router(checkout.router, prefix=API_V1_PREFIX)
 
     return app
 
