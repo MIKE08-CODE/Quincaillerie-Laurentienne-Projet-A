@@ -100,6 +100,19 @@ class Settings(BaseSettings):
     # relais y AJOUTENT des adresses, si bien que sa première valeur peut être inventée par le client.
     client_ip_header: str = ""
 
+    # --- Agent « Conseiller Laurentien » : RAG v1 (§7.1, ADR-011) ---
+    # Vectorisation des documents et des questions :
+    #   "openai"   : API OpenAI (clé fournie, §4.1), seul choix sémantique, obligatoire en production;
+    #   "hashing"  : vectoriseur LOCAL déterministe (mots hachés), sans réseau : développement et tests
+    #                seulement, interdit en production (non sémantique);
+    #   "disabled" : RAG désactivé (défaut en production tant qu'aucune clé n'est fournie).
+    # Par défaut : "hashing" en développement et en test, "disabled" en production.
+    rag_embedding_backend: Literal["disabled", "hashing", "openai"] | None = None
+    openai_api_key: SecretStr | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_embedding_model: str = "text-embedding-3-small"
+    rag_top_k: int = Field(default=5, ge=1, le=20)  # nombre de fragments récupérés (§7.1, étape 3)
+
     @property
     def effective_email_backend(self) -> str:
         if self.email_backend is not None:
@@ -111,6 +124,12 @@ class Settings(BaseSettings):
         if self.image_storage_backend is not None:
             return self.image_storage_backend
         return "memory" if self.app_env == "test" else "disabled"
+
+    @property
+    def effective_rag_embedding_backend(self) -> str:
+        if self.rag_embedding_backend is not None:
+            return self.rag_embedding_backend
+        return "disabled" if self.app_env == "production" else "hashing"
 
     @property
     def is_production(self) -> bool:
@@ -159,6 +178,21 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _check_rag_settings(self) -> "Settings":
+        if self.effective_rag_embedding_backend != "openai":
+            return self
+        if self.openai_api_key is None or not self.openai_api_key.get_secret_value().strip():
+            raise ValueError("OPENAI_API_KEY est obligatoire avec RAG_EMBEDDING_BACKEND=openai.")
+        if not re.fullmatch(
+            r"https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._/-]*)?", self.openai_base_url
+        ):
+            raise ValueError("OPENAI_BASE_URL doit être une adresse https simple.")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", self.openai_embedding_model):
+            raise ValueError("OPENAI_EMBEDDING_MODEL doit être un nom de modèle simple.")
+        self.openai_base_url = self.openai_base_url.rstrip("/")
+        return self
+
+    @model_validator(mode="after")
     def _check_production_safety(self) -> "Settings":
         """Bloque le démarrage en production si la configuration n'est pas sécuritaire."""
         if not self.is_production:
@@ -169,6 +203,8 @@ class Settings(BaseSettings):
             )
         if self.effective_image_storage_backend == "memory":
             raise ValueError("IMAGE_STORAGE_BACKEND=memory interdit en production (images perdues).")
+        if self.effective_rag_embedding_backend == "hashing":
+            raise ValueError("RAG_EMBEDDING_BACKEND=hashing interdit en production (non sémantique).")
         key = self.secret_key.get_secret_value()
         if key.lower() in _PLACEHOLDER_SECRETS or len(key) < 32:
             raise ValueError("SECRET_KEY doit être une valeur aléatoire d'au moins 32 caractères.")
