@@ -27,6 +27,8 @@ NEW_TABLES = {
     "payment_events",
     "rag_documents",
     "document_chunks",
+    "chat_sessions",
+    "chat_messages",
 }
 
 
