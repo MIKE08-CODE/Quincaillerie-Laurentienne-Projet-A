@@ -6,6 +6,7 @@ ne détecte que les tables dont le modèle a été importé.
 
 from app.models.auth_token import OneTimeToken, OneTimeTokenPurpose, RefreshToken
 from app.models.catalog import Brand, Category, Product, ProductImage
+from app.models.chat import ChatMessage, ChatSession
 from app.models.consent import Consent, ConsentType
 from app.models.inventory import PHYSICAL_MOVEMENT_TYPES, Inventory, StockMovement, StockMovementType
 from app.models.order import Cart, CartItem, Order, OrderItem, OrderStatus, OrderStatusHistory, PaymentEvent
@@ -20,6 +21,8 @@ __all__ = [
     "Cart",
     "CartItem",
     "Category",
+    "ChatMessage",
+    "ChatSession",
     "Consent",
     "ConsentType",
     "DocumentChunk",

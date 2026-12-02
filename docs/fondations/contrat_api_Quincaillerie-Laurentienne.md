@@ -716,8 +716,8 @@ reste dans `deps.require_store_access`, sur les routes du personnel.
 | :--- | :--- | :--- | :--- | :--- |
 | `GET /me` | Aucune | 200 `ProfileOut` | 401 | Profil du titulaire |
 | `PUT /me` | `ProfileUpdateIn` | 200 `ProfileOut` | 401, 422 | Champs modifiables limités |
-| `POST /chat/messages` | `ChatMessageIn` | 200 `ChatMessageOut` proposé | 422, 429, 503 | Réponse fondée sur la base documentaire; absence de réponse fiable signalée |
-| `POST /chat/feedback` | `ChatFeedbackIn` | 201 `ChatFeedbackOut` proposé | 404, 422, 429 | Retour utilisateur, aucune donnée personnelle superflue |
+| `POST /chat/messages` | `ChatMessageIn` | 200 `ChatMessageOut` | 422, 429, 503 | Réponse fondée sur la base documentaire; absence de réponse fiable signalée — **implémenté** (#96), public, 10 par minute |
+| `POST /chat/feedback` | `ChatFeedbackIn` | **204** (sans corps) | 404, **409**, 422, 429 | Retour utilisateur, aucune donnée personnelle superflue — **implémenté** (#96) : une seule rétroaction par message |
 
 | Schéma | Champs et types | Contraintes / notes |
 | :--- | :--- | :--- |
@@ -728,6 +728,15 @@ reste dans `deps.require_store_access`, sur les routes du personnel.
 | `ChatMessageOut` | `session_id: uuid`, `message_id: uuid`, `answer: string`, `sources: ChatSourceOut[]`, `grounded: boolean` | `grounded` proposé; réponse de repli si information non trouvée |
 | `ChatFeedbackIn` | `message_id: uuid`, `rating: integer`, `comment: string|null` | Échelle de notation à approuver |
 | `ChatFeedbackOut` | `id: uuid`, `received: boolean` | Aucun contenu sensible retourné |
+
+**Écarts de l'implémentation (#96) avec les schémas proposés ci-dessus :**
+
+- `ChatMessageIn` : `message` de 1 à 1 000 caractères ; `language` vaut `fr` (défaut) ou `en` ; tout autre champ est refusé (422).
+- `ChatMessageOut` ajoute `status` : `answered`, `insufficient` (« je ne sais pas »), `refused` (hors portée ou détournement), `safety` (professionnel recommandé) ou `redirect` (prix ou stock : voir la fiche produit). `grounded` vaut `true` seulement pour `answered`.
+- `ChatSourceOut` : `title`, `source_path`, `category` (chemin du document dans `/rag/sources`).
+- `ChatFeedbackIn` : `helpful: boolean` (utile / pas utile, §7.1 étape 7) au lieu d'une note sur une échelle ; aucun commentaire libre, pour ne pas recueillir de données personnelles. Réponse **204** ; seconde rétroaction → 409 `feedback_already_given`.
+- Sessions **anonymes** ; question enregistrée **après masquage** des courriels, téléphones et numéros de carte ; aucune question dans les journaux.
+- 503 `rag_unavailable` tant que le RAG n'est pas activé (aucune clé OpenAI configurée).
 
 Le flux de réponse en continu (*streaming*) n'est **pas spécifié** dans le contrat source : s'il est retenu, définir explicitement un endpoint, son type de contenu (`text/event-stream` par exemple), les événements et la gestion des erreurs. Ne pas supposer qu'il existe.
 

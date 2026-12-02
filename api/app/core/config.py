@@ -112,6 +112,10 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_embedding_model: str = "text-embedding-3-small"
     rag_top_k: int = Field(default=5, ge=1, le=20)  # nombre de fragments récupérés (§7.1, étape 3)
+    # Génération (§7.1, étape 4) : modèle de clavardage OpenAI, et similarité cosinus minimale d'un passage
+    # pour qu'il serve de contexte (en dessous : « je ne sais pas » plutôt qu'une invention).
+    openai_chat_model: str = "gpt-4o-mini"
+    rag_min_score: float = Field(default=0.25, ge=0.0, le=1.0)
 
     @property
     def effective_email_backend(self) -> str:
@@ -189,6 +193,8 @@ class Settings(BaseSettings):
             raise ValueError("OPENAI_BASE_URL doit être une adresse https simple.")
         if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", self.openai_embedding_model):
             raise ValueError("OPENAI_EMBEDDING_MODEL doit être un nom de modèle simple.")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", self.openai_chat_model):
+            raise ValueError("OPENAI_CHAT_MODEL doit être un nom de modèle simple.")
         self.openai_base_url = self.openai_base_url.rstrip("/")
         return self
 
