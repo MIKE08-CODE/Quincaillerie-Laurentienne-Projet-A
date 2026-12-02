@@ -17,8 +17,15 @@ def get_for_update(db: Session, order_id: uuid.UUID) -> Order | None:
 
     Deux transitions simultanées sur la même commande s'exécutent ainsi l'une après l'autre : la
     seconde relit le statut déjà modifié par la première.
+
+    `populate_existing` : si la commande était DÉJÀ chargée dans la session (lecture avant la transition),
+    SQLAlchemy renverrait sinon l'objet en mémoire avec son ancien statut, sans relire la ligne verrouillée.
+    Défaut révélé par le test de cueillettes simultanées (#74) : 4 lectures du même code réussissaient.
     """
-    return db.scalars(select(Order).where(Order.id == order_id).with_for_update()).first()
+    stmt = (
+        select(Order).where(Order.id == order_id).with_for_update().execution_options(populate_existing=True)
+    )
+    return db.scalars(stmt).first()
 
 
 def add_history(db: Session, entry: OrderStatusHistory) -> OrderStatusHistory:

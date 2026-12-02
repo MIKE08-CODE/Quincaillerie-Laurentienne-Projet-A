@@ -43,3 +43,4 @@ PASSWORD_FORGOT_LIMIT = "5/minute"  # noqa: S105 — une limite, pas un mot de p
 TOKEN_SUBMIT_LIMIT = "10/minute"  # noqa: S105 — courriel, réinitialisation, codes MFA  # nosec B105
 REFRESH_LIMIT = "30/minute"
 PUBLIC_READ_LIMIT = "120/minute"  # lecture publique du catalogue (contrat §5)
+PICKUP_VALIDATE_LIMIT = "30/minute"  # comptoir : freine la devinette numéro + nom (contrat §15.3)
