@@ -60,3 +60,15 @@ Chaque réunion donne ensuite un fichier `docs/meetings/AAAA-MM-JJ-type.md` (gab
 | Mobile | … | … | … | … |
 | Web | … | … | … | … |
 | Bureau | … | … | … | … |
+
+## Sprints 4 à 6 (L2)
+
+À compléter avec les traces effectivement détenues par l’équipe. L’historique des issues et des PR sert à pointer les preuves techniques. Les heures, réunions, contributions et décisions ne se déduisent pas des commits.
+
+| Sprint | Dates réelles et participants | Objectifs, issues, résultats et avancement | Heures et sources | Risques, revue et rétrospective |
+| --- | --- | --- | --- | --- |
+| 4 | … | … | … | … |
+| 5 | … | … | … | … |
+| 6 | … | … | … | … |
+
+Pour chaque sprint, joindre les feuilles de temps, comptes rendus et actions affectées. Le graphique d’avancement ou de vélocité doit utiliser les points et dates réellement saisis.

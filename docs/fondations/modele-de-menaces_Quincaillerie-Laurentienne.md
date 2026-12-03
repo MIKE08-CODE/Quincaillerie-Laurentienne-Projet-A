@@ -263,3 +263,14 @@ identifiants, hôte valide ; aucun fichier téléversé).
 | Injection via contenu RAG ou fuite de données | Corpus → récupération → modèle → widget | Corpus approuvé, aucune donnée personnelle dans les sources, fragments traités comme données, refus hors sujet, citations vérifiées. Évaluation réelle à produire sur le jeu de 20 questions. |
 
 Distinguer l’heure effective du paiement et l’heure de livraison du webhook. Un paiement tardif est remboursé par le traitement idempotent. Vérifier les journaux expurgés et les preuves des tests sur le commit intégré avant réception.
+
+## Contrôles et risques résiduels du RAG v1
+
+| STRIDE | Frontière et menace | Mesure de recette | Preuve et reste |
+| --- | --- | --- | --- |
+| S / T | Navigateur → API → fournisseur. Texte utilisateur ou source qui s’attribue un rôle ou injecte des instructions. | Entrées et contexte délimités, règles de portée et de refus, citations limitées aux fragments retenus. | Tests chat et widget hors ligne. Rejouer les questions adverses avec le service réel. |
+| I | Chat, journaux et fournisseurs. Divulgation de renseignements dans une question, un journal, une citation ou une réponse. | Corpus fictif sans données de clients, question masquée, contrôles de publication du corpus et secrets privés. | Relecture humaine avant ingestion; compléter finalités, conservation et prestataires. |
+| D | API de chat et appels externes. Abus de débit ou indisponibilité du prestataire. | Débit limité, traitement des erreurs et refus lorsque le contexte est insuffisant. | Tests isolés; évaluation réelle des statuts et latences lorsque l’accès est fourni. |
+| R | Évaluation. Confusion entre résultats hors ligne, mesures réelles et verdicts humains. | Journal des statuts, scores, citations et latences, grilles nommées indépendantes. | Conserver les sorties réelles avec la révision et l’identité des évaluateurs. |
+
+La recette Stripe Sandbox a vérifié la signature, le rejeu d’un événement réel, la réservation et sa libération, les paiements tardifs et la cueillette. La preuve est rattachée à la révision référencée dans le [rapport L2](../gestion-projet/rapport-recette-technique-l2.md).
