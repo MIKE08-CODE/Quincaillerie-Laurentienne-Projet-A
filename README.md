@@ -124,4 +124,4 @@ comptes de démonstration sont transmis en privé au responsable du projet (cahi
 
 ## Suivi du livrable L2
 
-La [matrice de conformité L2](docs/gestion-projet/matrice-tracabilite-l2.md) relie les exigences du cahier des charges aux branches, aux résultats vérifiés et aux preuves restant à réunir. Le [contrat OpenAPI du checkout](docs/api/openapi-l2-checkout.json) est un export FastAPI des routes de paiement de la PR #108. Consulter le dossier de recette L1 pour les résultats historiques du premier livrable.
+La [matrice de conformité L2](docs/gestion-projet/matrice-tracabilite-l2.md) relie les exigences aux preuves. Le [contrat OpenAPI global L2](docs/api/openapi-l2.json) est généré depuis l’API intégrée. La [procédure de recette et de fusion](docs/gestion-projet/integration-recette-l2.md) décrit les vérifications et les interventions attendues.
