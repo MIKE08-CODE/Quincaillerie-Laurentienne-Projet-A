@@ -6,6 +6,7 @@ Ils n'exécutent aucune évaluation réelle : celle-ci exige la clé OpenAI et l
 
 import csv
 import json
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from app.rag.evaluate import (
     load_questions,
     percentile,
     retrieval_metrics,
+    run_api,
     write_grading_sheet,
 )
 
@@ -170,3 +172,29 @@ def test_ordinary_questions_are_not_treated_as_price_or_stock(question):
 )
 def test_real_price_and_stock_requests_are_still_redirected(question):
     assert guardrails.classify(question) == "price_stock"
+
+
+def test_api_records_network_failure_and_continues(monkeypatch):
+    responses = iter(
+        [
+            urllib.error.URLError(TimeoutError()),
+            {"status": "answered", "answer": "Answer", "sources": [{"source_path": "sample.md"}]},
+        ]
+    )
+
+    def post(*_args):
+        result = next(responses)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr("app.rag.evaluate._post", post)
+    questions = [
+        {"id": "Q01", "expected_behavior": "answer", "expected_sources": [], "question": "First"},
+        {"id": "Q02", "expected_behavior": "answer", "expected_sources": [], "question": "Second"},
+    ]
+    rows, answers = run_api("http://localhost:8013", questions, pause=0, timeout=1)
+    assert [row["status"] for row in rows] == ["timeout", "answered"]
+    assert all(row["latency_ms"] >= 0 for row in rows)
+    assert answers[1]["answer"] == "Answer"
+    assert rows[1]["cited_sources"] == ["sample.md"]

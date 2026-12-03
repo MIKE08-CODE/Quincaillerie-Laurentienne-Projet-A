@@ -99,7 +99,7 @@ def api_metrics(rows: list[dict]) -> dict:
     }
 
 
-def _post(base_url: str, question: dict, timeout: float) -> tuple[dict, float]:
+def _post(base_url: str, question: dict, timeout: float) -> dict:
     body = json.dumps({"message": question["question"], "language": question["language"]}).encode()
     request = urllib.request.Request(  # noqa: S310 — URL fournie par l'évaluateur
         f"{base_url.rstrip('/')}/api/v1/chat/messages",
@@ -107,10 +107,8 @@ def _post(base_url: str, question: dict, timeout: float) -> tuple[dict, float]:
         method="POST",
         headers={"Content-Type": "application/json", "Accept": "application/json"},
     )
-    started = time.perf_counter()
     with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310  # nosec B310
-        payload = json.load(response)
-    return payload, (time.perf_counter() - started) * 1000
+        return json.load(response)
 
 
 def run_api(
@@ -122,10 +120,18 @@ def run_api(
     for i, q in enumerate(questions):
         if i:
             time.sleep(pause)  # limite de l'API : 10 questions par minute
+        started = time.perf_counter()
         try:
-            payload, latency = _post(base_url, q, timeout)
+            payload = _post(base_url, q, timeout)
         except urllib.error.HTTPError as error:
-            payload, latency = {"status": f"http_{error.code}", "sources": [], "answer": ""}, 0.0
+            payload = {"status": f"http_{error.code}"}
+        except TimeoutError:
+            payload = {"status": "timeout"}
+        except urllib.error.URLError as error:
+            payload = {"status": "timeout" if isinstance(error.reason, TimeoutError) else "network_error"}
+        except (ValueError, UnicodeError):
+            payload = {"status": "invalid_response"}
+        latency = (time.perf_counter() - started) * 1000
         cited = [s["source_path"] for s in payload.get("sources", [])]
         rows.append(
             {
@@ -144,7 +150,7 @@ def run_api(
     return rows, answers
 
 
-def run_retrieval(k: int, questions: list[dict]) -> list[dict]:
+def run_retrieval(k: int, questions: list[dict]) -> tuple[list[dict], str]:
     from app.db.session import SessionLocal
     from app.rag.embeddings import get_embedder
     from app.rag.retrieval import retrieve
@@ -160,6 +166,10 @@ def run_retrieval(k: int, questions: list[dict]) -> list[dict]:
                     "id": q["id"],
                     "expected_sources": q["expected_sources"],
                     "retrieved_sources": list(dict.fromkeys(c.source_path for c in chunks)),
+                    "ranked_chunks": [
+                        {"rank": rank, "source_path": chunk.source_path, "score": round(chunk.score, 6)}
+                        for rank, chunk in enumerate(chunks, start=1)
+                    ],
                     "latency_ms": round((time.perf_counter() - started) * 1000, 1),
                 }
             )
@@ -230,7 +240,15 @@ def main(argv: list[str] | None = None) -> int:
         }
     else:
         rows, answers = run_api(args.base_url, questions, args.pause, args.timeout)
-        result = {"mode": "api", "base_url": args.base_url, "metrics": api_metrics(rows), "rows": rows}
+        result = {
+            "mode": "api",
+            "base_url": args.base_url,
+            "metrics": api_metrics(rows),
+            "rows": [
+                {**row, "answer": answer["answer"], "question": answer["question"]}
+                for row, answer in zip(rows, answers, strict=True)
+            ],
+        }
         sheet = RESULTS / f"grille-notation-{stamp}.csv"
         write_grading_sheet(sheet, questions, answers)
         print(f"Grille de notation à remplir par l'équipe : {sheet}")
