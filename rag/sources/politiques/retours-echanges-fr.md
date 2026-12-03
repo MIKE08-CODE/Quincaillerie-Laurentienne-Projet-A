@@ -12,41 +12,23 @@ Quincaillerie Laurentienne veut que chaque client reparte avec le bon produit. C
 
 ## Projet — Délai et preuve d'achat
 
-Le cahier prévoit 30 jours, la présentation du numéro de commande et un remboursement sur le mode de paiement d’origine. Confirmer le point de départ du délai. Dans le parcours de recette, le numéro figure dans le détail de commande.
-
-Un article commandé en ligne peut être rapporté dans n'importe lequel de nos trois magasins, pas seulement dans celui où il a été cueilli.
+Le délai de retour est de 30 jours à compter de la réception ou du retrait du produit. Présentez le numéro de commande ou la preuve d’achat. Dans le parcours de recette, le numéro figure dans le détail de la commande. Confirmez auprès du magasin où et comment présenter le produit.
 
 ## Projet — Remboursement
 
-Les retours ordinaires suivent la politique approuvée; les exclusions ne limitent pas les droits légaux. Le remboursement se fait sur le mode de paiement d’origine selon les règles du projet. Contactez le magasin pour les modalités non confirmées.
+Un remboursement accordé se fait sur le moyen de paiement d’origine. Les droits et garanties applicables demeurent. Le parcours Stripe vérifié porte sur les situations de recette documentées; le traitement commercial des retours reste à confirmer avec le magasin.
 
 ## Projet — État des articles retournés
 
-Un article retourné doit être complet : pièces, accessoires, manuels et emballage d'origine dans la mesure du possible. Le personnel vérifie l'article avec le client au comptoir du service à la clientèle.
-
-### Outils électriques ouverts
-
-Les outils électriques (perceuses, scies, ponceuses, souffleuses, chaufferettes et autres appareils à moteur ou à batterie) peuvent être retournés **même si la boîte a été ouverte**, dans les 30 jours, aux conditions suivantes :
-
-- l'outil est complet, avec ses batteries, son chargeur, ses accessoires et son manuel;
-- il ne présente aucun dommage causé par une mauvaise utilisation (chute, surcharge, eau);
-- le numéro de série correspond à celui de la vente lorsqu'il est enregistré.
-
-Un outil qui a manifestement servi à des travaux (traces de béton, de peinture ou d'usure importante) n'est pas repris comme un article neuf. Il est alors dirigé vers la garantie du fabricant si une défectuosité est en cause. Voir la politique de garantie.
+Pour un produit ouvert ou déjà utilisé, conservez la preuve d’achat et demandez les conditions applicables au magasin. Les modalités d’acceptation des outils ouverts restent à définir. En cas de défaut, les garanties applicables demeurent.
 
 ## Projet — Articles non retournables
 
-Pour des raisons de sécurité ou parce qu'ils ne peuvent pas être revendus, certains articles ne sont ni repris ni échangés, sauf s'ils sont défectueux :
-
-- la peinture teintée sur mesure à la demande du client;
-- les produits coupés à la longueur demandée (câble électrique, chaîne, tuyau, corde);
-- la terre, le terreau, le compost et le paillis dont le sac a été ouvert;
-- les produits chimiques ouverts (adhésifs, silicones, solvants);
-- les cartes-cadeaux.
+Les exclusions éventuelles pour les produits sur mesure, coupés, ouverts ou particuliers restent à définir. Le magasin confirme les modalités applicables; les droits légaux restent en vigueur.
 
 ## Projet — Échanges
 
-Un échange contre un autre format, une autre couleur ou un autre modèle est possible dans les mêmes 30 jours, aux mêmes conditions. Si le nouvel article coûte plus cher, le client paie la différence; s'il coûte moins cher, la différence est remboursée sur le mode de paiement d'origine.
+Vérifiez auprès du magasin les modalités d’échange et le traitement de toute différence de prix. La règle de remboursement sur le moyen de paiement d’origine s’applique lorsqu’un remboursement est accordé.
 
 ## Projet — Commandes en ligne annulées avant la préparation
 

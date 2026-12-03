@@ -6,47 +6,34 @@ version: 1.0
 date: 2026-12-02
 status: brouillon-a-valider
 ---
+
 # Privacy Policy Summary
 
-This summary is a draft. Access, correction or deletion requests are handled according to the approved policy and applicable obligations. Features and contact details must be confirmed before publication.
+This document summarizes the principles approved for the academic project. Procedures, contacts and retention periods must be documented before publication.
 
-## Information we collect
+## Collection and use
 
-We collect only what we need to serve you:
+Limit collection to information that is necessary. Account, order and selected store information is used to manage accounts, process orders and deliver related services. The test account uses information such as name, email address and preferred language. Technical logs and access must be documented according to their purpose.
 
-- your name, email address and preferred language, for your account;
-- your orders, pickup store and status history, for pickup, returns and accounting;
-- your choice to receive our promotional emails or not;
-- limited technical logs (date, IP address) for website security.
+## Payment, sharing and access
 
-We **never** receive your full payment card number: payment is handled by a specialized, secure provider.
+Stripe processes payments in the verified sandbox workflow. The application does not store full card numbers. Limit disclosure to necessary service providers and communications required by law. The system applies controls based on role, order ownership and staff store assignments. Document service providers, data categories and hosting before publication.
 
-## How we use it
+## Consent and cookies
 
-Purposes, retention and access requests must be specified in the approved policy. The test profile supports updating promotional consent.
+Obtain separate prior consent for promotional communications. The test profile allows this choice to be updated. A cookie is used to restore the web session. Obtain consent before enabling any non-essential cookies. This principle does not guarantee that the current workflow includes a cookie banner or preference manager.
 
-## Consent
+## Rights and retention
 
-When you register, you accept the privacy policy; the accepted version and the date are kept as proof. Consent to promotions is separate, optional and revocable. A withdrawal is recorded without erasing the history, which proves what you accepted and when.
+Handle access, correction and deletion requests in accordance with applicable obligations. Confirm the contact channel and procedure; there is no promise of self-service deletion. Define and justify retention periods by purpose and applicable obligations.
 
-## Your rights
+## Chat assistant
 
-Under Law 25, you can in particular:
-
-- access the information we hold about you and obtain a copy;
-- have inaccurate information corrected;
-- withdraw your consent to promotional communications;
-Purposes, retention and access requests must be specified in the approved policy. The test profile supports updating promotional consent.
-
-The procedure, the response time and the contact details of the person in charge of protecting personal information are given in the full policy.
-
-## The chat assistant
-
-The website's assistant answers from public documents: policies, guides and technical sheets. Its knowledge base contains **no personal information** about customers. Do not type personal information (card number, password, address) in the chat window. For a question about your order, use your account or call the store.
+The corpus contains guides, policies and demonstration product sheets. It must not contain customers’ personal information. Do not enter a card number, password or personal address in chat. Use your account to view an order.
 
 ## References
 
-This summary is a draft. Access, correction or deletion requests are handled according to the approved policy and applicable obligations. Features and contact details must be confirmed before publication.
-- Project requirements: A-PRV-01 to A-PRV-04, §7.2 (no personal information in the knowledge base).
+- Project requirements: A-PRV-01 to A-PRV-04 and §7.
+- [Commission d’accès à l’information du Québec — private businesses](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees).
 
-*Fictional document written with the help of an AI tool for the Quincaillerie Laurentienne project; it is not legal advice; pending validation by the team.*
+*Fictional document drafted with AI assistance and subject to individual review. It does not constitute legal certification.*

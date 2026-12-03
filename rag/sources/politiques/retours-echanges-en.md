@@ -12,41 +12,23 @@ Quincaillerie Laurentienne wants every customer to leave with the right product.
 
 ## Draft — Time limit and proof of purchase
 
-The specification provides for 30 days, presentation of the order number and a refund to the original payment method. Confirm when the period starts. In the test workflow, the number appears in the order details.
-
-An item ordered online can be returned to any of our three stores, not only the store where it was picked up.
+The return period is 30 days from receiving or picking up the product. Provide the order number or proof of purchase. In the test workflow, the number appears in the order details. Check with the store on where and how to bring the product.
 
 ## Draft — Refunds
 
-Ordinary returns follow the approved policy; exclusions do not limit statutory rights. Refunds go to the original payment method under project rules. Contact the store for unconfirmed arrangements.
+An authorized refund goes to the original payment method. Applicable rights and warranties remain in effect. The verified Stripe flow covers the documented test scenarios; confirm commercial return handling with the store.
 
 ## Draft — Condition of returned items
 
-A returned item must be complete: parts, accessories, manuals and, where possible, the original packaging. Staff inspect the item with the customer at the customer service desk.
-
-### Opened power tools
-
-Power tools (drills, saws, sanders, snow blowers, heaters and other motorized or battery-powered devices) can be returned **even if the box has been opened**, within 30 days, under the following conditions:
-
-- the tool is complete, with its batteries, charger, accessories and manual;
-- it shows no damage caused by misuse (drop, overload, water);
-- the serial number matches the one recorded at the sale, when it was recorded.
-
-A tool that has clearly been used on a job (concrete, paint or heavy wear) is not taken back as a new item. It is directed to the manufacturer's warranty if a defect is involved. See the warranty policy.
+For an opened or used product, keep the proof of purchase and ask the store which conditions apply. Acceptance terms for opened tools remain to be defined. Applicable warranties still apply to defects.
 
 ## Draft — Non-returnable items
 
-For safety reasons, or because they cannot be resold, some items are neither returned nor exchanged unless they are defective:
-
-- paint tinted to the customer's order;
-- products cut to a requested length (electrical cable, chain, pipe, rope);
-- soil, potting mix, compost and mulch in opened bags;
-- opened chemical products (adhesives, silicones, solvents);
-- gift cards.
+Potential exclusions for customized, cut, opened or special items remain to be defined. Check applicable terms with the store; statutory rights remain in effect.
 
 ## Draft — Exchanges
 
-An exchange for another size, colour or model is possible within the same 30 days, under the same conditions. If the new item costs more, the customer pays the difference; if it costs less, the difference is refunded to the original payment method.
+Check exchange arrangements and the handling of any price difference with the store. An authorized refund goes to the original payment method.
 
 ## Draft — Online orders cancelled before preparation
 

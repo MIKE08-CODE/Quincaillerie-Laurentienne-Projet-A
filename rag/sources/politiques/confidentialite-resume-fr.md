@@ -6,47 +6,34 @@ version: 1.0
 date: 2026-12-02
 status: brouillon-a-valider
 ---
+
 # Résumé de la politique de confidentialité
 
-Ce résumé est un projet. Les demandes d’accès, de correction ou de suppression sont traitées selon la politique approuvée et les obligations applicables. Les fonctionnalités et coordonnées doivent être confirmées avant publication.
+Ce document résume les principes approuvés pour le projet académique. Les procédures, coordonnées et durées de conservation doivent être documentées avant publication.
 
-## Renseignements recueillis
+## Collecte et utilisation
 
-Nous recueillons seulement ce qui est nécessaire pour vous servir :
+Limiter la collecte aux renseignements nécessaires. Les renseignements du compte, des commandes et du magasin choisi servent à administrer le compte, traiter les commandes et fournir les services associés. Le compte de recette utilise notamment le nom, l’adresse courriel et la langue. Les journaux et les accès techniques doivent être documentés selon leur finalité.
 
-- votre nom, votre adresse courriel et votre langue préférée, pour votre compte;
-- vos commandes, le magasin de cueillette et l'historique des statuts, pour la cueillette, les retours et la comptabilité;
-- votre choix de recevoir ou non nos promotions par courriel;
-- des journaux techniques limités (date, adresse IP) pour la sécurité du site.
+## Paiement, partage et accès
 
-Nous ne recevons **jamais** le numéro complet de votre carte de paiement : le paiement est traité par un fournisseur spécialisé et sécurisé.
+Le paiement du parcours vérifié en bac à sable est traité par Stripe. L’application ne stocke pas les numéros complets des cartes. Limiter le partage aux prestataires nécessaires et aux communications exigées par la loi. Le système applique des contrôles selon le rôle, la propriété de la commande et, pour le personnel, le magasin attribué. La liste des prestataires, les catégories de données et l’hébergement restent à documenter avant publication.
 
-## Utilisation
+## Consentement et témoins
 
-Les finalités, la conservation et les demandes d’accès doivent être précisées dans la politique approuvée. Le profil de recette permet de modifier le consentement promotionnel.
+Le consentement préalable aux communications promotionnelles est distinct. Le profil de recette permet de modifier ce choix. Un témoin est utilisé pour restaurer la session web. Obtenir un consentement avant d’activer tout témoin non essentiel. Ce principe ne garantit pas la présence d’un bandeau ou d’un gestionnaire de préférences dans le parcours actuel.
 
-## Consentement
+## Droits et conservation
 
-Lors de l'inscription, vous acceptez la politique de confidentialité; la version acceptée et la date sont conservées comme preuve. Le consentement aux promotions est distinct, facultatif et révocable. Un retrait est enregistré sans effacer l'historique : celui-ci prouve ce que vous avez accepté et quand.
+Les demandes d’accès, de rectification et de suppression sont traitées selon les obligations applicables. Le canal de contact et la procédure doivent être confirmés; aucune suppression autonome n’est promise. Définir et justifier les durées de conservation selon les finalités et obligations applicables.
 
-## Vos droits
+## L’agent conversationnel
 
-Selon la Loi 25, vous pouvez notamment :
-
-- consulter les renseignements que nous détenons sur vous et en obtenir une copie;
-- faire corriger un renseignement inexact;
-- retirer votre consentement aux communications promotionnelles;
-Les finalités, la conservation et les demandes d’accès doivent être précisées dans la politique approuvée. Le profil de recette permet de modifier le consentement promotionnel.
-
-Ce résumé est un projet. Les demandes d’accès, de correction ou de suppression sont traitées selon la politique approuvée et les obligations applicables. Les fonctionnalités et coordonnées doivent être confirmées avant publication.
-
-## L'agent conversationnel
-
-L'agent du site répond à partir de documents publics : politiques, guides et fiches techniques. Sa base de connaissances ne contient **aucun renseignement personnel** de client. N'écrivez pas de renseignements personnels (numéro de carte, mot de passe, adresse) dans la fenêtre de clavardage. Pour une question sur votre commande, utilisez votre compte ou appelez le magasin.
+Le corpus contient des guides, des politiques et des fiches de démonstration. Aucun renseignement personnel de client ne doit y figurer. Ne saisissez pas de numéro de carte, mot de passe ou adresse personnelle dans le clavardage. Pour consulter une commande, utilisez votre compte.
 
 ## Références
 
-- Politique de confidentialité complète (page « Confidentialité » du site, en cours de validation).
-- Exigences du projet : A-PRV-01 à A-PRV-04, §7.2 (aucun renseignement personnel dans la base de connaissances).
+- Exigences du projet : A-PRV-01 à A-PRV-04 et §7.
+- [Commission d’accès à l’information du Québec — entreprises privées](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees).
 
-*Document fictif rédigé avec l'assistance d'un outil d'IA pour le projet Quincaillerie Laurentienne; il ne constitue pas un avis juridique; en attente de validation par l'équipe.*
+*Document fictif rédigé avec assistance IA et soumis à une relecture individuelle. Il ne constitue pas une certification juridique.*
