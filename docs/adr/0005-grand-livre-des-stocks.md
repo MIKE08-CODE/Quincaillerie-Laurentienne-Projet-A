@@ -24,6 +24,11 @@ principe pour ne pas être repris au L2.
 
 ## Conséquences
 
-- La sémantique de `reservation` et `release` (colonne `reserved`) sera fixée au L2 avec les
-  commandes ; le service les refuse d'ici là.
+- **Réservations (L2, #72, défi A-D1) :** `reservation` (+q) et `release` (−q) sont toujours liés à une
+  commande (`order_id`) et modifient `inventory.reserved`, jamais `on_hand`. Ils passent uniquement par
+  `reserve_for_order` (tout ou rien, verrous dans l'ordre des produits), `release_for_order` (expiration,
+  annulation) et `sell_for_order` (cueillette : `release` puis `sale`) ; `record_movement` continue de
+  les refuser. Second invariant vérifié par `find_discrepancies` : `reserved` = somme des mouvements
+  `reservation` et `release`. Les réservations en cours d'une commande se lisent dans le grand livre
+  (réservé − libéré), sans table séparée. Voir `docs/challenges.md`, A-D1.
 - Une erreur se corrige par un nouveau mouvement `adjustment`, jamais par une modification.

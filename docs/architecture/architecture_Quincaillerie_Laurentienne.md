@@ -137,7 +137,7 @@ Les trois décisions initiales sont **conservées**. Leur statut demeure **Propo
 
 | ADR | Sujet | Décision | Statut |
 |---|---|---|---|
-| ADR-001 | Stratégie de verrouillage du stock | Verrouillage pessimiste dans une transaction courte. | Proposé |
+| ADR-001 | Stratégie de verrouillage du stock | Verrouillage pessimiste dans une transaction courte ; implémenté pour les réservations (#72). | Proposé |
 | ADR-002 | Stockage des jetons d'authentification | Accès en mémoire; rafraîchissement en cookie httpOnly sur le Web. | Proposé |
 | ADR-003 | Cadre de l'application mobile | React Native + Expo. | Proposé |
 | ADR-004 | Marques | Entité dédiée `brands`, sans duplication du nom ([fichier](../adr/0004-marques-entite-dediee.md)). | Accepté (D2) |
@@ -154,6 +154,7 @@ Les trois décisions initiales sont **conservées**. Leur statut demeure **Propo
 - **Décision proposée :** conserver le verrouillage pessimiste dans une transaction SQL courte, pour vérifier et réserver les quantités avant validation.
 - **Justification :** les accès concurrents au même stock sont sérialisés pendant la modification; cela facilite le respect de la quantité disponible.
 - **Conséquences :** risque d'attente ou d'interblocage si les transactions durent trop longtemps; ordre de verrouillage stable, délais d'attente et tests de concurrence à prévoir.
+- **Implémentation (#72) :** `inventory_repository.lock_rows` prend le verrou `SELECT … FOR UPDATE` sur les lignes d'inventaire de la commande, toujours dans l'ordre de `product_id` (pas d'interblocage entre commandes). Aucun délai d'attente de verrou (`lock_timeout`) n'est configuré à ce stade. Problème, correction et comparaison avec le verrouillage optimiste : [`docs/challenges.md`, A-D1](../challenges.md#a-d1--survente-des-dernières-unités-lors-de-paiements-simultanés) ; preuve : `test_a_d1_fifty_concurrent_buyers_for_five_units` ([`test_inventory_reservations.py`](../../api/tests/test_inventory_reservations.py)).
 - **Validation :** test de 50 acheteurs simultanés sur 5 unités, avec exactement 5 achats/réservations réussis selon le scénario du cahier des charges.
 - **Statut :** Proposé.
 
