@@ -697,8 +697,8 @@ reste dans `deps.require_store_access`, sur les routes du personnel.
 
 | Méthode et route | Entrée | Succès et schéma | Erreurs spécifiques | Règle métier |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET /staff/inventory` | `store_id`, `page`, `size`, `q` proposés | 200 `Page[InventoryItemOut]` | 403 | Magasin dans le périmètre du personnel |
-| `POST /staff/inventory/receive` | `InventoryReceiveIn` | 201 `StockMovementBatchOut` | 403, 409, 422 | Réception et journal de mouvements atomiques |
+| `GET /staff/inventory` | `store_id`, `page`, `size`, `q`, `status` | 200 `Page[InventoryItemOut]` | 403, 404 | Magasin dans le périmètre du personnel — **implémenté** (#99) |
+| `POST /staff/inventory/receive` | `InventoryReceiveIn` | 201 `StockMovementBatchOut` | 403, 404, 409, 422 | Réception et journal de mouvements atomiques — **implémenté** (#99), **gérant ou administrateur** |
 | `POST /staff/inventory/adjust` | `InventoryAdjustIn` | 201 `StockMovementOut` | 403, 409, 422 | Motif obligatoire, autorisations et approbation selon politique validée |
 
 | Schéma | Champs et types | Contraintes / notes |
@@ -921,6 +921,8 @@ Source : `GET /openapi.json` de l'API exécutée au commit `852486c` (branche `f
 | `GET`, `POST /admin/categories` · `PATCH`, `DELETE /admin/categories/{id}` | A-ADM-01 | §7.5 : à définir | DEC-04 tranchée : `PATCH` ; `DELETE` refusé (409) si sous-catégories ou produits ; cycle → 422 |
 | `GET`, `POST /admin/brands` · `PATCH`, `DELETE /admin/brands/{id}` | A-ADM-01 | Absentes | **Ajoutées** (ADR-004) ; `DELETE` désactive |
 | `GET /health` | ENF-13 | §7.4 | Conforme |
+| `GET /staff/inventory` · `GET /staff/inventory/movements` · `GET /staff/inventory/reconciliation` | A-INV-01, A-D4 | §15.4 | Personnel du magasin (commis, gérant) ou administrateur, MFA requise ; autre magasin → 403 `store_access_denied`. **`/movements` ajoutée** (piste d'audit : type, quantité signée `quantity_delta`, motif, auteur, heure, commande ; filtres `product_id`, `type`). **`/reconciliation` ajoutée** : requête de vérification d'A-INV-01 (`consistent`, écarts entre `on_hand` et la somme des mouvements). `InventoryItemOut` ajoute `sku`, `name_fr`, `name_en`, `status`, `updated_at` ; filtre `status` ajouté |
+| `POST /staff/inventory/receive` | A-INV-02 | §10.1 : « commis ou gérant » | **Gérant ou administrateur seulement** : A-INV-02 (« le gérant saisit ») et A.3 (réception = permission du gérant) prévalent ; commis → 403 `insufficient_role`. Tout ou rien (produit inconnu → 404, retiré → 422) ; 1 à 100 lignes, un produit par ligne, quantités de 1 à 10 000 ; `reference` reçue **une seule fois par magasin** (409 `duplicate_receipt`, y compris en double envoi simultané) ; lignes d'inventaire absentes créées à 0 |
 
 ### 18.2 Écarts transversaux
 
