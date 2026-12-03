@@ -106,109 +106,15 @@ class Settings(BaseSettings):
     stripe_secret_key: SecretStr | None = None
     stripe_webhook_secret: SecretStr | None = None
     stripe_publishable_key: str = ""
-
-    @property
-    def effective_email_backend(self) -> str:
-        if self.email_backend is not None:
-            return self.email_backend
-        return {"development": "console", "test": "memory"}.get(self.app_env, "disabled")
-
-    @property
-    def effective_image_storage_backend(self) -> str:
-        if self.image_storage_backend is not None:
-            return self.image_storage_backend
-        return "memory" if self.app_env == "test" else "disabled"
-
-    @property
-    def is_production(self) -> bool:
-        return self.app_env == "production"
-
-    @property
-    def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
-
-    @model_validator(mode="after")
-    def _check_client_ip_header(self) -> "Settings":
-        header = self.client_ip_header.strip().lower()
-        if header and not re.fullmatch(r"[a-z0-9-]{1,64}", header):
-            raise ValueError("CLIENT_IP_HEADER doit être un nom d'en-tête HTTP simple.")
-        if header in {"x-forwarded-for", "forwarded"}:
-            raise ValueError(
-                "CLIENT_IP_HEADER ne peut pas être X-Forwarded-For ni Forwarded (valeurs falsifiables)."
-            )
-        self.client_ip_header = header
-        return self
-
-    @model_validator(mode="after")
-    def _check_email_settings(self) -> "Settings":
-        if self.effective_email_backend == "brevo":
-            if self.brevo_api_key is None or not self.brevo_api_key.get_secret_value().strip():
-                raise ValueError("BREVO_API_KEY est obligatoire avec EMAIL_BACKEND=brevo.")
-            if "@" not in self.email_from_address:
-                raise ValueError(
-                    "EMAIL_FROM_ADDRESS (expéditeur vérifié) est obligatoire avec EMAIL_BACKEND=brevo."
-                )
-        return self
-
-    @model_validator(mode="after")
-    def _check_image_storage_settings(self) -> "Settings":
-        if self.effective_image_storage_backend != "cloudinary":
-            return self
-        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", self.cloudinary_cloud_name.strip()):
-            raise ValueError("CLOUDINARY_CLOUD_NAME est obligatoire (lettres minuscules, chiffres, - ou _).")
-        for name in ("cloudinary_api_key", "cloudinary_api_secret"):
-            value = getattr(self, name)
-            if value is None or not value.get_secret_value().strip():
-                raise ValueError(f"{name.upper()} est obligatoire avec IMAGE_STORAGE_BACKEND=cloudinary.")
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", self.cloudinary_folder):
-            raise ValueError("CLOUDINARY_FOLDER doit être un nom de dossier simple.")
-        self.cloudinary_cloud_name = self.cloudinary_cloud_name.strip()
-        return self
-
-    @model_validator(mode="after")
-    def _check_stripe_settings(self) -> "Settings":
-        secret = self.stripe_secret_key.get_secret_value().strip() if self.stripe_secret_key else ""
-        if secret and not secret.startswith("sk_test_"):
-            raise ValueError(
-                "STRIPE_SECRET_KEY doit être une clé de TEST (sk_test_…) : paiements réels exclus."
-            )
-        if self.stripe_publishable_key and not self.stripe_publishable_key.startswith("pk_test_"):
-            raise ValueError("STRIPE_PUBLISHABLE_KEY doit être une clé de TEST (pk_test_…).")
-        hook = self.stripe_webhook_secret.get_secret_value().strip() if self.stripe_webhook_secret else ""
-        if hook and not hook.startswith("whsec_"):
-            raise ValueError("STRIPE_WEBHOOK_SECRET doit commencer par whsec_.")
-        if not secret:
-            self.stripe_secret_key = None
-        if not hook:
-            self.stripe_webhook_secret = None
-        return self
-
-    @property
-    def payments_enabled(self) -> bool:
-        return self.stripe_secret_key is not None and self.stripe_webhook_secret is not None
-
-    @model_validator(mode="after")
-    def _check_production_safety(self) -> "Settings":
-        """Bloque le démarrage en production si la configuration n'est pas sécuritaire."""
-        if not self.is_production:
-            return self
-        if self.effective_email_backend in {"console", "memory"}:
-            raise ValueError(
-                "EMAIL_BACKEND console/memory interdit en production (jetons dans les journaux)."
-            )
-        if self.effective_image_storage_backend == "memory":
-            raise ValueError("IMAGE_STORAGE_BACKEND=memory interdit en production (images perdues).")
-        key = self.secret_key.get_secret_value()
-        if key.lower() in _PLACEHOLDER_SECRETS or len(key) < 32:
-            raise ValueError("SECRET_KEY doit être une valeur aléatoire d'au moins 32 caractères.")
-        if "*" in self.cors_origin_list:
-            raise ValueError("CORS_ORIGINS ne doit pas contenir '*' en production.")
-        if not self.rate_limit_enabled:
-            raise ValueError("La limitation de débit ne peut pas être désactivée en production.")
-        return self
-
-
-@lru_cache
-def get_settings() -> Settings:
-    """Charge la configuration une seule fois, puis la réutilise."""
-    return Settings()
+    # --- Agent « Conseiller Laurentien » : RAG v1 (§7.1, ADR-011) ---
+    # Vectorisation des documents et des questions :
+    #   "openai"   : API OpenAI (clé fournie, §4.1), seul choix sémantique, obligatoire en production;
+    #   "hashing"  : vectoriseur LOCAL déterministe (mots hachés), sans réseau : développement et tests
+    #                seulement, interdit en production (non sémantique);
+    #   "disabled" : RAG désactivé (défaut en production tant qu'aucune clé n'est fournie).
+    # Par défaut : "hashing" en développement et en test, "disabled" en production.
+    rag_embedding_backend: Literal["disabled", "hashing", "openai"] | None = None
+    openai_api_key: SecretStr | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_embedding_model: str = "text-embedding-3-small"
+    rag_top_k: int = Field(default=5, ge=1, le=20)  # nombre de fragments récupérés (§7.1, étape 3)
