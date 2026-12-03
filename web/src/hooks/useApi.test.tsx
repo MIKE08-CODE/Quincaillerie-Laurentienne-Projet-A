@@ -17,11 +17,15 @@ function deferred<T>() {
 describe("useApi", () => {
   it("passe de « chargement » au résultat, puis revient en chargement quand les dépendances changent", async () => {
     const pending = new Map<string, ReturnType<typeof deferred<string>>>();
-    const { result, rerender } = renderHook(({ id }) => useApi(() => {
-      const d = deferred<string>();
-      pending.set(id, d);
-      return d.promise;
-    }, [id]), { initialProps: { id: "a" } });
+    const { result, rerender } = renderHook(
+      ({ id }) =>
+        useApi(() => {
+          const d = deferred<string>();
+          pending.set(id, d);
+          return d.promise;
+        }, [id]),
+      { initialProps: { id: "a" } },
+    );
 
     expect(result.current).toEqual({ status: "loading" });
     await act(async () => pending.get("a")!.resolve("A"));
@@ -35,11 +39,15 @@ describe("useApi", () => {
 
   it("ignore une réponse tardive d'une requête annulée", async () => {
     const pending = new Map<string, ReturnType<typeof deferred<string>>>();
-    const { result, rerender } = renderHook(({ id }) => useApi(() => {
-      const d = deferred<string>();
-      pending.set(id, d);
-      return d.promise;
-    }, [id]), { initialProps: { id: "a" } });
+    const { result, rerender } = renderHook(
+      ({ id }) =>
+        useApi(() => {
+          const d = deferred<string>();
+          pending.set(id, d);
+          return d.promise;
+        }, [id]),
+      { initialProps: { id: "a" } },
+    );
 
     rerender({ id: "b" });
     await act(async () => pending.get("b")!.resolve("B"));
@@ -48,7 +56,9 @@ describe("useApi", () => {
   });
 
   it("expose une ApiError, y compris pour une erreur inattendue", async () => {
-    const { result } = renderHook(() => useApi(() => Promise.reject(new Error("réseau")), []));
+    const { result } = renderHook(() =>
+      useApi(() => Promise.reject(new Error("réseau")), []),
+    );
     await waitFor(() => expect(result.current.status).toBe("error"));
     const state = result.current as { status: "error"; error: ApiError };
     expect(state.error).toBeInstanceOf(ApiError);

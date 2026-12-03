@@ -1,4 +1,9 @@
-import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
+import {
+  CardElement,
+  Elements,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { type FormEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +27,9 @@ function CardPayment({ checkout }: { checkout: Checkout }) {
     setBusy(true);
     setFailed(false);
     try {
-      const result = await stripe.confirmCardPayment(checkout.client_secret, { payment_method: { card } });
+      const result = await stripe.confirmCardPayment(checkout.client_secret, {
+        payment_method: { card },
+      });
       if (result.error) {
         setFailed(true);
       } else {
@@ -39,7 +46,13 @@ function CardPayment({ checkout }: { checkout: Checkout }) {
     <form onSubmit={(event) => void submit(event)}>
       <CardElement onChange={(event) => setReady(event.complete)} />
       {failed && <p role="alert">{t("cart.paymentError")}</p>}
-      <button type="submit" className="button" disabled={!stripe || !ready || busy}>{t("cart.pay")}</button>
+      <button
+        type="submit"
+        className="button"
+        disabled={!stripe || !ready || busy}
+      >
+        {t("cart.pay")}
+      </button>
     </form>
   );
 }
@@ -47,11 +60,17 @@ function CardPayment({ checkout }: { checkout: Checkout }) {
 export function PaymentForm({ checkout }: { checkout: Checkout }) {
   const { t, i18n } = useTranslation();
   const valid = checkout.publishable_key.startsWith("pk_test_");
-  const stripe = useMemo(() => valid ? loadStripe(checkout.publishable_key) : null, [checkout.publishable_key, valid]);
+  const stripe = useMemo(
+    () => (valid ? loadStripe(checkout.publishable_key) : null),
+    [checkout.publishable_key, valid],
+  );
 
   if (!valid) return <p role="alert">{t("cart.paymentError")}</p>;
   return (
-    <Elements stripe={stripe} options={{ locale: i18n.language.startsWith("en") ? "en" : "fr" }}>
+    <Elements
+      stripe={stripe}
+      options={{ locale: i18n.language.startsWith("en") ? "en" : "fr" }}
+    >
       <CardPayment checkout={checkout} />
     </Elements>
   );

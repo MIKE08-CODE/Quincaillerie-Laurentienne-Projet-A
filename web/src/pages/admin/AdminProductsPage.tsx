@@ -1,4 +1,10 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -33,13 +39,23 @@ function AdminError({ error }: { error: unknown }) {
   const code = raw === "http_413" ? "image_too_large" : raw;
   return (
     <p className="status status--error" role="alert">
-      {ADMIN_ERRORS.has(code) ? t(`admin.errors.${code}`) : t("admin.errors.generic", { code })}
+      {ADMIN_ERRORS.has(code)
+        ? t(`admin.errors.${code}`)
+        : t("admin.errors.generic", { code })}
     </p>
   );
 }
 
 /** Édition d'un produit : noms, prix, activation, images (A-ADM-01). */
-function ProductEditor({ product, token, onSaved }: { product: AdminProduct; token: string; onSaved: () => void }) {
+function ProductEditor({
+  product,
+  token,
+  onSaved,
+}: {
+  product: AdminProduct;
+  token: string;
+  onSaved: () => void;
+}) {
   const { t } = useTranslation();
   const [nameFr, setNameFr] = useState(product.name_fr);
   const [nameEn, setNameEn] = useState(product.name_en);
@@ -73,7 +89,13 @@ function ProductEditor({ product, token, onSaved }: { product: AdminProduct; tok
       return;
     }
     void run(
-      () => adminApi.update(token, product.id, { name_fr: nameFr, name_en: nameEn, price_cents: cents, is_active: active }),
+      () =>
+        adminApi.update(token, product.id, {
+          name_fr: nameFr,
+          name_en: nameEn,
+          price_cents: cents,
+          is_active: active,
+        }),
       t("admin.saved"),
     );
   }
@@ -81,26 +103,56 @@ function ProductEditor({ product, token, onSaved }: { product: AdminProduct; tok
   function upload(event: FormEvent) {
     event.preventDefault();
     if (!file) return;
-    void run(() => adminApi.uploadImage(token, product.id, file, { alt_fr: nameFr, alt_en: nameEn }), t("admin.uploaded"));
+    void run(
+      () =>
+        adminApi.uploadImage(token, product.id, file, {
+          alt_fr: nameFr,
+          alt_en: nameEn,
+        }),
+      t("admin.uploaded"),
+    );
   }
 
   return (
     <div className="admin__editor">
-      <form className="form" onSubmit={save} aria-label={t("admin.editLabel", { sku: product.sku })}>
+      <form
+        className="form"
+        onSubmit={save}
+        aria-label={t("admin.editLabel", { sku: product.sku })}
+      >
         <label className="field">
           <span>{t("admin.fields.nameFr")}</span>
-          <input required maxLength={200} value={nameFr} onChange={(e) => setNameFr(e.target.value)} />
+          <input
+            required
+            maxLength={200}
+            value={nameFr}
+            onChange={(e) => setNameFr(e.target.value)}
+          />
         </label>
         <label className="field">
           <span>{t("admin.fields.nameEn")}</span>
-          <input required maxLength={200} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+          <input
+            required
+            maxLength={200}
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+          />
         </label>
         <label className="field">
           <span>{t("admin.fields.price")}</span>
-          <input inputMode="decimal" required value={price} onChange={(e) => setPrice(e.target.value)} />
+          <input
+            inputMode="decimal"
+            required
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+          />
         </label>
         <label className="checkbox">
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+          />
           <span>{t("admin.fields.active")}</span>
         </label>
         <button type="submit" className="button" disabled={busy}>
@@ -126,13 +178,20 @@ function ProductEditor({ product, token, onSaved }: { product: AdminProduct; tok
           {product.images.map((image) => (
             <li key={image.id}>
               <a href={image.url} target="_blank" rel="noreferrer">
-                {image.position === 0 ? t("admin.imageMain") : t("admin.imageN", { n: image.position + 1 })}
+                {image.position === 0
+                  ? t("admin.imageMain")
+                  : t("admin.imageN", { n: image.position + 1 })}
               </a>{" "}
               <button
                 type="button"
                 className="button button--ghost"
                 disabled={busy}
-                onClick={() => void run(() => adminApi.deleteImage(token, product.id, image.id), t("admin.deleted"))}
+                onClick={() =>
+                  void run(
+                    () => adminApi.deleteImage(token, product.id, image.id),
+                    t("admin.deleted"),
+                  )
+                }
               >
                 {t("admin.deleteImage")}
               </button>
@@ -183,7 +242,8 @@ export function AdminProductsPage() {
       <section>
         <h1>{t("admin.title")}</h1>
         <p>
-          {t("admin.signIn")} <Link to="/connexion">{t("auth.login.title")}</Link>
+          {t("admin.signIn")}{" "}
+          <Link to="/connexion">{t("auth.login.title")}</Link>
         </p>
       </section>
     );
@@ -214,7 +274,9 @@ export function AdminProductsPage() {
                 <th scope="col">{t("admin.columns.price")}</th>
                 <th scope="col">{t("admin.columns.status")}</th>
                 <th scope="col">
-                  <span className="visually-hidden">{t("admin.columns.actions")}</span>
+                  <span className="visually-hidden">
+                    {t("admin.columns.actions")}
+                  </span>
                 </th>
               </tr>
             </thead>
@@ -225,19 +287,31 @@ export function AdminProductsPage() {
                   <td>
                     {lang === "en" ? product.name_en : product.name_fr}
                     {open === product.id && (
-                      <ProductEditor product={product} token={token} onSaved={load} />
+                      <ProductEditor
+                        product={product}
+                        token={token}
+                        onSaved={load}
+                      />
                     )}
                   </td>
                   <td>{formatPrice(product.price_cents, lang)}</td>
-                  <td>{product.is_active ? t("admin.active") : t("admin.inactive")}</td>
+                  <td>
+                    {product.is_active
+                      ? t("admin.active")
+                      : t("admin.inactive")}
+                  </td>
                   <td>
                     <button
                       type="button"
                       className="button button--ghost"
                       aria-expanded={open === product.id}
-                      onClick={() => setOpen(open === product.id ? null : product.id)}
+                      onClick={() =>
+                        setOpen(open === product.id ? null : product.id)
+                      }
                     >
-                      {open === product.id ? t("admin.close") : t("admin.edit", { sku: product.sku })}
+                      {open === product.id
+                        ? t("admin.close")
+                        : t("admin.edit", { sku: product.sku })}
                     </button>
                   </td>
                 </tr>
@@ -245,11 +319,21 @@ export function AdminProductsPage() {
             </tbody>
           </table>
           <nav className="pagination" aria-label={t("pagination.label")}>
-            <button type="button" className="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <button
+              type="button"
+              className="button"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
               {t("pagination.previous")}
             </button>
             <span>{t("pagination.page", { page, pages })}</span>
-            <button type="button" className="button" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+            <button
+              type="button"
+              className="button"
+              disabled={page >= pages}
+              onClick={() => setPage(page + 1)}
+            >
               {t("pagination.next")}
             </button>
           </nav>

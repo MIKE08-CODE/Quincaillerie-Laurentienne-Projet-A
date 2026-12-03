@@ -14,7 +14,10 @@ export function HomePage() {
   const lang = currentLanguage();
   const [key, reload] = useReload();
   const categories = useApi((s) => catalogApi.categories(s), [key]);
-  const newest = useApi((s) => catalogApi.products({ sort: "newest", size: 8 }, s), [key]);
+  const newest = useApi(
+    (s) => catalogApi.products({ sort: "newest", size: 8 }, s),
+    [key],
+  );
 
   return (
     <>
@@ -29,7 +32,9 @@ export function HomePage() {
       <section aria-labelledby="home-categories">
         <h2 id="home-categories">{t("home.categories")}</h2>
         {categories.status === "loading" && <Loading />}
-        {categories.status === "error" && <ErrorMessage error={categories.error} onRetry={reload} />}
+        {categories.status === "error" && (
+          <ErrorMessage error={categories.error} onRetry={reload} />
+        )}
         {categories.status === "success" && (
           <ul className="chips">
             {categories.data.map((c) => (
@@ -46,8 +51,12 @@ export function HomePage() {
       <section aria-labelledby="home-newest">
         <h2 id="home-newest">{t("home.newest")}</h2>
         {newest.status === "loading" && <Loading />}
-        {newest.status === "error" && <ErrorMessage error={newest.error} onRetry={reload} />}
-        {newest.status === "success" && <ProductGrid products={newest.data.items} />}
+        {newest.status === "error" && (
+          <ErrorMessage error={newest.error} onRetry={reload} />
+        )}
+        {newest.status === "success" && (
+          <ProductGrid products={newest.data.items} />
+        )}
       </section>
     </>
   );

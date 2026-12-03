@@ -68,6 +68,9 @@ jobs:
       - name: Installation reproductible (package-lock.json)
         run: npm ci --no-fund
 
+      - name: Formatage Prettier
+        run: npm run format:check
+
       - name: ESLint
         run: npm run lint
 
