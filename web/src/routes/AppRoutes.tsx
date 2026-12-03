@@ -5,6 +5,8 @@ import { MainLayout } from "../layouts/MainLayout";
 import { CatalogPage } from "../pages/CatalogPage";
 import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { OrderPage, OrdersPage } from "../pages/orders/OrdersPages";
+import { CartPage } from "../pages/cart/CartPage";
 import { ProductPage } from "../pages/ProductPage";
 import { SearchPage } from "../pages/SearchPage";
 import { PrivacyPage } from "../pages/PrivacyPage";
@@ -30,6 +32,9 @@ export function AppRoutes() {
         <Route path="inscription" element={<RegisterPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="verifier-courriel" element={<VerifyEmailPage />} />
+        <Route path="panier" element={<CartPage />} />
+        <Route path="commandes" element={<OrdersPage />} />
+        <Route path="commandes/:id" element={<OrderPage />} />
         <Route path="mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
         <Route path="compte" element={<AccountPage />} />

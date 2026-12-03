@@ -225,5 +225,90 @@
       "body": "Contact address: To be completed."
     }
   },
-  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales."
+  "orders": {
+    "title": "My orders",
+    "detailTitle": "Order",
+    "detailHeading": "Order {{number}}",
+    "back": "← All my orders",
+    "signedOut": "Sign in to see your orders.",
+    "empty": "You have not placed any order yet.",
+    "number": "Number",
+    "date": "Date",
+    "store": "Pickup store",
+    "statusLabel": "Status",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "gst": "GST (5%)",
+    "qst": "QST (9.975%)",
+    "total": "Total",
+    "timeline": "Order tracking",
+    "status": {
+      "pending_payment": "Awaiting payment",
+      "paid": "Paid",
+      "preparing": "Being prepared",
+      "ready_for_pickup": "Ready for pickup",
+      "picked_up": "Picked up",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "expired": "Expired"
+    },
+    "qr": {
+      "alt": "Pickup QR code for order {{number}}",
+      "help": "Show this code at the pickup counter of the {{store}} store.",
+      "expires": "Valid until {{date}}, once."
+    },
+    "errors": {
+      "notFound": "Order not found.",
+      "network": "The server cannot be reached. Try again.",
+      "generic": "An error occurred. Please try again later.",
+      "qr": "The pickup code could not be displayed. Try again or give your order number."
+    }
+  },
+  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales.",
+  "profile": {
+    "title": "Customer profile",
+    "language": "Preferred language",
+    "marketing": "Receive promotional emails",
+    "save": "Save profile",
+    "saved": "Your profile has been saved.",
+    "error": "Your profile could not be saved."
+  },
+  "cart": {
+    "confirmationRetrying": "Could not check the payment. Retrying.",
+    "confirmationStopped": "Could not check the payment status. Refresh the status to try again.",
+    "confirmationTimedOut": "Payment confirmation is still pending. Refresh the status to check again.",
+    "awaitingConfirmation": "The store is waiting for payment confirmation.",
+    "refreshStatus": "Refresh status",
+    "previous": "Previous page",
+    "next": "Next page",
+    "mergePending": "Some items are still in the guest cart on this device.",
+    "title": "Cart",
+    "add": "Add to cart",
+    "added": "View cart",
+    "signIn": "Sign in to use your cart",
+    "error": "Your cart is temporarily unavailable.",
+    "retry": "Try again",
+    "verifyEmail": "Verify your email address before paying.",
+    "store": "Pickup store",
+    "selectStore": "Choose a store",
+    "empty": "Your cart is empty.",
+    "quantity": "Quantity for {{name}}",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "prepare": "Calculate taxes and prepare payment",
+    "payment": "Test payment",
+    "discount": "Discount",
+    "gst": "GST (5%)",
+    "qst": "QST (9.975%)",
+    "total": "Total",
+    "follow": "Track order",
+    "pay": "Pay",
+    "paymentError": "Payment could not be submitted. Check your card or try again.",
+    "availability": {
+      "no_store_selected": "Choose a store.",
+      "insufficient_stock": "Quantity unavailable at this store.",
+      "product_inactive": "This product is no longer in the catalogue."
+    }
+  }
 }

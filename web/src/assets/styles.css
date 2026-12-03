@@ -139,3 +139,11 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 0.75rem; }
 .admin__images { list-style: none; padding: 0; }
 .mfa__uri { word-break: break-all; }
 .privacy { max-width: 44rem; }
+
+/* Commandes et code QR (#14) */
+.order-status { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.85rem; background: var(--color-bg); border: 1px solid var(--color-border); }
+.order-status--ready_for_pickup { background: var(--color-in-stock); color: var(--color-primary-contrast); }
+.order-status--cancelled, .order-status--expired, .order-status--refunded { color: var(--color-muted); }
+.pickup-qr { margin: 1rem 0; padding: 1rem; background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: 10px; text-align: center; max-width: 22rem; }
+.pickup-qr img { image-rendering: pixelated; }
+.order-items, .order-timeline { padding-left: 1.2rem; }

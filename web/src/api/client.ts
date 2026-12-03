@@ -71,11 +71,12 @@ export async function getJson<T>(
 export async function sendJson<T>(
   path: string,
   body?: unknown,
-  { method = "POST", token }: { method?: string; token?: string } = {},
+  { method = "POST", token, idempotencyKey }: { method?: string; token?: string; idempotencyKey?: string } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   let response: Response;
   try {
     response = await fetch(buildUrl(path), {
@@ -110,12 +111,18 @@ export async function sendFile<T>(path: string, file: Blob, token: string, param
 }
 
 /** GET JSON authentifié (routes d'administration). */
-export async function getJsonAuth<T>(path: string, token: string, params: Record<string, QueryValue> = {}): Promise<T> {
+export async function getJsonAuth<T>(
+  path: string,
+  token: string,
+  params: Record<string, QueryValue> = {},
+  signal?: AbortSignal,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
       credentials: "same-origin",
+      signal,
     });
   } catch {
     throw new ApiError(0, "network_error", "API injoignable");
