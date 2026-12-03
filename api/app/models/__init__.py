@@ -12,3 +12,38 @@ from app.models.inventory import PHYSICAL_MOVEMENT_TYPES, Inventory, StockMoveme
 from app.models.order import Cart, CartItem, Order, OrderItem, OrderStatus, OrderStatusHistory, PaymentEvent
 from app.models.promotion import Promotion
 from app.models.rag import DocumentChunk, RagDocument
+from app.models.store import StaffAssignment, Store
+from app.models.user import STAFF_ROLES, User, UserRole
+
+__all__ = [
+    "PHYSICAL_MOVEMENT_TYPES",
+    "STAFF_ROLES",
+    "Brand",
+    "Cart",
+    "CartItem",
+    "Category",
+    "ChatMessage",
+    "ChatSession",
+    "Consent",
+    "ConsentType",
+    "DocumentChunk",
+    "Inventory",
+    "OneTimeToken",
+    "OneTimeTokenPurpose",
+    "Order",
+    "OrderItem",
+    "OrderStatus",
+    "OrderStatusHistory",
+    "PaymentEvent",
+    "Product",
+    "ProductImage",
+    "Promotion",
+    "RagDocument",
+    "RefreshToken",
+    "StaffAssignment",
+    "StockMovement",
+    "StockMovementType",
+    "Store",
+    "User",
+    "UserRole",
+]

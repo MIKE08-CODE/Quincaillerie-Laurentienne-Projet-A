@@ -100,12 +100,6 @@ class Settings(BaseSettings):
     # relais y AJOUTENT des adresses, si bien que sa première valeur peut être inventée par le client.
     client_ip_header: str = ""
 
-    # --- Paiements Stripe, MODE TEST seulement (A.2.2, A-ORD-05; ADR-012) ---
-    # Les paiements sont actifs seulement si la clé secrète ET le secret du webhook sont configurés.
-    # Une clé « live » (sk_live_, pk_live_) est refusée au démarrage : aucun paiement réel.
-    stripe_secret_key: SecretStr | None = None
-    stripe_webhook_secret: SecretStr | None = None
-    stripe_publishable_key: str = ""
     # --- Agent « Conseiller Laurentien » : RAG v1 (§7.1, ADR-011) ---
     # Vectorisation des documents et des questions :
     #   "openai"   : API OpenAI (clé fournie, §4.1), seul choix sémantique, obligatoire en production;
@@ -117,6 +111,143 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     openai_embedding_model: str = "text-embedding-3-small"
+    stripe_secret_key: SecretStr | None = None
+    stripe_webhook_secret: SecretStr | None = None
+    stripe_publishable_key: str = ""
+
     rag_top_k: int = Field(default=5, ge=1, le=20)  # nombre de fragments récupérés (§7.1, étape 3)
+    # Génération (§7.1, étape 4) : modèle de clavardage OpenAI, et similarité cosinus minimale d'un passage
+    # pour qu'il serve de contexte (en dessous : « je ne sais pas » plutôt qu'une invention).
     openai_chat_model: str = "gpt-4o-mini"
     rag_min_score: float = Field(default=0.25, ge=0.0, le=1.0)
+
+    @property
+    def effective_email_backend(self) -> str:
+        if self.email_backend is not None:
+            return self.email_backend
+        return {"development": "console", "test": "memory"}.get(self.app_env, "disabled")
+
+    @property
+    def effective_image_storage_backend(self) -> str:
+        if self.image_storage_backend is not None:
+            return self.image_storage_backend
+        return "memory" if self.app_env == "test" else "disabled"
+
+    @property
+    def effective_rag_embedding_backend(self) -> str:
+        if self.rag_embedding_backend is not None:
+            return self.rag_embedding_backend
+        return "disabled" if self.app_env == "production" else "hashing"
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @model_validator(mode="after")
+    def _check_client_ip_header(self) -> "Settings":
+        header = self.client_ip_header.strip().lower()
+        if header and not re.fullmatch(r"[a-z0-9-]{1,64}", header):
+            raise ValueError("CLIENT_IP_HEADER doit être un nom d'en-tête HTTP simple.")
+        if header in {"x-forwarded-for", "forwarded"}:
+            raise ValueError(
+                "CLIENT_IP_HEADER ne peut pas être X-Forwarded-For ni Forwarded (valeurs falsifiables)."
+            )
+        self.client_ip_header = header
+        return self
+
+    @model_validator(mode="after")
+    def _check_email_settings(self) -> "Settings":
+        if self.effective_email_backend == "brevo":
+            if self.brevo_api_key is None or not self.brevo_api_key.get_secret_value().strip():
+                raise ValueError("BREVO_API_KEY est obligatoire avec EMAIL_BACKEND=brevo.")
+            if "@" not in self.email_from_address:
+                raise ValueError(
+                    "EMAIL_FROM_ADDRESS (expéditeur vérifié) est obligatoire avec EMAIL_BACKEND=brevo."
+                )
+        return self
+
+    @model_validator(mode="after")
+    def _check_image_storage_settings(self) -> "Settings":
+        if self.effective_image_storage_backend != "cloudinary":
+            return self
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", self.cloudinary_cloud_name.strip()):
+            raise ValueError("CLOUDINARY_CLOUD_NAME est obligatoire (lettres minuscules, chiffres, - ou _).")
+        for name in ("cloudinary_api_key", "cloudinary_api_secret"):
+            value = getattr(self, name)
+            if value is None or not value.get_secret_value().strip():
+                raise ValueError(f"{name.upper()} est obligatoire avec IMAGE_STORAGE_BACKEND=cloudinary.")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", self.cloudinary_folder):
+            raise ValueError("CLOUDINARY_FOLDER doit être un nom de dossier simple.")
+        self.cloudinary_cloud_name = self.cloudinary_cloud_name.strip()
+        return self
+
+    @model_validator(mode="after")
+    def _check_rag_settings(self) -> "Settings":
+        if self.effective_rag_embedding_backend != "openai":
+            return self
+        if self.openai_api_key is None or not self.openai_api_key.get_secret_value().strip():
+            raise ValueError("OPENAI_API_KEY est obligatoire avec RAG_EMBEDDING_BACKEND=openai.")
+        if not re.fullmatch(
+            r"https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._/-]*)?", self.openai_base_url
+        ):
+            raise ValueError("OPENAI_BASE_URL doit être une adresse https simple.")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", self.openai_embedding_model):
+            raise ValueError("OPENAI_EMBEDDING_MODEL doit être un nom de modèle simple.")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", self.openai_chat_model):
+            raise ValueError("OPENAI_CHAT_MODEL doit être un nom de modèle simple.")
+        self.openai_base_url = self.openai_base_url.rstrip("/")
+        return self
+
+    @model_validator(mode="after")
+    def _check_stripe_settings(self) -> "Settings":
+        secret = self.stripe_secret_key.get_secret_value().strip() if self.stripe_secret_key else ""
+        if secret and not secret.startswith("sk_test_"):
+            raise ValueError(
+                "STRIPE_SECRET_KEY doit être une clé de TEST (sk_test_…) : paiements réels exclus."
+            )
+        if self.stripe_publishable_key and not self.stripe_publishable_key.startswith("pk_test_"):
+            raise ValueError("STRIPE_PUBLISHABLE_KEY doit être une clé de TEST (pk_test_…).")
+        hook = self.stripe_webhook_secret.get_secret_value().strip() if self.stripe_webhook_secret else ""
+        if hook and not hook.startswith("whsec_"):
+            raise ValueError("STRIPE_WEBHOOK_SECRET doit commencer par whsec_.")
+        if not secret:
+            self.stripe_secret_key = None
+        if not hook:
+            self.stripe_webhook_secret = None
+        return self
+
+    @property
+    def payments_enabled(self) -> bool:
+        return self.stripe_secret_key is not None and self.stripe_webhook_secret is not None
+
+    @model_validator(mode="after")
+    def _check_production_safety(self) -> "Settings":
+        """Bloque le démarrage en production si la configuration n'est pas sécuritaire."""
+        if not self.is_production:
+            return self
+        if self.effective_email_backend in {"console", "memory"}:
+            raise ValueError(
+                "EMAIL_BACKEND console/memory interdit en production (jetons dans les journaux)."
+            )
+        if self.effective_image_storage_backend == "memory":
+            raise ValueError("IMAGE_STORAGE_BACKEND=memory interdit en production (images perdues).")
+        if self.effective_rag_embedding_backend == "hashing":
+            raise ValueError("RAG_EMBEDDING_BACKEND=hashing interdit en production (non sémantique).")
+        key = self.secret_key.get_secret_value()
+        if key.lower() in _PLACEHOLDER_SECRETS or len(key) < 32:
+            raise ValueError("SECRET_KEY doit être une valeur aléatoire d'au moins 32 caractères.")
+        if "*" in self.cors_origin_list:
+            raise ValueError("CORS_ORIGINS ne doit pas contenir '*' en production.")
+        if not self.rate_limit_enabled:
+            raise ValueError("La limitation de débit ne peut pas être désactivée en production.")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Charge la configuration une seule fois, puis la réutilise."""
+    return Settings()
