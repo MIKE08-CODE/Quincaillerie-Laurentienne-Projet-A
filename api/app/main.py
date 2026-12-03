@@ -23,6 +23,7 @@ from app.api.v1.routers import (
     cart,
     catalog,
     checkout,
+    orders,
     staff_inventory,
     webhooks,
 )

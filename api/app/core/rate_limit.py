@@ -44,3 +44,4 @@ TOKEN_SUBMIT_LIMIT = "10/minute"  # noqa: S105 — courriel, réinitialisation, 
 REFRESH_LIMIT = "30/minute"
 PUBLIC_READ_LIMIT = "120/minute"  # lecture publique du catalogue (contrat §5)
 CHECKOUT_LIMIT = "10/minute"  # paiement : freine l'accaparement du stock par réservations répétées
+PICKUP_VALIDATE_LIMIT = "30/minute"  # comptoir : freine la devinette numéro + nom (contrat §15.3)
