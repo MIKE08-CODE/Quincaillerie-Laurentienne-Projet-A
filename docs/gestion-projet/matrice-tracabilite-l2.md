@@ -34,3 +34,10 @@ Rapport de référence des défis dans `docs/challenges.md` sur #107 et #108. Le
 | Latence | Médiane et 95e centile | À mesurer |
 
 Pour la version finale du rapport, consigner l’environnement, le commit, les versions du corpus et du jeu d’évaluation, le modèle, le nombre de questions valides et les résultats bruts. Les données d’équipe manquantes seront ajoutées à partir des relevés réels. La version `v0.2.0` sera préparée sur autorisation.
+## Vérification du 3 décembre 2026
+
+- Checkout #108, commit 83e4c41 : 670 tests et 96 % de couverture API. CodeQL, Gitleaks et démarrage en mode production sont passés. Le test A-D1 et les tests de checkout utilisent Stripe simulé. [Journal CI API](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47090995646).
+- Web #109 : Vite et 66 tests locaux réussis. Les contrôles de sécurité de la branche dépendent des correctifs #89 et #93.
+- Mobile #110 : TypeScript, 13 tests locaux et export Android réussis. La recette de distribution et le parcours sur appareil sont à produire.
+- Bureau #112 : 21 tests et build .NET sur le runner Windows. Le contrôle d’applications de la machine locale bloque l’assembly de test. [Journal CI bureau](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47090609954).
+- L’[export OpenAPI checkout](../api/openapi-l2-checkout.json) est généré par FastAPI sur la tête vérifiée de #108. Le contrat global sera régénéré après intégration des routes des autres PR.
