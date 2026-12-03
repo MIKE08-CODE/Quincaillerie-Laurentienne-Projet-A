@@ -10,17 +10,17 @@ status: brouillon-a-valider
 
 Quincaillerie Laurentienne wants every customer to leave with the right product. This policy explains how to return or exchange an item bought in store or ordered online for pickup at one of our three stores: Saint-Jérôme, Sainte-Agathe-des-Monts and Mont-Tremblant.
 
-## Time limit and proof of purchase
+## Draft — Time limit and proof of purchase
 
-Returns are accepted within **30 days** of purchase. For an online order, the period starts on the day the order is picked up in store. Customers must show proof of purchase: the store receipt or, for an online order, the **order number** shown in the customer account and in the confirmation email. Without proof of purchase we cannot process the return, because we need to find the price paid and the payment method.
+The specification provides for 30 days, presentation of the order number and a refund to the original payment method. Confirm when the period starts. In the test workflow, the number appears in the order details.
 
 An item ordered online can be returned to any of our three stores, not only the store where it was picked up.
 
-## Refunds
+## Draft — Refunds
 
-Refunds are issued to the **original payment method**. For an order paid online by card, the amount is credited back to the same card; the time it takes to appear on the statement depends on the financial institution, usually five to ten business days. The refunded amount is the price actually paid, taxes included, as shown on the order: a price change after the purchase never changes the refunded amount.
+Ordinary returns follow the approved policy; exclusions do not limit statutory rights. Refunds go to the original payment method under project rules. Contact the store for unconfirmed arrangements.
 
-## Condition of returned items
+## Draft — Condition of returned items
 
 A returned item must be complete: parts, accessories, manuals and, where possible, the original packaging. Staff inspect the item with the customer at the customer service desk.
 
@@ -34,7 +34,7 @@ Power tools (drills, saws, sanders, snow blowers, heaters and other motorized or
 
 A tool that has clearly been used on a job (concrete, paint or heavy wear) is not taken back as a new item. It is directed to the manufacturer's warranty if a defect is involved. See the warranty policy.
 
-## Non-returnable items
+## Draft — Non-returnable items
 
 For safety reasons, or because they cannot be resold, some items are neither returned nor exchanged unless they are defective:
 
@@ -44,13 +44,13 @@ For safety reasons, or because they cannot be resold, some items are neither ret
 - opened chemical products (adhesives, silicones, solvents);
 - gift cards.
 
-## Exchanges
+## Draft — Exchanges
 
 An exchange for another size, colour or model is possible within the same 30 days, under the same conditions. If the new item costs more, the customer pays the difference; if it costs less, the difference is refunded to the original payment method.
 
-## Online orders cancelled before preparation
+## Draft — Online orders cancelled before preparation
 
-A paid online order can be cancelled by the customer from their account as long as preparation has not started. The refund is then automatic and the reserved stock is released. Once preparation has started, only a store manager can cancel the order; the customer contacts the pickup store.
+Contact the store to request cancellation. Self-service cancellation and commercial refund arrangements must be verified before publication.
 
 ## References
 

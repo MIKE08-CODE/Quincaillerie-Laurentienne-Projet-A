@@ -15,13 +15,13 @@ Falls from ladders are a common cause of injury at home. Most can be avoided wit
 | Model | Use | Features |
 |---|---|---|
 | 3 ft aluminium stepladder (ECHE-ESC3) | Small indoor jobs, high cabinets | Light, self-supporting |
-| 6 ft fiberglass stepladder (ECHE-ESC6) | Painting ceilings, light fixtures | 250 lb rating, **non-conductive** |
+| 6 ft fiberglass stepladder (ECHE-ESC6) | Painting ceilings, light fixtures | 250 lb rating, no guaranteed electrical protection |
 | 24 ft extension ladder (ECHE-COUL24) | Gutters, upper-floor windows | 250 lb rating, leans against a wall |
 | 17 ft multi-position ladder (ECHE-MULTI) | Stairs, varied jobs | 300 lb rating, folds into a stepladder or a straight ladder |
 
 **Load rating**: the rating on the label includes **your weight, your clothing, your tools and the materials** you carry. Never exceed it.
 
-**Work near electricity**: use a **fiberglass** ladder, which does not conduct electricity. An aluminium ladder conducts current. Always stay at least 3 metres away from overhead power lines, whatever the ladder.
+Fiberglass may lose insulating properties when wet or contaminated. Avoid work near power lines; observe applicable clearances and consult the utility or a professional. Hire a professional for hazardous work at height.
 
 ## Before climbing
 
@@ -49,7 +49,7 @@ Falls from ladders are a common cause of injury at home. Most can be avoided wit
 
 ## Roof work
 
-Clearing snow from a roof and working on a sloped roof carry serious fall risks. For these jobs, it is recommended to hire a **professional equipped with a harness and a fall-arrest system**. Never climb alone onto a snowy or icy roof.
+Hire a professional for hazardous work at height.
 
 ## Care and storage
 

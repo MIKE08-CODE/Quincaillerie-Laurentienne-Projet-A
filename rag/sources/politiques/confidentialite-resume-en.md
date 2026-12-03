@@ -8,7 +8,7 @@ status: brouillon-a-valider
 ---
 # Privacy Policy Summary
 
-This document summarizes, in plain language, how Quincaillerie Laurentienne handles its customers' personal information, in accordance with Québec's Law 25. It does not replace the full privacy policy published on the website, which prevails. That full policy is **currently being validated**: if anything differs, the full policy applies.
+This summary is a draft. Access, correction or deletion requests are handled according to the approved policy and applicable obligations. Features and contact details must be confirmed before publication.
 
 ## Information we collect
 
@@ -23,7 +23,7 @@ We **never** receive your full payment card number: payment is handled by a spec
 
 ## How we use it
 
-Your information is used to manage your account, process your orders, send you order-related emails (confirmation, order ready) and keep our systems secure. Promotional emails are sent only if you have consented, and you can withdraw that consent at any time in your profile.
+Purposes, retention and access requests must be specified in the approved policy. The test profile supports updating promotional consent.
 
 ## Consent
 
@@ -36,7 +36,7 @@ Under Law 25, you can in particular:
 - access the information we hold about you and obtain a copy;
 - have inaccurate information corrected;
 - withdraw your consent to promotional communications;
-- ask for your account to be deleted. Your personal information is then anonymized; your order data is kept, under an anonymous reference, for our accounting obligations.
+Purposes, retention and access requests must be specified in the approved policy. The test profile supports updating promotional consent.
 
 The procedure, the response time and the contact details of the person in charge of protecting personal information are given in the full policy.
 
@@ -46,7 +46,7 @@ The website's assistant answers from public documents: policies, guides and tech
 
 ## References
 
-- Full privacy policy ("Privacy" page of the website, being validated).
+This summary is a draft. Access, correction or deletion requests are handled according to the approved policy and applicable obligations. Features and contact details must be confirmed before publication.
 - Project requirements: A-PRV-01 to A-PRV-04, §7.2 (no personal information in the knowledge base).
 
 *Fictional document written with the help of an AI tool for the Quincaillerie Laurentienne project; it is not legal advice; pending validation by the team.*

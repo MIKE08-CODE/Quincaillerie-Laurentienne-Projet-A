@@ -50,11 +50,7 @@ Plus large, il sert à **pousser** la neige sans la soulever. Il est efficace po
 
 ## Sécurité des souffleuses
 
-- **Ne mettez jamais la main dans la goulotte ou la vis**, même moteur arrêté : utilisez l'outil de dégagement fourni, après avoir arrêté le moteur et attendu l'arrêt complet des pièces.
-- Faites le plein moteur arrêté et refroidi, à l'extérieur.
-- Ne faites jamais tourner un moteur à essence dans un garage fermé : risque d'intoxication au monoxyde de carbone.
-- Éloignez les enfants et les animaux pendant le déneigement.
-- Portez des vêtements ajustés : un foulard ou un cordon peut être happé.
+Avant tout dégagement, arrêtez l’appareil, isolez sa source d’énergie selon le manuel et attendez l’arrêt complet. Utilisez l’outil prévu, jamais les mains. Utilisez les moteurs à essence uniquement à l’extérieur.
 
 ## Entreposage hors saison
 

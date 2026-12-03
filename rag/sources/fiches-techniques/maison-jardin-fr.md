@@ -12,8 +12,8 @@ Ces fiches résument les caractéristiques de produits représentatifs du catalo
 
 ## Fixation et quincaillerie
 
-- **ANCR-BASC — Ancrages à bascule pour gypse, 10 un. (Castor)** : pour le gypse; charge indiquée jusqu'à 45 kg par ancrage dans des conditions idéales. Pour miroirs lourds et tablettes chargées.
-- **ANCR-AUTO — Ancrages autoforeurs pour gypse, 25 un. (Castor)** : pour le gypse; charge indiquée jusqu'à 23 kg par ancrage. Se posent au tournevis, sans perçage préalable.
+- **ANCR-BASC — Ancrages à bascule pour gypse, 10 un. (Castor)** : La charge admissible dépend du support et du montage; consulter la notice du fabricant.
+- **ANCR-AUTO — Ancrages autoforeurs pour gypse, 25 un. (Castor)** : La charge admissible dépend du support et du montage; consulter la notice du fabricant.
 - **ANCR-BETO — Ancrages à expansion pour béton, 20 un. (Castor)** : pour le béton; exigent un perçage avec une perceuse à percussion et un foret à maçonnerie.
 - **ANCR-PLAS — Ancrages en plastique, 100 un. (Castor)** : pour le gypse ou la brique; charges légères seulement.
 - **SERR-NUM — Serrure numérique à clavier (Polaris Maison)** : serrure à code pour porte d'entrée. Changez le code par défaut dès l'installation et remplacez les piles à l'avis de pile faible.
@@ -29,9 +29,9 @@ Ces fiches résument les caractéristiques de produits représentatifs du catalo
 
 ## Électricité
 
-- **FIL-142 — Câble électrique 14/2, 75 m (Polaris Maison)** : calibre 14/2; circuits d'éclairage et de prises de 15 A.
-- **FIL-122 — Câble électrique 12/2, 75 m (Polaris Maison)** : calibre 12/2; circuits de 20 A.
-- **PRIS-DDFT — Prise DDFT 15 A (Polaris Maison)** : prise avec disjoncteur différentiel de fuite à la terre, exigée près de l'eau. Tester chaque mois.
+- **FIL-142 — Câble électrique 14/2, 75 m (Polaris Maison)** : Faire vérifier le choix et l’installation par un entrepreneur électricien qualifié.
+- **FIL-122 — Câble électrique 12/2, 75 m (Polaris Maison)** : Faire vérifier le choix et l’installation par un entrepreneur électricien qualifié.
+- **PRIS-DDFT — Prise DDFT 15 A (Polaris Maison)** : Faire vérifier le choix et l’installation par un entrepreneur électricien qualifié.
 - **AMPO-A19B — Ampoule DEL A19 blanc doux, 4 un. (Boréal)** : température de couleur de 2700 K, lumière chaude pour les pièces de séjour.
 - **CHAU-GARA — Chaufferette de garage 4000 W, 240 V (Boréal)** : puissance de 4000 W; exige un circuit de 240 V raccordé par un maître électricien.
 
@@ -59,9 +59,13 @@ La peinture teintée sur mesure n'est ni reprise ni échangée, sauf défaut.
 
 ## Échelles
 
-- **ECHE-ESC6 — Escabeau 6 pi en fibre de verre (Boréal)** : hauteur de 6 pi; charge de 250 lb; non conducteur.
+- **ECHE-ESC6 — Escabeau 6 pi en fibre de verre (Boréal)** : Vérifier la notice du modèle et les conditions d’installation.
 - **ECHE-COUL24 — Échelle coulissante 24 pi (Boréal)** : hauteur de 24 pi; charge de 250 lb.
 - **ECHE-MULTI — Échelle multiposition 17 pi (Boréal)** : hauteur de 17 pi; charge de 300 lb.
+
+## Point de vigilance
+
+Les charges sont indicatives et dépendent du support et du fabricant. La fibre de verre ne garantit pas une protection électrique. Le choix du câble et de la protection relève d’un entrepreneur électricien.
 
 ## Références
 

@@ -10,17 +10,17 @@ status: brouillon-a-valider
 
 Quincaillerie Laurentienne veut que chaque client reparte avec le bon produit. Cette politique explique comment retourner ou échanger un article acheté en magasin ou commandé en ligne avec cueillette dans l'un de nos trois magasins : Saint-Jérôme, Sainte-Agathe-des-Monts et Mont-Tremblant.
 
-## Délai et preuve d'achat
+## Projet — Délai et preuve d'achat
 
-Les retours sont acceptés dans les **30 jours** suivant l'achat. Pour une commande en ligne, le délai commence le jour de la cueillette en magasin. Le client présente sa preuve d'achat : le reçu de caisse ou, pour une commande en ligne, le **numéro de commande** affiché dans le compte client et dans le courriel de confirmation. Sans preuve d'achat, nous ne pouvons pas traiter le retour, car nous devons retrouver le prix payé et le mode de paiement.
+Le cahier prévoit 30 jours, la présentation du numéro de commande et un remboursement sur le mode de paiement d’origine. Confirmer le point de départ du délai. Dans le parcours de recette, le numéro figure dans le détail de commande.
 
 Un article commandé en ligne peut être rapporté dans n'importe lequel de nos trois magasins, pas seulement dans celui où il a été cueilli.
 
-## Remboursement
+## Projet — Remboursement
 
-Le remboursement est fait sur le **mode de paiement d'origine**. Pour une commande payée en ligne par carte, le montant est recrédité sur la même carte; le délai d'affichage sur le relevé dépend de l'institution financière, généralement de cinq à dix jours ouvrables. Le montant remboursé correspond au prix réellement payé, taxes comprises, tel qu'il figure sur la commande : un changement de prix survenu après l'achat ne modifie jamais le montant remboursé.
+Les retours ordinaires suivent la politique approuvée; les exclusions ne limitent pas les droits légaux. Le remboursement se fait sur le mode de paiement d’origine selon les règles du projet. Contactez le magasin pour les modalités non confirmées.
 
-## État des articles retournés
+## Projet — État des articles retournés
 
 Un article retourné doit être complet : pièces, accessoires, manuels et emballage d'origine dans la mesure du possible. Le personnel vérifie l'article avec le client au comptoir du service à la clientèle.
 
@@ -34,7 +34,7 @@ Les outils électriques (perceuses, scies, ponceuses, souffleuses, chaufferettes
 
 Un outil qui a manifestement servi à des travaux (traces de béton, de peinture ou d'usure importante) n'est pas repris comme un article neuf. Il est alors dirigé vers la garantie du fabricant si une défectuosité est en cause. Voir la politique de garantie.
 
-## Articles non retournables
+## Projet — Articles non retournables
 
 Pour des raisons de sécurité ou parce qu'ils ne peuvent pas être revendus, certains articles ne sont ni repris ni échangés, sauf s'ils sont défectueux :
 
@@ -44,13 +44,13 @@ Pour des raisons de sécurité ou parce qu'ils ne peuvent pas être revendus, ce
 - les produits chimiques ouverts (adhésifs, silicones, solvants);
 - les cartes-cadeaux.
 
-## Échanges
+## Projet — Échanges
 
 Un échange contre un autre format, une autre couleur ou un autre modèle est possible dans les mêmes 30 jours, aux mêmes conditions. Si le nouvel article coûte plus cher, le client paie la différence; s'il coûte moins cher, la différence est remboursée sur le mode de paiement d'origine.
 
-## Commandes en ligne annulées avant la préparation
+## Projet — Commandes en ligne annulées avant la préparation
 
-Une commande payée en ligne peut être annulée par le client depuis son compte tant qu'elle n'est pas encore en préparation. Le remboursement est alors automatique et le stock réservé est libéré. Une fois la préparation commencée, seul un gérant de magasin peut annuler la commande. Le client communique alors avec le magasin de cueillette.
+Pour demander une annulation, contacter le magasin. L’annulation autonome et les modalités de remboursement commercial doivent être confirmées avant publication.
 
 ## Références
 

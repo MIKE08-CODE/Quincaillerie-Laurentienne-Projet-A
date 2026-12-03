@@ -12,8 +12,8 @@ These sheets summarize the features of representative products from the catalogu
 
 ## Fasteners and hardware
 
-- **ANCR-BASC — Drywall toggle anchors, 10 ct (Castor)**: for drywall; rated up to 45 kg per anchor under ideal conditions. For heavy mirrors and loaded shelves.
-- **ANCR-AUTO — Self-drilling drywall anchors, 25 ct (Castor)**: for drywall; rated up to 23 kg per anchor. Installed with a screwdriver, no pre-drilling.
+- **ANCR-BASC — Drywall toggle anchors, 10 ct (Castor)**: Allowable load depends on the substrate and installation; consult the manufacturer’s instructions.
+- **ANCR-AUTO — Self-drilling drywall anchors, 25 ct (Castor)**: Allowable load depends on the substrate and installation; consult the manufacturer’s instructions.
 - **ANCR-BETO — Concrete expansion anchors, 20 ct (Castor)**: for concrete; require drilling with a hammer drill and a masonry bit.
 - **ANCR-PLAS — Plastic anchors, 100 ct (Castor)**: for drywall or brick; light loads only.
 - **SERR-NUM — Keypad smart lock (Polaris Maison)**: code lock for an entry door. Change the default code at installation and replace the batteries at the low-battery warning.
@@ -29,9 +29,9 @@ These sheets summarize the features of representative products from the catalogu
 
 ## Electrical
 
-- **FIL-142 — Electrical cable 14/2, 75 m (Polaris Maison)**: 14/2 gauge; 15 A lighting and outlet circuits.
-- **FIL-122 — Electrical cable 12/2, 75 m (Polaris Maison)**: 12/2 gauge; 20 A circuits.
-- **PRIS-DDFT — 15 A GFCI outlet (Polaris Maison)**: outlet with a ground fault circuit interrupter, required near water. Test every month.
+- **FIL-142 — Electrical cable 14/2, 75 m (Polaris Maison)**: Have a qualified electrical contractor verify selection and installation.
+- **FIL-122 — Electrical cable 12/2, 75 m (Polaris Maison)**: Have a qualified electrical contractor verify selection and installation.
+- **PRIS-DDFT — 15 A GFCI outlet (Polaris Maison)**: Have a qualified electrical contractor verify selection and installation.
 - **AMPO-A19B — LED bulb A19 soft white, 4 pk (Boréal)**: 2700 K colour temperature, warm light for living spaces.
 - **CHAU-GARA — Garage heater 4000 W, 240 V (Boréal)**: 4000 W output; requires a 240 V circuit connected by a master electrician.
 
@@ -59,9 +59,13 @@ Custom-tinted paint is neither returned nor exchanged, unless defective.
 
 ## Ladders
 
-- **ECHE-ESC6 — 6 ft fiberglass stepladder (Boréal)**: 6 ft high; 250 lb rating; non-conductive.
+- **ECHE-ESC6 — 6 ft fiberglass stepladder (Boréal)**: Check the model instructions and installation conditions.
 - **ECHE-COUL24 — 24 ft extension ladder (Boréal)**: 24 ft high; 250 lb rating.
 - **ECHE-MULTI — 17 ft multi-position ladder (Boréal)**: 17 ft high; 300 lb rating.
+
+## Review note
+
+Load ratings are indicative and depend on the substrate and manufacturer. Fiberglass does not guarantee electrical protection. Cable and protection selection is a job for a licensed electrical contractor.
 
 ## References
 

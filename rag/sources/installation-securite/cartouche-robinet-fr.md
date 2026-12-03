@@ -36,11 +36,11 @@ Les cartouches ne sont pas universelles : chaque fabricant et chaque modèle a l
 6. Nettoyez le logement avec du vinaigre et un chiffon; vérifiez l'état des joints du corps du robinet.
 7. Graissez légèrement les joints toriques de la nouvelle cartouche avec de la graisse de silicone.
 8. Insérez la cartouche dans **la même orientation** que l'ancienne, puis remettez l'agrafe ou l'écrou, sans trop serrer.
-9. Remontez la manette, rouvrez lentement l'eau et vérifiez l'absence de fuite. Si l'eau chaude et l'eau froide sont inversées, retirez la cartouche et tournez-la d'un demi-tour.
+9. Remontez la poignée, rouvrez l’eau doucement et vérifiez l’étanchéité. Si les arrivées sont inversées, refermez l’eau et consultez le manuel du modèle avant toute intervention. Réglez et vérifiez la température selon les instructions du fabricant et les exigences applicables; en cas de doute, faites appel à un plombier.
 
 ## Cartouche thermostatique
 
-Une cartouche thermostatique maintient la température de la douche et protège contre les brûlures. Après le remplacement, réglez la **butée de température maximale** selon le manuel; elle limite généralement l'eau à environ 49 °C. Un mauvais réglage peut causer des brûlures, en particulier chez les enfants et les aînés.
+Si les arrivées sont inversées, refermez l’eau et consultez le manuel du modèle avant toute intervention. Réglez et vérifiez la température selon les instructions du fabricant et les exigences applicables; en cas de doute, faites appel à un plombier.
 
 ## Quand appeler un plombier
 

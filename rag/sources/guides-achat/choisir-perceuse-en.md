@@ -30,7 +30,7 @@ For poured concrete and many or deep holes, an SDS-Plus rotary hammer strikes mu
 
 ## What to compare
 
-- **Voltage and torque**: the higher the voltage, the more powerful the tool, but also the heavier.
+Voltage alone does not determine power. Check exact battery and charger compatibility. Unplug corded tools or remove the battery before changing accessories, following the manual.
 - **Batteries**: a second battery lets you keep working while the first one charges. Check the capacity, in amp-hours, printed on the battery. Batteries of the same brand and voltage are often interchangeable between tools of the same line.
 - **Chuck**: 3/8 in (10 mm) for small jobs, 1/2 in (13 mm) for larger bits.
 - **Speeds**: two speed ranges, a slow one for driving and a fast one for drilling.

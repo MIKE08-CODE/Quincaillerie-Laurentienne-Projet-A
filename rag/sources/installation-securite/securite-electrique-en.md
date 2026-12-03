@@ -35,19 +35,11 @@ For example, the 4000 W, 240 V garage heater (CHAU-GARA) requires a dedicated ci
 
 ## Before any small job
 
-Even to replace a switch plate or a light bulb in a fixture:
-
-1. **Turn off the power at the breaker** for that circuit, not only at the switch.
-2. Check that there is no voltage with a non-contact voltage tester.
-3. Warn the other occupants so that nobody turns the power back on during the work.
-
-If you have the slightest doubt about the circuit, the condition of the wires or the method, stop and call a master electrician.
+Do not perform work on fixed electrical installations. A non-contact detector alone does not establish absence of voltage. Contact a qualified electrical contractor.
 
 ## In an emergency
 
-- A person being electrocuted: **do not touch them** until the power is off; call 9-1-1.
-- A downed wire outdoors: stay at least 10 metres away and call Hydro-Québec and 9-1-1.
-- An electrical fire starting: never use water; use a class C or ABC extinguisher if it is safe to do so, otherwise leave and call 9-1-1.
+Stay away from a downed line, keep others away without exposing yourself, and call emergency services. If there is a fire, evacuate and call 9-1-1. Do not touch anyone who may still be in contact with an electrical source.
 
 ## What the chat assistant does not do
 

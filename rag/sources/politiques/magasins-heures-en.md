@@ -19,7 +19,7 @@ Quincaillerie Laurentienne is a family business founded in 1978, with three stor
   - Saturday: 8 a.m. to 5 p.m.
   - Sunday: 9 a.m. to 5 p.m.
 
-The Saint-Jérôme store is the largest in the chain. Among other things, it has the widest paint selection, with in-store tinting.
+Services available by location remain to be confirmed.
 
 ## Sainte-Agathe-des-Monts
 
@@ -44,11 +44,11 @@ The Mont-Tremblant store opens later and closes earlier on Mondays.
 
 ## Statutory holidays
 
-Hours may change on statutory holidays: New Year's Day, Good Friday, Easter Monday, National Patriots' Day, Québec's National Holiday, Canada Day, Labour Day, Thanksgiving and Christmas. Special hours are announced on the website and at store entrances at least one week in advance. When in doubt, call the store.
+Demo contact details and hours must match approved reference data. Check special opening hours and pickup arrangements before travelling.
 
 ## Pickup and opening hours
 
-Online orders can be picked up during the opening hours of the chosen store. The pickup counter closes fifteen minutes before the store closes, so that orders in progress can be handed over. A ready order is kept for seven days.
+Demo contact details and hours must match approved reference data. Check special opening hours and pickup arrangements before travelling.
 
 ## Contacting a store
 

@@ -25,15 +25,15 @@ The strongest fixing in a drywall wall is a screw driven into a **wood stud**. S
 | Anchor | Wall | Indicative load per anchor* | Typical use |
 |---|---|---|---|
 | Plastic anchor (ANCR-PLAS) | Drywall, brick | Light | Small frames, hooks |
-| Self-drilling anchor (ANCR-AUTO) | Drywall | Up to about 23 kg | Light shelves, curtain rods |
-| Toggle anchor (ANCR-BASC) | Drywall | Up to about 45 kg | Heavy mirrors, loaded shelves, light TVs on a bracket |
+| Self-drilling anchor (ANCR-AUTO) | Drywall | Per substrate and instructions | Light shelves, curtain rods |
+| Toggle anchor (ANCR-BASC) | Drywall | Per substrate and instructions | Heavy mirrors, loaded shelves, loads subject to manufacturer instructions |
 | Expansion anchor (ANCR-BETO) | Concrete | High | Brackets, railings, garage cabinets |
 
-*Loads come from the product specifications under ideal test conditions, in sound 1/2 in drywall. They decrease with thin or damaged drywall, cantilevered loads or vibration. Always allow a safety margin by using at least two anchors and spreading the load.
+Multiple anchor ratings are not automatically additive. For heavy loads or falling hazards, follow the bracket specifications and use suitable structural fastening; consult a professional if unsure.
 
 ## Example: a 15 kg mirror on drywall
 
-To hang a 15 kg mirror on a drywall wall, a **toggle anchor** is recommended. Use two, spaced to match the mirror's hooks. Better still: if a stud is located where a hook goes, screw directly into the stud. Plastic anchors are not suitable for this load.
+Multiple anchor ratings are not automatically additive. For heavy loads or falling hazards, follow the bracket specifications and use suitable structural fastening; consult a professional if unsure.
 
 ## Step 4: install correctly
 

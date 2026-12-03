@@ -32,7 +32,7 @@ Une tablette bien installée reste droite et supporte sa charge pendant des ann�
 1. Tracez une ligne de niveau à la hauteur voulue.
 2. Placez la première équerre sur un montant, marquez les trous, percez des avant-trous et vissez.
 3. Posez la deuxième équerre sur un autre montant, vérifiez le niveau entre les deux, puis vissez.
-4. Les équerres ne devraient pas être espacées de plus de 80 cm; ajoutez-en une troisième pour une tablette longue ou chargée.
+4. L’espacement et la charge admissible dépendent du système complet et du support. Suivez les instructions du fabricant; ne supposez pas que les capacités des fixations s’additionnent. Pour une installation à risque, consultez un professionnel.
 
 ### Crémaillère murale
 
@@ -57,7 +57,7 @@ Utilisez des ancrages à bascule pour le gypse, en tenant compte de la charge in
 
 ## Sécurité
 
-Portez des lunettes de protection pendant le perçage. Si la tablette doit supporter une charge importante dans une chambre d'enfant ou au-dessus d'un lit, privilégiez les montants et vérifiez la fixation régulièrement.
+Faites vérifier les emplacements où une chute peut blesser quelqu’un.
 
 ## Références
 

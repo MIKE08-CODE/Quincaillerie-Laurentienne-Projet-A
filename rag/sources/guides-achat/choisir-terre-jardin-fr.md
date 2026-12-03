@@ -33,14 +33,14 @@ Couche protectrice étendue **sur** le sol, et non mélangée. Elle conserve l'h
 | Projet | Produit conseillé |
 |---|---|
 | Nouveau potager en pleine terre | Terre à jardin + compost marin |
-| Bac surélevé | Terre à jardin mélangée à environ un tiers de compost |
+| Bac surélevé | Terre et compost selon le produit et les plantations |
 | Jardinière de balcon, pots | Terreau d'empotage |
 | Plantes d'intérieur | Terreau d'empotage |
 | Plate-bande existante | Compost marin en surface, puis paillis |
 
 ## Calculer la quantité
 
-Mesurez la longueur, la largeur et la profondeur à remplir. Par exemple, un bac de 120 cm sur 60 cm rempli sur 30 cm de profondeur contient environ 216 litres : il faut un peu plus de sept sacs de 30 L. Prévoyez un léger surplus, car la terre se tasse après l'arrosage.
+Pour 216 L, prévoir au moins huit sacs de 30 L si le remplissage utilise uniquement ce produit. Adapter la proportion de compost aux indications du produit et aux besoins des plantes.
 
 ## Bonnes pratiques
 
@@ -51,7 +51,7 @@ Mesurez la longueur, la largeur et la profondeur à remplir. Par exemple, un bac
 
 ## À savoir
 
-Les sacs de terre, de terreau, de compost et de paillis **ouverts ne sont ni repris ni échangés**, sauf défaut. Pour un sol très argileux, contaminé ou une question d'aménagement complexe, un professionnel en horticulture ou en aménagement paysager peut vous conseiller.
+Consulter la politique de retour approuvée et conserver la preuve d’achat.
 
 ## Références
 

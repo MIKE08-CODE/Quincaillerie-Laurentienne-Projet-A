@@ -15,13 +15,13 @@ Les chutes d'échelle sont une cause fréquente de blessures à la maison. La pl
 | Modèle | Usage | Caractéristiques |
 |---|---|---|
 | Escabeau 3 pi en aluminium (ECHE-ESC3) | Petits travaux intérieurs, armoires hautes | Léger, autoporteur |
-| Escabeau 6 pi en fibre de verre (ECHE-ESC6) | Peinture de plafonds, luminaires | Charge de 250 lb, **non conducteur** |
+| Escabeau 6 pi en fibre de verre (ECHE-ESC6) | Peinture de plafonds, luminaires | Charge de 250 lb, protection électrique non garantie |
 | Échelle coulissante 24 pi (ECHE-COUL24) | Gouttières, fenêtres à l'étage | Charge de 250 lb, appui contre un mur |
 | Échelle multiposition 17 pi (ECHE-MULTI) | Escaliers, travaux variés | Charge de 300 lb, se plie en escabeau ou en échelle droite |
 
 **Charge maximale** : la charge inscrite sur l'étiquette comprend **votre poids, vos vêtements, vos outils et le matériel** que vous transportez. Ne la dépassez jamais.
 
-**Travaux près de l'électricité** : utilisez une échelle en **fibre de verre**, non conductrice. Une échelle en aluminium conduit le courant. Gardez toujours une distance d'au moins 3 mètres des fils électriques aériens, quelle que soit l'échelle.
+La fibre de verre peut perdre ses propriétés isolantes lorsqu’elle est humide ou contaminée. Évitez les travaux près des lignes électriques; respectez les distances applicables et consultez le distributeur ou un professionnel. Pour les travaux en hauteur à risque, faites appel à un professionnel.
 
 ## Avant de monter
 
@@ -49,7 +49,7 @@ Les chutes d'échelle sont une cause fréquente de blessures à la maison. La pl
 
 ## Travaux sur le toit
 
-Le déneigement de toiture et les travaux sur un toit en pente comportent des risques de chute graves. Pour ces travaux, il est recommandé de faire appel à un **professionnel équipé d'un harnais et d'un système antichute**. Ne montez jamais seul sur un toit enneigé ou glacé.
+Confier les travaux en hauteur à risque à un professionnel.
 
 ## Entretien et entreposage
 

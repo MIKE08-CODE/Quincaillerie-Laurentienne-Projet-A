@@ -8,13 +8,15 @@ status: brouillon-a-valider
 ---
 # Price Matching Policy
 
-Quincaillerie Laurentienne is a family business from the Laurentians. We do not want our customers to tour the big-box stores to get a fair price. This policy explains when we match a competitor's price.
+Price matching conditions must be approved by the team before publication. They do not limit statutory consumer rights.
 
-## The principle
+Quincaillerie Laurentienne is a family business from the Laurentians. We do not want our customers to tour the big-box stores to get a fair price. This draft policy explains when we match a competitor's price.
+
+## Proposal pending approval — The principle
 
 If a competitor advertises a lower price for an **identical product**, we match that price at the time of an in-store purchase, under the conditions below. The matched price applies to the current purchase only: it does not change the price shown on our website or the price of orders already paid.
 
-## Conditions
+## Proposal pending approval — Conditions
 
 For a price to be matched, all of the following conditions must be met:
 
@@ -24,7 +26,7 @@ For a price to be matched, all of the following conditions must be met:
 - the product is available at the competitor at the time of the request;
 - the quantity is reasonable for personal use. The usual limit of 20 units per product and per order applies.
 
-## Exclusions
+## Proposal pending approval — Exclusions
 
 Price matching does not apply to:
 
@@ -35,17 +37,17 @@ Price matching does not apply to:
 - services: cutting, delivery, installation, rental;
 - online orders that are already paid. The price of an order is fixed at payment.
 
-## How to ask
+## Proposal pending approval — How to ask
 
 1. Show proof of the competitor's price to the cashier or at the customer service desk, before paying.
 2. Staff check that the product is identical and that the price is still valid.
 3. If the request is accepted, the price is adjusted for that purchase. The store manager's decision is final.
 
-## After the purchase
+## Proposal pending approval — After the purchase
 
 If our own price drops after your purchase, or if you find a better price elsewhere after buying, no retroactive adjustment is made. You may, however, use the return policy within 30 days, under the conditions of that policy.
 
-## About displayed prices
+## Proposal pending approval — About displayed prices
 
 Our prices change with promotions and the market. The website's chat assistant and the knowledge base documents **never state prices**: a product's current price is only shown on its product page, on our website or in the mobile app.
 
