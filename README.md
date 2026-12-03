@@ -121,3 +121,7 @@ comptes de démonstration sont transmis en privé au responsable du projet (cahi
 | **Documentation** | [`docs/`](docs/) — vision et exigences, architecture et ADR, modèle de données, modèle de menaces, contrat d'API, gestion de projet |
 | **Cahier des charges** | Non publié dans le dépôt (document de cours) |
 | **Licence** | À compléter (projet scolaire) |
+
+## Suivi du livrable L2
+
+La [matrice de conformité L2](docs/gestion-projet/matrice-tracabilite-l2.md) relie les exigences du cahier des charges aux branches, aux résultats vérifiés et aux preuves restant à réunir. Le [contrat OpenAPI du checkout](docs/api/openapi-l2-checkout.json) est un export FastAPI des routes de paiement de la PR #108. Consulter le dossier de recette L1 pour les résultats historiques du premier livrable.
