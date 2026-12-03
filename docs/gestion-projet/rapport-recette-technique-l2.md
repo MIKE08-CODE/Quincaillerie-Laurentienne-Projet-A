@@ -23,7 +23,7 @@ Environnement local isolé, PostgreSQL 16 et pgvector. Les vérifications Stripe
 
 ## Concordance avec A.11 et §9.2
 
-L’intégration, les défis de concurrence et les contrôles fonctionnels automatisés disposent de preuves locales. La démonstration intégrée des trois applications dans un environnement autorisé, la preuve de paiement Stripe de test, les mesures RAG réelles, les données des sprints et les autorisations de livraison restent des jalons de réception. Voir l’[ordre de revue et le scénario de 25 minutes](integration-recette-l2.md).
+L’intégration, les défis de concurrence et les contrôles fonctionnels automatisés disposent de preuves locales. La démonstration intégrée des trois applications dans un environnement autorisé, les mesures RAG réelles, les données des sprints et les autorisations de livraison restent des jalons de réception. Voir l’[ordre de revue et le scénario de 25 minutes](integration-recette-l2.md).
 
 ## Reproduction
 
@@ -41,3 +41,21 @@ Le scénario HTTP du widget a été rejoué après l’ajout du garde-fou loopba
 - [#114 bureau](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/114), tête `5c9b173` : formatage .NET, build et 21 tests sur le [runner Windows](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47109721648). Le poste local est toujours soumis à Application Control.
 - [#115 expiration](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/115), tête `c7edc79` : test local ciblé puis [CI API verte](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47110433717). La CI exécute la suite de la PR parente checkout.
 - [#116 web](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/116) et [#117 mobile](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/117) : [échec d’audit npm web](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47110576636) et [échec d’audit npm mobile](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47110578419) sur les branches avant #93. Les étapes de formatage ont été exécutées. En recette consolidée, l’audit web est vierge et le mobile n’accepte que les quatre avis modérés de glob/minimatch pour l’outillage Expo/Jest, jusqu’au 21 décembre 2026. Les avis élevés ou critiques, les identifiants inconnus, les rapports incomplets et les exceptions échues font échouer le contrôle.
+
+### Recette Stripe Sandbox exécutée sur `d009242`
+
+API locale sur le port 8012, base dédiée `ql_l2_stripe_sandbox`, listener Docker Stripe CLI 1.55.17. Les trois paramètres Stripe ont été vérifiés sans journaliser leurs valeurs. Les paiements et le remboursement ont été exécutés en bac à sable.
+
+| Scénario | Preuve et résultat |
+| --- | --- |
+| Paiement réussi et taxes | Commande `c61ac6f3-1fb6-43a5-9f57-d92d2a35e1b5`, événement signé suffixe `05IXj3TY`. Sous-total 14,99 CAD, TPS 0,75 CAD, TVQ 1,50 CAD, total Stripe 17,24 CAD. La commande passe à `paid`, une unité reste réservée sur 33. |
+| Signature et rejeu | La requête sans signature reçoit HTTP 400. L’événement Stripe authentique, récupéré et soumis de nouveau au service applicatif, retourne `duplicate` sans mouvement supplémentaire. Le 3 décembre à 18:19:33 UTC, Stripe a aussi relivré le même événement via `events resend` et le listener. La route a répondu HTTP 200, l’API a journalisé la déduplication et la commande est restée `picked_up`. Le nombre de mouvements est resté à 3 et le nombre d’enregistrements de cet événement à 1. |
+| Refus et expiration | Commande `7f4796f4-e213-4394-865e-c8bd5e667014`, événement signé suffixe `1v5bL2Dr`. Stripe refuse le paiement (402). Le traitement périodique annule l’intention, libère l’unité une fois et marque la commande `expired`. Stripe refuse ensuite la confirmation de l’intention annulée (400). |
+| Paiement tardif | Commande `d00b1606-401e-4dec-991e-d891d5d79e09`, événement signé suffixe `0KrJhraA`. Paiement Stripe réussi, commande expirée, unité libérée une seule fois et remboursement Stripe intégral réussi de 17,24 CAD (suffixe `0BLdrDtI`). |
+| Cueillette et rapprochement | La commande payée passe en préparation, prête, puis `picked_up` via l’API et son QR. Le stock physique passe de 33 à 32 avec zéro réservation et un seul mouvement de vente. Une seconde validation retourne 409. Le rapprochement ne détecte aucun écart. |
+
+Les scénarios accélérés de refus et de paiement tardif ont utilisé une commande antidatée de 16 minutes dans la base isolée. Une vérification distincte a laissé la réservation de la commande `12da3216-62d2-45f2-9216-357c30c3704d` atteindre naturellement son échéance de 900 secondes, sans nouveau checkout ni intervention sur sa date de création. Le 3 décembre, le contrôle à 18:33:57 UTC, environ 914 secondes après le départ, a constaté le statut `expired`, l’intention Stripe annulée et une seule libération. Le stock physique est resté à 32 et le réservé est passé de 1 à 0. Les identifiants Stripe sont tronqués dans les preuves.
+
+Le parcours navigateur a été exécuté sous Edge sur le web consolidé en `http://127.0.0.1:5173` avec l’API isolée. Connexion, panier, checkout, saisie de la carte de test dans Stripe Elements et confirmation ont abouti pour la commande `f7a8d6c7-7fd3-408e-aabe-8463f255f3dd`. Le webhook signé (suffixe `1PtSVwBU`) confirme 103,47 CAD, soit 89,99 CAD de sous-total, 4,50 CAD de TPS et 8,98 CAD de TVQ. Une réservation et aucune vente sont enregistrées. Le premier affichage après la redirection n’a pas évolué pendant l’attente automatisée. Après réouverture du détail, le navigateur a affiché « Payée ». Le bouton « Actualiser le statut » permet de relire le statut depuis le détail.
+
+Journal local expurgé : `.codex-l2-livraison-20261203/stripe-recette.jsonl`.

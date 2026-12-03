@@ -26,6 +26,10 @@ Dans la configuration privée de l’API isolée, définir les variables suivant
 
 Dans `api/`, exécuter `alembic upgrade head`, `python -m app.rag.ingest --check`, puis `python -m app.rag.ingest`. Utiliser une base dédiée aux vecteurs OpenAI. Avant la mesure, vérifier un démarrage réussi, l’ingestion des 34 documents approuvés et la provenance des modèles. [Réglages du dépôt](../../.env.example)
 
+Pour la recette locale, le fichier privé `.env.openai-recette.local` est ignoré par Git et cible `ql_l2_openai_recette`. Renseigner uniquement un accès OpenAI déjà autorisé, puis confirmer la validation humaine du corpus avant de lancer l’ingestion. Le contrôle hors ligne `python -m app.rag.ingest --check` a trouvé 34 documents, 18 370 mots et les langues FR/EN. Aucune ingestion OpenAI ni mesure réelle n’a été lancée lors de ce contrôle.
+
+Pour démarrer l’API RAG isolée depuis `.codex-l2-integration/api`, utiliser l’environnement Python de recette et lancer `python -m uvicorn app.main:app --host 127.0.0.1 --port 8013 --env-file ../../.env.openai-recette.local`. Pour les commandes d’ingestion et d’évaluation, charger ces mêmes variables dans la session de recette. Viser `http://127.0.0.1:8013` pour l’évaluation de l’API. Vérifier une base dédiée au modèle OpenAI et zéro jeu de données de production.
+
 ## D. Corpus et évaluation RAG
 
 Chaque validateur ouvre le [registre des 34 documents](../../rag/evaluation/validation-corpus.csv), contrôle métadonnées, contenu et empreinte, puis inscrit décision, nom, date et commentaire. Suivre le [protocole de relecture](../../rag/evaluation/relecture-et-recette.md) et référencer la révision approuvée dans [#102](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/102).
