@@ -16,21 +16,42 @@ function json(body: unknown) {
 
 it("demande une session native et ne persiste que le jeton de rafraîchissement", async () => {
   const original = globalThis.fetch;
-  const fetchMock = jest.fn()
-    .mockResolvedValueOnce(json({ access_token: "acces-simule", refresh_token: "renouvellement-simule" }))
-    .mockResolvedValueOnce(json({ id: "u1", role: "client", first_name: "Marie" }))
+  const fetchMock = jest
+    .fn()
+    .mockResolvedValueOnce(
+      json({
+        access_token: "acces-simule",
+        refresh_token: "renouvellement-simule",
+      }),
+    )
+    .mockResolvedValueOnce(
+      json({ id: "u1", role: "client", first_name: "Marie" }),
+    )
     .mockResolvedValueOnce({ ok: true, status: 204 });
   globalThis.fetch = fetchMock;
   try {
-    const user = await nativeSession.login("marie@example.invalid", "mot de passe de test");
+    const user = await nativeSession.login(
+      "marie@example.invalid",
+      "mot de passe de test",
+    );
     expect(user).toMatchObject({ id: "u1", role: "client" });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ client: "native" });
-    expect(SecureStore.setItemAsync).toHaveBeenCalledWith("ql-customer-refresh", "renouvellement-simule", {
-      keychainAccessible: "this-device-only",
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      client: "native",
     });
-    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer acces-simule");
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
+      "ql-customer-refresh",
+      "renouvellement-simule",
+      {
+        keychainAccessible: "this-device-only",
+      },
+    );
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(
+      "Bearer acces-simule",
+    );
     await nativeSession.logout();
-    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith("ql-customer-refresh");
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(
+      "ql-customer-refresh",
+    );
   } finally {
     globalThis.fetch = original;
   }
