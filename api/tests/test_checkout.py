@@ -9,12 +9,15 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Barrier
+from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import func, select
 
+from app import main as app_main
 from app.api.v1.routers.checkout import stripe_client
 from app.core.rate_limit import limiter
 from app.main import app
@@ -353,6 +356,40 @@ def test_stripe_failure_releases_the_reservation_immediately(client, db, make_us
 # ---------------------------------------------------------------------------
 # Expiration après 15 minutes (A-ORD-04, RA-A-02)
 # ---------------------------------------------------------------------------
+def test_lifespan_releases_expired_reservations_without_checkout(
+    client, db, make_user, shop, stripe, monkeypatch
+):
+    store, stocked = shop
+    product = stocked("EXPIRATION-WORKER", 5)
+    headers = fill_cart(client, make_user(UserRole.CLIENT), store, (product, 2))
+    response = client.post(CHECKOUT, headers=headers)
+    assert response.status_code == 201
+    order_id = response.json()["order_id"]
+    order = db.get(Order, order_id)
+    order.created_at = datetime.now(UTC) - timedelta(minutes=16)
+    db.commit()
+
+    live_settings = app_main.get_settings().model_copy(
+        update={"stripe_secret_key": SecretStr(uuid4().hex), "stripe_webhook_secret": SecretStr(uuid4().hex)}
+    )
+    monkeypatch.setattr(app_main, "get_settings", lambda: live_settings)
+    monkeypatch.setattr(app_main, "StripeClient", lambda _: stripe)
+    monkeypatch.setattr(app_main, "CHECKOUT_EXPIRY_INTERVAL", 0.01)
+
+    with TestClient(app, base_url="https://testserver"):
+        deadline = monotonic() + 5
+        while monotonic() < deadline:
+            db.expire_all()
+            if db.get(Order, order_id).status == OrderStatus.EXPIRED:
+                break
+            sleep(0.02)
+        assert db.get(Order, order_id).status == OrderStatus.EXPIRED
+
+    assert stock(db, product, store) == (5, 0)
+    assert len(stripe.cancelled) == 1
+    assert not inventory_service.find_discrepancies(db)
+
+
 def test_unpaid_order_expires_after_15_minutes_and_releases_stock_once(client, db, make_user, shop, stripe):
     store, stocked = shop
     drill = stocked("PERC-18V", 5)
