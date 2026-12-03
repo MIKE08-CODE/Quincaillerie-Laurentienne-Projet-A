@@ -118,3 +118,5 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_embedding_model: str = "text-embedding-3-small"
     rag_top_k: int = Field(default=5, ge=1, le=20)  # nombre de fragments récupérés (§7.1, étape 3)
+    openai_chat_model: str = "gpt-4o-mini"
+    rag_min_score: float = Field(default=0.25, ge=0.0, le=1.0)

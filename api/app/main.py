@@ -22,6 +22,7 @@ from app.api.v1.routers import (
     auth,
     cart,
     catalog,
+    chat,
     checkout,
     orders,
     staff_inventory,

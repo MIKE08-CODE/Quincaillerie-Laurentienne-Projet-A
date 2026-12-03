@@ -509,3 +509,13 @@ Elles proviennent de la liste A.7. Les jalons suivent la portée de L2 et de L3 
 | `POST /checkout` | Client | A-ORD-03, A-ORD-04 | Recalcul des prix, réservation du stock, intention de paiement — **implémenté** (#73) : aucun corps, 201 `CheckoutOut` (montants, `client_secret`, `expires_at` = +15 min), 403 courriel non vérifié, 409 `insufficient_stock`, 422 `empty_cart`/`store_required`/`product_inactive`, 503 |
 | `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent — **implémenté** (#73, partie 1; ADR-012) : 400 `invalid_signature`, 413, 503 si non configuré; réponse `{received, outcome}` |
 | `GET /orders`, `GET /orders/{id}` | Client (propriétaire) | A-ORD-07 | Historique et détail des commandes — **implémenté** (#74) ; autre client → 404 |
+
+
+## Routes du clavardage L2
+
+| Route | Acces | Exigence | Objet |
+| --- | --- | --- | --- |
+| `POST /chat/messages` (L2) | 20 requêtes par minute | Adresse IP | Proposé |
+| `POST /chat/messages`, `POST /chat/feedback` | Public (débit limité) | section 7, A.9 | Agent « Conseiller Laurentien » et rétroaction |
+| `POST /chat/messages` | `ChatMessageIn` | 200 `ChatMessageOut` | 422, 429, 503 | Réponse fondée sur la base documentaire; absence de réponse fiable signalée — **implémenté** (#96), public, 10 par minute |
+| `POST /chat/feedback` | `ChatFeedbackIn` | **204** (sans corps) | 404, **409**, 422, 429 | Retour utilisateur, aucune donnée personnelle superflue — **implémenté** (#96) : une seule rétroaction par message |
