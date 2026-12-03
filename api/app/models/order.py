@@ -98,6 +98,7 @@ class Order(Base):
             "total_cents = subtotal_cents - discount_cents + gst_cents + qst_cents", name="total_consistent"
         ),
         Index("ix_orders_store_status", "store_id", "status"),
+        UniqueConstraint("user_id", "checkout_key", name="uq_orders_user_id_checkout_key"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -113,6 +114,8 @@ class Order(Base):
     qst_cents: Mapped[int] = mapped_column(BigInteger)
     total_cents: Mapped[int] = mapped_column(BigInteger)
     stripe_payment_intent_id: Mapped[str | None] = mapped_column(String(255), unique=True)
+    checkout_key: Mapped[str | None] = mapped_column(String(36))
+    checkout_cart: Mapped[dict | None] = mapped_column(JSONB)
     pickup_token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)  # empreinte seulement
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

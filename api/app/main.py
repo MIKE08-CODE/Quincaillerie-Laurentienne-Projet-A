@@ -7,7 +7,9 @@ Ce fichier assemble l'application : configuration, middlewares (CORS, en-têtes 
 format des erreurs, limitation de débit et routeurs. Il ne contient aucune logique métier.
 """
 
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -15,10 +17,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 
-from app.api.v1.routers import admin_catalog, auth, cart, catalog, webhooks
+from app.api.v1.routers import admin_catalog, auth, cart, catalog, checkout, webhooks
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.rate_limit import limiter
+from app.db.session import SessionLocal
+from app.payments.stripe_client import StripeClient
+from app.services.checkout_service import expire_due
 
 API_V1_PREFIX = "/api/v1"
 
@@ -129,6 +134,39 @@ def _configure_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
+def _expire_checkout_batch(client: StripeClient) -> None:
+    with SessionLocal() as db:
+        expire_due(db, client, limit=5)
+
+
+async def _expire_checkouts(client: StripeClient, stop: asyncio.Event) -> None:
+    while not stop.is_set():
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=30)
+        except TimeoutError:
+            try:
+                await asyncio.to_thread(_expire_checkout_batch, client)
+            except Exception:
+                logging.getLogger("app.payments").exception("Échec du traitement des commandes échues")
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    settings = get_settings()
+    if not settings.payments_enabled:
+        yield
+        return
+
+    client = StripeClient(settings.stripe_secret_key.get_secret_value())
+    stop = asyncio.Event()
+    worker = asyncio.create_task(_expire_checkouts(client, stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await worker
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     _configure_logging()
@@ -138,6 +176,7 @@ def create_app() -> FastAPI:
         version="0.1.0",
         description=API_DESCRIPTION,
         openapi_tags=TAGS_METADATA,
+        lifespan=_lifespan,
         debug=False,  # jamais de traces d'erreur détaillées envoyées au client (OWASP A05)
     )
 
@@ -148,7 +187,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
     )
 
     @app.middleware("http")
@@ -185,6 +224,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_catalog.router, prefix=API_V1_PREFIX)
     app.include_router(cart.router, prefix=API_V1_PREFIX)
     app.include_router(webhooks.router, prefix=API_V1_PREFIX)
+    app.include_router(checkout.router, prefix=API_V1_PREFIX)
 
     return app
 
