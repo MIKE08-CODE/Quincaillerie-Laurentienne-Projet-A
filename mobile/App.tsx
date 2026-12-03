@@ -2,13 +2,13 @@ import { StatusBar } from "expo-status-bar";
 import { Platform, StatusBar as NativeStatusBar, StyleSheet, View } from "react-native";
 
 import { deviceLanguage } from "./src/i18n";
-import { ProductListScreen } from "./src/screens/ProductListScreen";
+import { CustomerApp } from "./src/screens/CustomerApp";
 
 export default function App() {
   return (
     <View style={styles.safe}>
       <StatusBar style="dark" />
-      <ProductListScreen lang={deviceLanguage()} />
+      <CustomerApp lang={deviceLanguage()} />
     </View>
   );
 }
