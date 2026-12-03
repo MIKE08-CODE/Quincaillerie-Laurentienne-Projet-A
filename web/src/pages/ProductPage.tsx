@@ -80,7 +80,8 @@ export function ProductPage() {
           <ul className="availability">
             {p.availability.map((a) => (
               <li key={a.store_id}>
-                <span>{a.store_name}</span> <AvailabilityBadge status={a.status} />
+                <span>{a.store_name}</span>{" "}
+                <AvailabilityBadge status={a.status} />
               </li>
             ))}
           </ul>

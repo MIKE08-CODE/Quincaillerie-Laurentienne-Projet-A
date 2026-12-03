@@ -16,11 +16,21 @@ export function Pagination({
   if (pages <= 1) return null;
   return (
     <nav className="pagination" aria-label={t("pagination.label")}>
-      <button type="button" className="button" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <button
+        type="button"
+        className="button"
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+      >
         {t("pagination.previous")}
       </button>
       <span>{t("pagination.page", { page, pages })}</span>
-      <button type="button" className="button" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+      <button
+        type="button"
+        className="button"
+        disabled={page >= pages}
+        onClick={() => onChange(page + 1)}
+      >
         {t("pagination.next")}
       </button>
     </nav>

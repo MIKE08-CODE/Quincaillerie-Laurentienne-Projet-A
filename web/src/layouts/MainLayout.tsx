@@ -27,7 +27,9 @@ export function MainLayout() {
             type="button"
             className="button button--ghost"
             aria-label={t("language.label")}
-            onClick={() => void i18n.changeLanguage(i18n.language === "en" ? "fr" : "en")}
+            onClick={() =>
+              void i18n.changeLanguage(i18n.language === "en" ? "fr" : "en")
+            }
           >
             {t("language.switch")}
           </button>
@@ -55,8 +57,12 @@ export function MainLayout() {
           <NavLink to="/produits">{t("nav.catalog")}</NavLink>
           <NavLink to="/panier">{t("cart.title")}</NavLink>
           <NavLink to="/magasins">{t("nav.stores")}</NavLink>
-          <NavLink to={user ? "/compte" : "/connexion"}>{user ? t("nav.account") : t("nav.login")}</NavLink>
-          {user?.role === "admin" && <NavLink to="/admin">{t("nav.admin")}</NavLink>}
+          <NavLink to={user ? "/compte" : "/connexion"}>
+            {user ? t("nav.account") : t("nav.login")}
+          </NavLink>
+          {user?.role === "admin" && (
+            <NavLink to="/admin">{t("nav.admin")}</NavLink>
+          )}
         </nav>
       </header>
       <main className="main">

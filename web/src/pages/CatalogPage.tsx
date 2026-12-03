@@ -11,10 +11,18 @@ import { useReload } from "../hooks/useReload";
 import { currentLanguage } from "../i18n";
 
 export const PAGE_SIZE = 24;
-const SORTS: ProductSort[] = ["newest", "price_asc", "price_desc", "name_asc", "name_desc"];
+const SORTS: ProductSort[] = [
+  "newest",
+  "price_asc",
+  "price_desc",
+  "name_asc",
+  "name_desc",
+];
 
 function readSort(value: string | null): ProductSort {
-  return SORTS.includes(value as ProductSort) ? (value as ProductSort) : "newest";
+  return SORTS.includes(value as ProductSort)
+    ? (value as ProductSort)
+    : "newest";
 }
 
 function readPage(value: string | null): number {
@@ -34,7 +42,16 @@ export function CatalogPage() {
   const categories = useApi((s) => catalogApi.categories(s), []);
   const products = useApi(
     (s) =>
-      catalogApi.products({ page, size: PAGE_SIZE, sort, lang, category_id: category ?? undefined }, s),
+      catalogApi.products(
+        {
+          page,
+          size: PAGE_SIZE,
+          sort,
+          lang,
+          category_id: category ?? undefined,
+        },
+        s,
+      ),
     [page, sort, lang, category, key],
   );
 
@@ -52,9 +69,15 @@ export function CatalogPage() {
     <div className="catalog">
       <aside className="catalog__aside">
         {categories.status === "success" && (
-          <CategoryTree nodes={categories.data} selected={category} onSelect={(id) => update({ categorie: id })} />
+          <CategoryTree
+            nodes={categories.data}
+            selected={category}
+            onSelect={(id) => update({ categorie: id })}
+          />
         )}
-        {categories.status === "error" && <ErrorMessage error={categories.error} />}
+        {categories.status === "error" && (
+          <ErrorMessage error={categories.error} />
+        )}
       </aside>
 
       <section className="catalog__content">
@@ -62,7 +85,10 @@ export function CatalogPage() {
           <h1>{t("catalog.title")}</h1>
           <label className="toolbar__sort">
             {t("catalog.sort")}
-            <select value={sort} onChange={(e) => update({ tri: e.target.value })}>
+            <select
+              value={sort}
+              onChange={(e) => update({ tri: e.target.value })}
+            >
               {SORTS.map((s) => (
                 <option key={s} value={s}>
                   {t(`catalog.sorts.${s}`)}
@@ -73,10 +99,14 @@ export function CatalogPage() {
         </div>
 
         {products.status === "loading" && <Loading />}
-        {products.status === "error" && <ErrorMessage error={products.error} onRetry={reload} />}
+        {products.status === "error" && (
+          <ErrorMessage error={products.error} onRetry={reload} />
+        )}
         {products.status === "success" && (
           <>
-            <p className="toolbar__count">{t("catalog.count", { count: products.data.total })}</p>
+            <p className="toolbar__count">
+              {t("catalog.count", { count: products.data.total })}
+            </p>
             {products.data.items.length === 0 ? (
               <Empty message={t("catalog.empty")} />
             ) : (

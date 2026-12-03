@@ -51,7 +51,13 @@ function Branch({
           >
             {localized(node, "name", lang)}
           </button>
-          {node.children.length > 0 && <Branch nodes={node.children} selected={selected} onSelect={onSelect} />}
+          {node.children.length > 0 && (
+            <Branch
+              nodes={node.children}
+              selected={selected}
+              onSelect={onSelect}
+            />
+          )}
         </li>
       ))}
     </ul>
