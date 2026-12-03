@@ -225,5 +225,45 @@
       "body": "Adresse de contact : À compléter."
     }
   },
+  "orders": {
+    "title": "Mes commandes",
+    "detailTitle": "Commande",
+    "detailHeading": "Commande {{number}}",
+    "back": "← Toutes mes commandes",
+    "signedOut": "Connectez-vous pour voir vos commandes.",
+    "empty": "Vous n'avez encore passé aucune commande.",
+    "number": "Numéro",
+    "date": "Date",
+    "store": "Magasin de cueillette",
+    "statusLabel": "Statut",
+    "items": "Articles",
+    "subtotal": "Sous-total",
+    "discount": "Rabais",
+    "gst": "TPS (5 %)",
+    "qst": "TVQ (9,975 %)",
+    "total": "Total",
+    "timeline": "Suivi de la commande",
+    "status": {
+      "pending_payment": "En attente de paiement",
+      "paid": "Payée",
+      "preparing": "En préparation",
+      "ready_for_pickup": "Prête pour la cueillette",
+      "picked_up": "Récupérée",
+      "cancelled": "Annulée",
+      "refunded": "Remboursée",
+      "expired": "Expirée"
+    },
+    "qr": {
+      "alt": "Code QR de cueillette de la commande {{number}}",
+      "help": "Présentez ce code au comptoir de cueillette du magasin {{store}}.",
+      "expires": "Valable jusqu'au {{date}}, une seule fois."
+    },
+    "errors": {
+      "notFound": "Commande introuvable.",
+      "network": "Le serveur est injoignable. Réessayez.",
+      "generic": "Une erreur est survenue. Réessayez plus tard.",
+      "qr": "Le code de cueillette n'a pas pu être affiché. Réessayez ou présentez votre numéro de commande."
+    }
+  },
   "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle."
 }

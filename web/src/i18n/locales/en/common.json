@@ -225,5 +225,45 @@
       "body": "Contact address: To be completed."
     }
   },
+  "orders": {
+    "title": "My orders",
+    "detailTitle": "Order",
+    "detailHeading": "Order {{number}}",
+    "back": "← All my orders",
+    "signedOut": "Sign in to see your orders.",
+    "empty": "You have not placed any order yet.",
+    "number": "Number",
+    "date": "Date",
+    "store": "Pickup store",
+    "statusLabel": "Status",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "gst": "GST (5%)",
+    "qst": "QST (9.975%)",
+    "total": "Total",
+    "timeline": "Order tracking",
+    "status": {
+      "pending_payment": "Awaiting payment",
+      "paid": "Paid",
+      "preparing": "Being prepared",
+      "ready_for_pickup": "Ready for pickup",
+      "picked_up": "Picked up",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "expired": "Expired"
+    },
+    "qr": {
+      "alt": "Pickup QR code for order {{number}}",
+      "help": "Show this code at the pickup counter of the {{store}} store.",
+      "expires": "Valid until {{date}}, once."
+    },
+    "errors": {
+      "notFound": "Order not found.",
+      "network": "The server cannot be reached. Try again.",
+      "generic": "An error occurred. Please try again later.",
+      "qr": "The pickup code could not be displayed. Try again or give your order number."
+    }
+  },
   "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales."
 }

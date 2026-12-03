@@ -36,6 +36,11 @@ export function AccountPage() {
     <section className="auth">
       <h1>{t("auth.account.title")}</h1>
       <p>{t("auth.account.hello", { name: user.first_name })}</p>
+      {user.role === "client" && (
+        <p>
+          <Link to="/commandes">{t("orders.title")}</Link>
+        </p>
+      )}
       <dl className="specs">
         <dt>{t("auth.fields.email")}</dt>
         <dd>{user.email}</dd>
