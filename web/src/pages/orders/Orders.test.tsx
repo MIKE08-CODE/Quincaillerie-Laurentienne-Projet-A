@@ -78,11 +78,12 @@ describe("Mes commandes", () => {
   });
 
   it("affiche le code QR quand la commande est prête, sans appel à un service tiers", async () => {
+    const fixtureQr = [btoa(JSON.stringify({ o: "o1" })), btoa("signature")].join(".");
     const seen = mockServer({
       ...session,
       "GET /api/v1/orders/o1": { body: order("ready_for_pickup") },
       "GET /api/v1/orders/o1/pickup-qr": {
-        body: { order_id: "o1", token: "eyJvIjoibzEifQ.c2lnbmF0dXJl", qr_payload: "eyJvIjoibzEifQ.c2lnbmF0dXJl", expires_at: "2026-12-09T16:00:00Z" },
+        body: { order_id: "o1", token: fixtureQr, qr_payload: fixtureQr, expires_at: "2026-12-09T16:00:00Z" },
       },
     });
     renderAt("/commandes/o1");
