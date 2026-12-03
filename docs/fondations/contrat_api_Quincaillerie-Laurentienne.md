@@ -505,8 +505,8 @@ Elles proviennent de la liste A.7. Les jalons suivent la portée de L2 et de L3 
 | :---- | :---- | :---- | :---- |
 | `GET/PUT /cart` | Client | A-ORD-01, A-ORD-02 | Panier côté serveur et magasin de cueillette — **implémenté** (#70) |
 | `POST /cart/items`, `DELETE /cart/items/{id}` | Client | A-ORD-01, RA-A-07 | Ajouter ou retirer un article (quantité de 1 à 20\) — **implémenté**, plus `PATCH /cart/items/{id}` (#70) |
-| `POST /checkout` | Client | A-ORD-03, A-ORD-04 | Recalcul des prix, réservation du stock, intention de paiement |
-| `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent |
+| `POST /checkout` | Client | A-ORD-03, A-ORD-04 | Recalcul des prix, réservation du stock, intention de paiement — **implémenté** (#73) : aucun corps, 201 `CheckoutOut` (montants, `client_secret`, `expires_at` = +15 min), 403 courriel non vérifié, 409 `insufficient_stock`, 422 `empty_cart`/`store_required`/`product_inactive`, 503 |
+| `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent — **implémenté** (#73, partie 1; ADR-012) : 400 `invalid_signature`, 413, 503 si non configuré; réponse `{received, outcome}` |
 | `GET /orders`, `GET /orders/{id}` | Client (propriétaire) | A-ORD-07 | Historique et détail des commandes |
 | `GET /orders/{id}/pickup-qr` | Client (propriétaire) | A-PCK-01 | Jeton de cueillette signé pour le code QR |
 | `GET /staff/orders?store=` | Commis ou gérant (son magasin) | A-INV-05 | Commandes à préparer |
@@ -933,3 +933,14 @@ Source : `GET /openapi.json` de l'API exécutée au commit `852486c` (branche `f
 Toutes les routes du §10 (panier, checkout, webhooks Stripe, commandes, cueillette, stocks du personnel,
 profil, agent conversationnel, administration des utilisateurs, promotions, rapports, audit, vie
 privée) restent **prévues** ; aucune n'est présente dans l'OpenAPI généré.
+
+
+## Reprise du checkout L2
+
+Le client peut transmettre un UUID dans l'en-tête `Idempotency-Key` de `POST /api/v1/checkout`. Une même tentative du même compte reprend la commande et le PaymentIntent tant que la réservation reste ouverte. Une tentative terminée retourne `409 checkout_closed`. Deux requêtes concurrentes pour le panier inchangé partagent une réservation. Un autre identifiant de tentative pour ce panier reçoit `409 checkout_already_pending`, sans nouvelle réservation. Le corps de la requête ne fournit ni prix ni remise.
+
+Le serveur applique la meilleure promotion automatique active par unité, sur le produit ou sa catégorie directe, sans cumul. Le pourcentage est enregistré en points de base ou la remise en cents. Les montants sont arrondis au cent par unité, puis les deux taxes sont calculées sur le sous-total net. Les codes promotionnels et leur administration ne font pas partie de ce calcul automatique.
+
+Le traitement de fond examine les commandes échues toutes les 30 secondes pendant que l'API s'exécute. Une invocation de checkout constitue un second point de passage. Les traitements concurrents se coordonnent en PostgreSQL. La première confirmation considère la date de l'événement signé Stripe. Un paiement réalisé après la fenêtre est remboursé dans le flux de traitement du webhook. Un événement reçu en retard pour un paiement réalisé dans la fenêtre peut confirmer la commande encore en attente.
+
+Le webhook conserve les lignes après modification de quantité ou de magasin, ainsi que les lignes ajoutées ou recréées après le checkout. Il retire les lignes commandées encore identiques. Les commandes antérieures à l'ajout de l'instantané ne modifient pas le panier.
