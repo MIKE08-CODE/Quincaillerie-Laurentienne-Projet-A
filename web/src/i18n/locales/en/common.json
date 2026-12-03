@@ -277,6 +277,8 @@
   "cart": {
     "awaitingConfirmation": "The store is waiting for payment confirmation.",
     "refreshStatus": "Refresh status",
+    "previous": "Previous page",
+    "next": "Next page",
     "mergePending": "Some items are still in the guest cart on this device.",
     "title": "Cart",
     "add": "Add to cart",

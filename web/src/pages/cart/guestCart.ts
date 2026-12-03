@@ -28,7 +28,9 @@ function read(): string {
 
 function parse(raw: string): GuestCart {
   try {
-    return raw ? JSON.parse(raw) as GuestCart : EMPTY;
+    if (!raw) return EMPTY;
+    const value = JSON.parse(raw) as GuestCart | null;
+    return value && Array.isArray(value.items) ? value : EMPTY;
   } catch {
     return EMPTY;
   }

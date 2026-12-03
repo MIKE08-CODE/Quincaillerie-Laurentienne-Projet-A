@@ -57,7 +57,8 @@ function errorText(t: (k: string) => string, error: ApiError): string {
 export function OrdersPage() {
   const { t, i18n } = useTranslation();
   const { token, checking } = useSession();
-  const state = useApi(() => (token ? listOrders(token) : Promise.resolve(null)), [token]);
+  const [page, setPage] = useState(1);
+  const state = useApi(() => (token ? listOrders(token, page) : Promise.resolve(null)), [token, page]);
 
   if (checking) return <Loading />;
   if (!token) return <section><h1>{t("orders.title")}</h1><SignedOut /></section>;
@@ -94,6 +95,16 @@ export function OrdersPage() {
             ))}
           </tbody>
         </table>
+      )}
+      {state.status === "success" && state.data && state.data.total > state.data.size && (
+        <nav aria-label={t("orders.title")}>
+          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            {t("cart.previous")}
+          </button>{" "}
+          <button type="button" disabled={page * state.data.size >= state.data.total} onClick={() => setPage(page + 1)}>
+            {t("cart.next")}
+          </button>
+        </nav>
       )}
     </section>
   );

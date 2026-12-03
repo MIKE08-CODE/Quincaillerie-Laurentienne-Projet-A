@@ -14,6 +14,17 @@ import { formatPrice } from "../../i18n/format";
 import { guestCartSnapshot, saveGuestCart, useGuestCart } from "./guestCart";
 import { PaymentForm } from "./PaymentForm";
 
+function rememberAttempt(customerId: string, value?: string | null): string | null {
+  try {
+    const key = `ql.checkout.${customerId}`;
+    if (value === null) sessionStorage.removeItem(key);
+    else if (value) sessionStorage.setItem(key, value);
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 export function AddToCart({ product }: { product: ProductDetail }) {
   const { t } = useTranslation();
   const { token, user } = useAuth();
@@ -93,6 +104,7 @@ export function CartPage() {
       setCartUpdate({ token: clientToken, value: await update(clientToken) });
       setCheckout(null);
       attempt.current = null;
+      if (user) rememberAttempt(user.id, null);
     } catch {
       setError("error");
     } finally {
@@ -101,15 +113,17 @@ export function CartPage() {
   }
 
   async function preparePayment() {
-    if (!clientToken || busy) return;
+    if (!clientToken || !user || busy) return;
     setBusy(true);
     setError(null);
-    attempt.current ??= crypto.randomUUID();
+    attempt.current ??= rememberAttempt(user.id) ?? crypto.randomUUID();
+    rememberAttempt(user.id, attempt.current);
     try {
       setCheckout(await cartApi.checkout(clientToken, attempt.current));
     } catch (failure) {
       if (failure instanceof ApiError && ["checkout_closed", "insufficient_stock"].includes(failure.code)) {
         attempt.current = null;
+        rememberAttempt(user.id, null);
         setCartUpdate(null);
         reload();
       }

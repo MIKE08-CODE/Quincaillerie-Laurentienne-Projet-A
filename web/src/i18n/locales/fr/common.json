@@ -277,6 +277,8 @@
   "cart": {
     "awaitingConfirmation": "Le magasin attend la confirmation du paiement.",
     "refreshStatus": "Actualiser le statut",
+    "previous": "Page précédente",
+    "next": "Page suivante",
     "mergePending": "Des articles sont encore dans le panier invité de cet appareil.",
     "title": "Panier",
     "add": "Ajouter au panier",
