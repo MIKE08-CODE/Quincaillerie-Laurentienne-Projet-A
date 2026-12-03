@@ -71,11 +71,12 @@ export async function getJson<T>(
 export async function sendJson<T>(
   path: string,
   body?: unknown,
-  { method = "POST", token }: { method?: string; token?: string } = {},
+  { method = "POST", token, idempotencyKey }: { method?: string; token?: string; idempotencyKey?: string } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   let response: Response;
   try {
     response = await fetch(buildUrl(path), {

@@ -54,6 +54,7 @@ export function MainLayout() {
             {t("nav.home")}
           </NavLink>
           <NavLink to="/produits">{t("nav.catalog")}</NavLink>
+          <NavLink to="/panier">{t("cart.title")}</NavLink>
           <NavLink to="/magasins">{t("nav.stores")}</NavLink>
           <NavLink to={user ? "/compte" : "/connexion"}>{user ? t("nav.account") : t("nav.login")}</NavLink>
           {user?.role === "admin" && <NavLink to="/admin">{t("nav.admin")}</NavLink>}
