@@ -22,7 +22,7 @@ type Status = "loading" | "ready" | "error";
  * (A-CAT-01 : navigation par catégorie sur le mobile), pagination « Charger plus » et
  * rafraîchissement par glissement.
  */
-export function ProductListScreen({ lang }: { lang: Language }) {
+export function ProductListScreen({ lang, onAdd }: { lang: Language; onAdd?: (product: ProductSummary) => void }) {
   const t = getTexts(lang);
   const [categories, setCategories] = useState<CategoryNode[]>([]);
   const [category, setCategory] = useState<string | null>(null);
@@ -130,6 +130,11 @@ export function ProductListScreen({ lang }: { lang: Language }) {
                 <Text style={styles.name}>{name(item)}</Text>
                 <Text style={styles.price}>{formatPrice(item.price_cents, lang)}</Text>
                 <Text style={styles.sku}>SKU {item.sku}</Text>
+                {onAdd && (
+                  <Pressable accessibilityRole="button" style={styles.button} onPress={() => onAdd(item)}>
+                    <Text style={styles.buttonText}>{lang === "fr" ? "Ajouter au panier" : "Add to cart"}</Text>
+                  </Pressable>
+                )}
               </View>
             </View>
           )}
