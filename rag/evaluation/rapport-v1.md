@@ -24,7 +24,7 @@ Les commandes se lancent depuis `api/`, avec `RAG_EMBEDDING_BACKEND=openai` et l
 
 ```bash
 python -m app.rag.evaluate retrieval --k 5            # succès @5 et latence de récupération
-python -m app.rag.evaluate api --base-url https://quincaillerie-laurentienne-api.onrender.com
+python -m app.rag.evaluate api --base-url http://127.0.0.1:8000
 ```
 
 - **Mode `api` :** une question toutes les 6,5 s, pour respecter la limite de 10 par minute.
@@ -66,3 +66,5 @@ Objectif d'affaires de A.1.2 : au moins 80 % de réponses correctes et citées.
 
 - Les heuristiques des garde-fous (listes de mots) peuvent encore produire des faux positifs ou des faux négatifs ; l'évaluation sur 40 questions adverses du L3 les mesurera.
 - La qualité dépend du modèle choisi (`gpt-4o-mini` par défaut) et du seuil `RAG_MIN_SCORE` (0,25). Ces deux paramètres sont à ajuster après la première mesure réelle, et chaque changement doit être consigné ici.
+
+Voir [la grille et le protocole de relecture](relecture-et-recette.md).

@@ -20,3 +20,10 @@
 - #109 web, #110 mobile et #112 bureau sont en brouillon. Web : 66 tests et build. Mobile : 13 tests, un test d'intégration ignoré et export Android réussi. Bureau : build Release et formatage des nouveaux fichiers conformes. VSTest est bloqué localement par l'Application Control (`0x800711C7`), d'où la vérification en CI Windows.
 - #111 guide L1 et #113 matrice et modèles L2 sont en brouillon. Les deux dossiers sont sur des branches dédiées. Les issues #13, #14, #15 et #19 sont en cours et la PR #108 est en revue dans Projects.
 - L'accès à Stripe test et OpenAI, la revue humaine du corpus, les approbations indépendantes et les données réelles des sprints sont nécessaires à la réception. Aucun tag ni release n'a été créé.
+## Recette consolidée locale
+
+Branche `integration/l2-recette-locale`. Assemblage des 18 PR L2, conflits de routes et de réglages réconciliés, têtes Alembic jointes. La [procédure d’intégration](integration-recette-l2.md) indique l’ordre proposé et les interventions. Le [rapport de recette](rapport-recette-technique-l2.md) rassemble les preuves. Stripe sandbox, OpenAI réel et les validations humaines restent à exécuter.
+
+## Sauvegarde de la recette et transfert en revue
+
+La [preuve originale de la suite API](preuve-api-consolidee-l2.md) conserve les 866 tests, les 94 % et les deux avertissements. Les PR ciblées #114 à #117 isolent les contrôles des clients et le test d’expiration de la branche de recette locale. Le [guide des interventions A à H](interventions-l2.md) et l’[ordre de fusion](integration-recette-l2.md) indiquent les conditions de réception restantes.

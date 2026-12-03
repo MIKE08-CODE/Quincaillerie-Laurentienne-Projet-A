@@ -41,3 +41,7 @@ Pour la version finale du rapport, consigner l’environnement, le commit, les v
 - Mobile #110 : TypeScript, 13 tests locaux et export Android réussis. La recette de distribution et le parcours sur appareil sont à produire.
 - Bureau #112 : 21 tests et build .NET sur le runner Windows. Le contrôle d’applications de la machine locale bloque l’assembly de test. [Journal CI bureau](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47090609954).
 - L’[export OpenAPI checkout](../api/openapi-l2-checkout.json) est généré par FastAPI sur la tête vérifiée de #108. Le contrat global sera régénéré après intégration des routes des autres PR.
+
+## Recette d’intégration
+
+Voir le [rapport de recette consolidée](rapport-recette-technique-l2.md), le [contrat OpenAPI des 47 chemins](../api/openapi-l2.json) et le [parcours de démonstration et de livraison](integration-recette-l2.md). La couverture et la preuve unitaire ne se substituent pas à la réception Stripe et à l’évaluation RAG demandées en §9.2.
