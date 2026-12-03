@@ -28,7 +28,7 @@ Dans `api/`, exécuter `alembic upgrade head`, `python -m app.rag.ingest --check
 
 Pour la recette locale, le fichier privé `.env.openai-recette.local` est ignoré par Git et cible `ql_l2_openai_recette`. Renseigner uniquement un accès OpenAI déjà autorisé, puis confirmer la validation humaine du corpus avant de lancer l’ingestion. Le contrôle hors ligne `python -m app.rag.ingest --check` a trouvé 34 documents, 18 370 mots et les langues FR/EN. Aucune ingestion OpenAI ni mesure réelle n’a été lancée lors de ce contrôle.
 
-Pour démarrer l’API RAG isolée depuis `.codex-l2-integration/api`, utiliser l’environnement Python de recette et lancer `python -m uvicorn app.main:app --host 127.0.0.1 --port 8013 --env-file ../../.env.openai-recette.local`. Pour les commandes d’ingestion et d’évaluation, charger ces mêmes variables dans la session de recette. Viser `http://127.0.0.1:8013` pour l’évaluation de l’API. Vérifier une base dédiée au modèle OpenAI et zéro jeu de données de production.
+Pour démarrer l’API RAG isolée depuis `.codex-l2-integration/api`, utiliser l’environnement Python de recette et lancer `python -m uvicorn app.main:app --host 127.0.0.1 --port 8013 --env-file ../../.env.openai-recette.local`. Pour les commandes d’ingestion et d’évaluation, charger ces mêmes variables dans la session de recette. Viser `http://localhost:8013` pour l’évaluation de l’API. Vérifier une base dédiée au modèle OpenAI et zéro jeu de données de production.
 
 ## D. Corpus et évaluation RAG
 
@@ -38,8 +38,22 @@ Avec OpenAI et le corpus réellement activés, lancer les commandes depuis `api/
 
 ```text
 python -m app.rag.evaluate retrieval --k 5
-python -m app.rag.evaluate api --base-url http://127.0.0.1:8000
+python -m app.rag.evaluate api --base-url http://localhost:8013
 ```
+
+Après validation humaine et confirmation de l’accès autorisé, utiliser ces commandes PowerShell depuis `.codex-l2-integration/api`. Lancer Uvicorn dans un deuxième terminal avec les deux premières variables ci-dessous et le laisser actif pendant l’évaluation.
+
+```powershell
+$ragPython = '../../.codex-checkout-work/.test-venv/Scripts/python.exe'
+$ragRunner = 'from dotenv import load_dotenv; import os, runpy, sys; from urllib.parse import urlparse; load_dotenv("../../.env.openai-recette.local", override=True); db = urlparse(os.environ["DATABASE_URL"]); assert os.environ["APP_ENV"] == "test" and db.hostname == "127.0.0.1" and db.port == 5433 and db.path == "/ql_l2_openai_recette" and os.environ["RAG_EMBEDDING_BACKEND"] == "openai" and os.environ.get("OPENAI_API_KEY"); module = sys.argv.pop(1); runpy.run_module(module, run_name="__main__", alter_sys=True)'
+& $ragPython -c $ragRunner app.rag.ingest --check
+& $ragPython -c $ragRunner app.rag.ingest
+& $ragPython -c $ragRunner uvicorn app.main:app --host 127.0.0.1 --port 8013
+& $ragPython -c $ragRunner app.rag.evaluate retrieval --k 5
+& $ragPython -c $ragRunner app.rag.evaluate api --base-url http://localhost:8013 --pause 6.5
+```
+
+Le programme écrit dans `rag/evaluation/resultats/` des JSON horodatés avec les statuts, citations et latences, ainsi qu’un CSV avec les réponses complètes et les champs de notation.
 
 Le premier évaluateur remplit les 20 lignes générées. Le second reçoit les résultats bruts de Q02, Q06, Q11, Q15 et Q20 sans les notes du premier et remplit sa [grille](../../rag/evaluation/grille-second-evaluateur.csv). Conserver les deux grilles, les résultats et la méthode de rapprochement. Publier les métriques mesurées au [rapport RAG](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/blob/3cf5a3e/rag/evaluation/rapport-v1.md).
 

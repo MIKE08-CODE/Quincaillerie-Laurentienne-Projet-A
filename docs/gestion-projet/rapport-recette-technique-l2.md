@@ -59,3 +59,10 @@ Les scénarios accélérés de refus et de paiement tardif ont utilisé une comm
 Le parcours navigateur a été exécuté sous Edge sur le web consolidé en `http://127.0.0.1:5173` avec l’API isolée. Connexion, panier, checkout, saisie de la carte de test dans Stripe Elements et confirmation ont abouti pour la commande `f7a8d6c7-7fd3-408e-aabe-8463f255f3dd`. Le webhook signé (suffixe `1PtSVwBU`) confirme 103,47 CAD, soit 89,99 CAD de sous-total, 4,50 CAD de TPS et 8,98 CAD de TVQ. Une réservation et aucune vente sont enregistrées. Le premier affichage après la redirection n’a pas évolué pendant l’attente automatisée. Après réouverture du détail, le navigateur a affiché « Payée ». Le bouton « Actualiser le statut » permet de relire le statut depuis le détail.
 
 Journal local expurgé : `.codex-l2-livraison-20261203/stripe-recette.jsonl`.
+
+
+### Suivi automatique après paiement
+
+Le détail effectuait une seule lecture à l’ouverture. Si cette lecture précédait le webhook, le bouton manuel était le seul moyen de récupérer le nouveau statut. Le [correctif web #109](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/109), commit `29f40f9`, relit le statut toutes les deux secondes pendant l’attente, jusqu’à confirmation ou après 60 secondes. Les erreurs transitoires sont retentées et l’actualisation manuelle reste accessible.
+
+Régression Edge sur le web consolidé avec la correction. Le listener Docker a été brièvement suspendu pour afficher « En attente de paiement » sur la commande `146a70c6-1f55-4f85-8008-081db4331744`. Après reprise du listener, le webhook réel Stripe (suffixe `1zU9Zid9`) a fait apparaître « Payée » sur la même page, sans réouverture ni clic d’actualisation. Le seul paiement supplémentaire était celui de cette régression (103,47 CAD en bac à sable). Les 10 tests commandes, le build et le lint sont passés sur la branche web. La suite web consolidée compte 79 tests réussis et un test ignoré.
