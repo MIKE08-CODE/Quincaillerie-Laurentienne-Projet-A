@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext";
+import { ChatWidget } from "../components/ChatWidget";
 
 export function MainLayout() {
   const { t, i18n } = useTranslation();
@@ -61,6 +62,7 @@ export function MainLayout() {
       <main className="main">
         <Outlet />
       </main>
+      <ChatWidget />
       <footer className="footer">
         {t("footer")} <Link to="/confidentialite">{t("nav.privacy")}</Link>
       </footer>

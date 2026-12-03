@@ -225,5 +225,31 @@
       "body": "Contact address: To be completed."
     }
   },
+  "chat": {
+    "open": "Conseiller Laurentien",
+    "close": "Close",
+    "title": "Conseiller Laurentien",
+    "intro": "Hello! Ask a question about our policies (returns, warranty, pickup) or ask for advice on a product or a project.",
+    "privacy": "Do not type any personal information (address, phone, card number). Price and availability are on each product page.",
+    "label": "Your question for the advisor",
+    "placeholder": "E.g. Can I return an opened drill?",
+    "send": "Send",
+    "clear": "Clear conversation",
+    "thinking": "The advisor is searching our documents…",
+    "you": "You",
+    "agent": "Advisor",
+    "sources": "Sources:",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "thanks": "Thank you for your feedback.",
+    "errors": {
+      "rate_limited": "Too many questions in a short time. Try again in a minute.",
+      "unavailable": "The advisor is not available yet. Call your store with any question.",
+      "invalid": "Your question is empty or too long (1000 characters at most).",
+      "network": "The server cannot be reached. Check your connection, then try again.",
+      "generic": "An error occurred. Please try again later.",
+      "feedback": "Your feedback could not be saved."
+    }
+  },
   "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales."
 }
