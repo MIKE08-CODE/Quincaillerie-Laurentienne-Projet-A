@@ -13,3 +13,10 @@
 - Parcours Stripe test avec webhook signé, confirmation et preuve de libération via le traitement périodique dans l'environnement isolé cible.
 - Promotion réellement enregistrée et lue au checkout, tests de calcul, API et clients intégrés, widget #104 et validation RAG réelle.
 - Sessions et parcours mobile et bureau, essais des trois clients, rapport de conformité L2 intégré et données réelles des sprints 4 à 6.
+### Dernier état vérifié
+
+- #89 actualisée par `183ad84`, workflows verts, approbation indépendante attendue. #93 reste en revue indépendante. Les branches clientes héritent du faux positif Gitleaks de main et, pour les clients npm, de l'avis critique `cross-spawn` avant intégration de ces correctifs.
+- #108 a atteint 96 % de couverture sur GitHub. Le premier passage complet avait un seul échec lié au temps d'émission dans un test MFA. Le test déterministe et les cas de remplacement du checkout ont passé la relance ciblée. Le prochain résultat complet est à relever sur la tête mise à jour de #108.
+- #109 web, #110 mobile et #112 bureau sont en brouillon. Web : 66 tests et build. Mobile : 13 tests, un test d'intégration ignoré et export Android réussi. Bureau : build Release et formatage des nouveaux fichiers conformes. VSTest est bloqué localement par l'Application Control (`0x800711C7`), d'où la vérification en CI Windows.
+- #111 guide L1 et #113 matrice et modèles L2 sont en brouillon. Les deux dossiers sont sur des branches dédiées. Les issues #13, #14, #15 et #19 sont en cours et la PR #108 est en revue dans Projects.
+- L'accès à Stripe test et OpenAI, la revue humaine du corpus, les approbations indépendantes et les données réelles des sprints sont nécessaires à la réception. Aucun tag ni release n'a été créé.

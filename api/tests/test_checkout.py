@@ -259,6 +259,28 @@ def test_new_checkout_cancels_the_previous_pending_order(client, db, make_user, 
     assert len(stripe.cancelled) == 1
 
 
+def test_failed_replacement_keeps_previous_stripe_intent(client, db, make_user, shop, stripe):
+    store, stocked = shop
+    product = stocked("PERC-18V", 2)
+    headers = fill_cart(client, make_user(UserRole.CLIENT), store, (product, 2))
+    first = client.post(CHECKOUT, headers=headers).json()
+    assert (
+        client.post(
+            f"{CART}/items", headers=headers, json={"product_id": str(product.id), "quantity": 1}
+        ).status_code
+        == 200
+    )
+
+    response = client.post(CHECKOUT, headers=headers)
+
+    assert response.status_code == 409
+    assert error_code(response) == "insufficient_stock"
+    assert stripe.cancelled == []
+    db.expire_all()
+    assert db.get(Order, first["order_id"]).status == OrderStatus.PENDING_PAYMENT
+    assert stock(db, product, store) == (2, 2)
+
+
 def test_concurrent_retries_share_one_order(client, db, make_user, shop, stripe):
     store, stocked = shop
     product = stocked("PERC-18V", 5)

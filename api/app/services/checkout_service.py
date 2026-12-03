@@ -1,7 +1,7 @@
 """Paiement d'un panier et expiration des commandes non payées (A-ORD-03, A-ORD-04, A-ORD-05; RA-A-01, 02, 09;
 défis A-D1 et A-D2; décision du responsable sur #73 : expiration à 15 minutes, paiements tardifs).
 
-`start_checkout` — en DEUX temps, pour ne jamais garder de verrou de stock pendant un appel réseau :
+`start_checkout` — réserve le stock puis crée l'intention de paiement après le commit local :
 1. transaction locale : commandes échues expirées; panier contrôlé (non vide, magasin choisi, produits
    actifs); prix relus EN BASE et totaux calculés par le serveur (A-D2); commande `pending_payment` aux prix
    figés (RA-A-09); stock réservé TOUT OU RIEN sous verrou (A-D1, 409 `insufficient_stock`); validation;
@@ -75,25 +75,33 @@ def expire_due(
     return expired
 
 
-def _cancel_previous_pending(db: Session, user: User, client: StripeClient | None) -> None:
-    previous = db.scalars(
-        select(Order)
-        .where(Order.user_id == user.id, Order.status == OrderStatus.PENDING_PAYMENT)
-        .with_for_update()
-    ).all()
+def _replace_pending_orders(db: Session, user: User) -> list[Order]:
+    previous = list(
+        db.scalars(
+            select(Order)
+            .where(Order.user_id == user.id, Order.status == OrderStatus.PENDING_PAYMENT)
+            .with_for_update()
+        ).all()
+    )
     for order in previous:
-        if client is not None and order.stripe_payment_intent_id:
-            try:
-                client.cancel_payment_intent(
-                    order.stripe_payment_intent_id, idempotency_key=f"replace-{order.id}"
-                )
-            except StripeError:
-                raise Conflict(
-                    "previous_payment_in_progress",
-                    "Un paiement précédent est en cours de traitement. Réessayez dans un instant.",
-                ) from None
         order_state.transition(db, order.id, OrderStatus.CANCELLED, user)
         inventory_service.release_for_order(db, order.id, actor_id=user.id)
+    return previous
+
+
+def _cancel_replaced_intents(previous: list[Order], client: StripeClient) -> None:
+    for order in previous:
+        if not order.stripe_payment_intent_id:
+            continue
+        try:
+            client.cancel_payment_intent(
+                order.stripe_payment_intent_id, idempotency_key=f"replace-{order.id}"
+            )
+        except StripeError:
+            raise Conflict(
+                "previous_payment_in_progress",
+                "Un paiement précédent est en cours de traitement. Réessayez dans un instant.",
+            ) from None
 
 
 def start_checkout(
@@ -156,7 +164,7 @@ def start_checkout(
         return _payment_response(db, client, pending.id, publishable_key)
 
     try:
-        _cancel_previous_pending(db, user, client)
+        previous = _replace_pending_orders(db, user)
         # Prix relus EN BASE : le panier ne contient aucun prix, et la requête n'en accepte aucun (A-D2).
         discount = promotions.active_discount(db, rows, now=datetime.now(UTC))
         totals = pricing.compute_totals(
@@ -190,6 +198,7 @@ def start_checkout(
         inventory_service.reserve_for_order(
             db, order_id=order.id, store_id=cart.store_id, lines=[(p.id, item.quantity) for item, p in rows]
         )
+        _cancel_replaced_intents(previous, client)
         order_id = order.id
         db.commit()
     except Exception:
