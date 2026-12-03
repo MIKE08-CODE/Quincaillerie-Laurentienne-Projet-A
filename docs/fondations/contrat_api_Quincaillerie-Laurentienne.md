@@ -503,8 +503,8 @@ Elles proviennent de la liste A.7. Les jalons suivent la portée de L2 et de L3 
 
 | Route | Accès | Exigences | Objet |
 | :---- | :---- | :---- | :---- |
-| `GET/PUT /cart` | Client | A-ORD-01, A-ORD-02 | Panier côté serveur et magasin de cueillette |
-| `POST /cart/items`, `DELETE /cart/items/{id}` | Client | A-ORD-01, RA-A-07 | Ajouter ou retirer un article (quantité de 1 à 20\) |
+| `GET/PUT /cart` | Client | A-ORD-01, A-ORD-02 | Panier côté serveur et magasin de cueillette — **implémenté** (#70) |
+| `POST /cart/items`, `DELETE /cart/items/{id}` | Client | A-ORD-01, RA-A-07 | Ajouter ou retirer un article (quantité de 1 à 20\) — **implémenté**, plus `PATCH /cart/items/{id}` (#70) |
 | `POST /checkout` | Client | A-ORD-03, A-ORD-04 | Recalcul des prix, réservation du stock, intention de paiement |
 | `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent |
 | `GET /orders`, `GET /orders/{id}` | Client (propriétaire) | A-ORD-07 | Historique et détail des commandes |
@@ -631,6 +631,47 @@ Des filtres supplémentaires sur `GET /products` (fourchette de prix, marque, di
 | `OrderStatus` | enum `pending_payment`, `paid`, `preparing`, `ready_for_pickup`, `picked_up`, `cancelled`, `refunded`, `expired` | Transitions contrôlées côté serveur, jamais choisies librement par le client |
 
 **Contraintes transactionnelles :** réservation de stock avec verrouillage concurrent (`SELECT ... FOR UPDATE` ou mécanisme équivalent validé), expiration et libération des réservations non payées, webhook signé et idempotent, aucune confirmation de paiement sur simple retour navigateur. Les choix d'arrondi des taxes, de clé d'idempotence et de fournisseur Stripe sont à confirmer. Les courriels de confirmation et de disponibilité (A-ORD-08, Should) sont des effets métier, non des endpoints supplémentaires obligatoires.
+
+#### 15.2.1 Machine à états des commandes (A-ORD-07) — **implémentée** (#75)
+
+Service `app/services/order_state.py` (aucune route propre : appelé par le webhook, l'expiration et les
+routes du personnel). Toute paire absente de la table est refusée (**409 `invalid_order_transition`**) ;
+un acteur sans le droit requis reçoit **403 `transition_not_allowed`** ; un client qui n'est pas le
+propriétaire reçoit **404 `order_not_found`** (IDOR, A-D4). Chaque transition ajoute une ligne à
+`order_status_history` (de, vers, `actor_id` — `null` pour le système —, heure). La commande est
+verrouillée (`SELECT … FOR UPDATE`) ; le service ne valide pas la transaction (l'appelant le fait).
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_payment
+    pending_payment --> paid : système (webhook vérifié)
+    pending_payment --> expired : système (15 min)
+    pending_payment --> cancelled : client propriétaire
+    paid --> preparing : personnel
+    paid --> cancelled : client propriétaire ou gérant
+    preparing --> ready_for_pickup : personnel
+    preparing --> cancelled : gérant
+    ready_for_pickup --> picked_up : personnel
+    ready_for_pickup --> cancelled : gérant
+    cancelled --> refunded : système (remboursement confirmé)
+```
+
+| De → vers | Acteur autorisé | Source |
+| :--- | :--- | :--- |
+| `pending_payment` → `paid` | Système | A-ORD-05 |
+| `pending_payment` → `expired` | Système | A-ORD-04, RA-A-02 |
+| `pending_payment` → `cancelled` | Client propriétaire | Abandon avant paiement |
+| `paid` → `preparing` | Personnel (commis, gérant, admin) | A-INV-05 |
+| `paid` → `cancelled` | Client propriétaire, gérant ou admin | RA-A-05, A-ORD-09 |
+| `preparing` → `ready_for_pickup` | Personnel | A-INV-05, A-PCK-01 |
+| `preparing` → `cancelled` | Gérant ou admin | RA-A-05 |
+| `ready_for_pickup` → `picked_up` | Personnel | A-PCK-03 |
+| `ready_for_pickup` → `cancelled` | Gérant ou admin | A-PCK-04 |
+| `cancelled` → `refunded` | Système | A-ORD-09 (remboursement asynchrone) |
+
+10 transitions autorisées sur 64 paires ; `picked_up`, `refunded` et `expired` sont finaux. Les retours
+après cueillette (RA-A-08, A-INV-06 : Could) ne sont pas couverts. Le contrôle du magasin du personnel
+reste dans `deps.require_store_access`, sur les routes du personnel.
 
 ### 15.3 Cueillette QR et préparation (A-PCK-01 à 04, A-INV-05)
 
@@ -868,6 +909,7 @@ Source : `GET /openapi.json` de l'API exécutée au commit `852486c` (branche `f
 | `POST /auth/password/forgot` · `POST /auth/password/reset` | A-AUTH-04 | 202 · 204 | `reset` renvoie **200** |
 | `POST /auth/mfa/setup` · `/enable` · `/verify` | A-AUTH-06 | §10.2 (L3) | **Implémentées dès le L1** (en avance) |
 | `GET /categories` · `GET /stores` | A-CAT-01, 02 | §7.2 | Conformes (listes non paginées) |
+| `GET/PUT /cart` · `POST /cart/items` · `PATCH`/`DELETE /cart/items/{id}` | A-ORD-01, 02, 03, RA-A-07 | §10.1 | **`PATCH /cart/items/{id}` ajoutée** (quantité exacte). Clients seulement (403 pour le personnel). Chaque route renvoie le panier complet (`CartOut`) : prix actuels en cents, sous-total sans taxes, `is_available` et `unavailable_reason` (`no_store_selected`, `insufficient_stock`, `product_inactive`) sans quantité en stock. `POST` additionne les quantités (au-delà de 20 : 422 `quantity_limit`) ; tout champ prix est refusé (422) ; article d'un autre client → 404 `cart_item_not_found`. `GET` d'un panier inexistant : panier vide, sans création |
 | `GET /products` | A-CAT-01 | §7.2 | Conforme ; paramètres ajoutés : `lang` (tri par nom), `brand_id` (A-CAT-04) ; catégorie inconnue → 404 |
 | `GET /products/{id}` · `/availability` | A-CAT-02 | §7.2 | Conformes ; aucune quantité exposée |
 | `GET /search` | A-CAT-03 | §7.2 | Conforme (`q` de 1 à 100 caractères) |
