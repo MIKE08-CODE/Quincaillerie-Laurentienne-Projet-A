@@ -25,6 +25,8 @@ export type Checkout = {
 
 export const commerce = {
   cart: () => signedRequest<Cart>("/cart"),
+  merge: (store_id: string | null, items: { product_id: string; quantity: number }[]) =>
+    signedRequest<Cart & { ignored_items: { product_id: string }[] }>("/cart/merge", "POST", { store_id, items }),
   store: (store_id: string) => signedRequest<Cart>("/cart", "PUT", { store_id }),
   add: (product_id: string) => signedRequest<Cart>("/cart/items", "POST", { product_id, quantity: 1 }),
   quantity: (id: string, quantity: number) => signedRequest<Cart>(`/cart/items/${id}`, "PATCH", { quantity }),

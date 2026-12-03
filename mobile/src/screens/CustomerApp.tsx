@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Button, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
+import type { ProductSummary } from "../api/catalog";
 import { getJson, ApiError } from "../api/client";
 import { commerce, type Cart, type Checkout, type Order, type OrderSummary, type Pickup } from "../api/commerce";
 import { nativeSession, type Customer } from "../api/session";
@@ -37,6 +38,8 @@ export function CustomerApp({ lang }: { lang: Language }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [cart, setCart] = useState<Cart | null>(null);
+  const [guestItems, setGuestItems] = useState<{ product: ProductSummary; quantity: number }[]>([]);
+  const [guestStore, setGuestStore] = useState<string | null>(null);
   const [stores, setStores] = useState<{ id: string; name: string }[]>([]);
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const [orders, setOrders] = useState<OrderSummary[]>([]);
@@ -90,14 +93,16 @@ export function CustomerApp({ lang }: { lang: Language }) {
   function switchTab(next: ViewName) {
     setTab(next);
     setDetail(null);
-    if (!customer) return;
     if (next === "cart") {
       void run(async () => {
-        const [data, options] = await Promise.all([commerce.cart(), getJson<{ id: string; name: string }[]>("/stores")]);
+        const [data, options] = await Promise.all([
+          customer ? commerce.cart() : Promise.resolve(null),
+          getJson<{ id: string; name: string }[]>("/stores"),
+        ]);
         setCart(data);
         setStores(options);
       });
-    } else if (next === "orders") {
+    } else if (next === "orders" && customer) {
       void run(() => loadOrders(1));
     }
   }
@@ -118,7 +123,42 @@ export function CustomerApp({ lang }: { lang: Language }) {
       }
       setCustomer(result);
       setTab("catalogue");
+      await mergeGuestCart();
     }
+  }
+
+  async function mergeGuestCart() {
+    if (!guestItems.length && !guestStore) return;
+    const merged = await commerce.merge(guestStore, guestItems.map(({ product, quantity }) => ({
+      product_id: product.id, quantity,
+    })));
+    const ignored = new Set(merged.ignored_items.map(({ product_id }) => product_id));
+    setGuestItems((items) => items.filter(({ product }) => ignored.has(product.id)));
+    setGuestStore(null);
+    setCart(merged);
+    if (ignored.size) setMessage(tr("Certains articles restent dans le panier invité.", "Some items remain in the guest cart."));
+  }
+
+  function addProduct(product: ProductSummary) {
+    if (customer) {
+      void run(async () => {
+        setCart(await commerce.add(product.id));
+        setCheckout(null);
+        attempt.current = null;
+        setMessage(tr("Ajouté au panier.", "Added to cart."));
+      });
+      return;
+    }
+
+    const existing = guestItems.find((item) => item.product.id === product.id);
+    if ((existing?.quantity ?? 0) >= 20 || (!existing && guestItems.length >= 50)) {
+      setMessage(tr("Limite du panier atteinte.", "Cart limit reached."));
+      return;
+    }
+    setGuestItems((items) => existing
+      ? items.map((item) => item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+      : [...items, { product, quantity: 1 }]);
+    setMessage(tr("Ajouté au panier invité.", "Added to guest cart."));
   }
 
   function changeCart(update: () => Promise<Cart>) {
@@ -174,15 +214,26 @@ export function CustomerApp({ lang }: { lang: Language }) {
       {busy && <ActivityIndicator accessibilityLabel={tr("Chargement", "Loading")} />}
       {!!message && <Text accessibilityRole="alert">{message}</Text>}
       {tab === "catalogue" && (
-        <ProductListScreen lang={lang} onAdd={customer ? (id) => void run(async () => {
-          setCart(await commerce.add(id));
-          setCheckout(null);
-          attempt.current = null;
-          setMessage(tr("Ajouté au panier.", "Added to cart."));
-        }) : undefined} />
+        <ProductListScreen lang={lang} onAdd={busy ? undefined : addProduct} />
       )}
       {tab !== "catalogue" && (
         <ScrollView contentContainerStyle={styles.content}>
+          {!customer && tab === "cart" && (
+            <>
+              <Text accessibilityRole="header">{tr("Panier invité", "Guest cart")}</Text>
+              {stores.map((store) => (
+                <Button key={store.id} title={store.name} disabled={busy || guestStore === store.id}
+                  onPress={() => setGuestStore(store.id)} />
+              ))}
+              {guestItems.map(({ product, quantity }) => (
+                <View key={product.id} style={styles.row}>
+                  <Text>{quantity} × {en ? product.name_en : product.name_fr} · {price(quantity * product.price_cents)}</Text>
+                  <Button title={tr("Retirer", "Remove")} disabled={busy}
+                    onPress={() => setGuestItems((items) => items.filter((item) => item.product.id !== product.id))} />
+                </View>
+              ))}
+            </>
+          )}
           {!customer && loadedSession && (
             <>
               {challenge ? (
@@ -202,6 +253,10 @@ export function CustomerApp({ lang }: { lang: Language }) {
           {customer && tab === "cart" && (
             <>
               <Button title={tr("Actualiser le panier", "Refresh cart")} onPress={() => switchTab("cart")} disabled={busy} />
+              {(guestItems.length > 0 || guestStore) && (
+                <Button title={tr("Fusionner le panier invité", "Merge guest cart")}
+                  disabled={busy} onPress={() => void run(mergeGuestCart)} />
+              )}
               <Text accessibilityRole="header">{tr("Magasin de cueillette", "Pickup store")}</Text>
               {stores.map((store) => (
                 <Button key={store.id} title={store.name} disabled={busy || cart?.store_id === store.id}
