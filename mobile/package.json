@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --ci",
     "doctor": "expo-doctor",
-    "audit:check": "node scripts/audit-check.mjs"
+    "audit:check": "node scripts/audit-check.mjs",
+    "format:check": "prettier --check \"{App,index,src/**/*}.{ts,tsx}\"",
+    "lint": "eslint App.tsx index.ts src"
   },
   "dependencies": {
     "@stripe/stripe-react-native": "0.81.0",
@@ -26,11 +28,14 @@
     "react-native-svg": "15.16.0"
   },
   "devDependencies": {
+    "@babel/eslint-parser": "7.29.17",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
     "@types/react": "^19.3.0",
+    "eslint": "9.39.5",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.15",
+    "prettier": "3.10.2",
     "typescript": "7.0.2"
   },
   "jest": {

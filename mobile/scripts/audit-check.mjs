@@ -22,7 +22,19 @@ try {
 } catch (error) {
   raw = error.stdout; // npm audit sort avec un code non nul dès qu'il trouve une vulnérabilité
 }
-const report = JSON.parse(raw);
+let report;
+try {
+  report = JSON.parse(raw);
+} catch {
+  console.error("Audit npm indisponible : sortie JSON invalide.");
+  process.exit(1);
+}
+if (report?.error || report?.auditReportVersion !== 2 ||
+    !report.vulnerabilities || typeof report.vulnerabilities !== "object" ||
+    Array.isArray(report.vulnerabilities)) {
+  console.error("Audit npm indisponible : rapport incomplet ou erreur du registre.");
+  process.exit(1);
+}
 const advisories = new Map();
 for (const vulnerability of Object.values(report.vulnerabilities ?? {})) {
   for (const via of vulnerability.via) {

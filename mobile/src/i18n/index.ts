@@ -7,7 +7,8 @@ const texts = {
     all: "Tout",
     loading: "Chargement des produits…",
     error: "Impossible de charger le catalogue.",
-    network_error: "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    network_error:
+      "Impossible de joindre le serveur. Vérifiez votre connexion.",
     retry: "Réessayer",
     empty: "Aucun produit dans cette catégorie.",
     count: (n: number) => (n > 1 ? `${n} produits` : `${n} produit`),
@@ -30,7 +31,12 @@ export type Texts = (typeof texts)[Language];
 
 export function deviceLanguage(): Language {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase().startsWith("en") ? "en" : "fr";
+    return Intl.DateTimeFormat()
+      .resolvedOptions()
+      .locale.toLowerCase()
+      .startsWith("en")
+      ? "en"
+      : "fr";
   } catch {
     return "fr";
   }
@@ -41,7 +47,8 @@ export function getTexts(lang: Language): Texts {
 }
 
 export function formatPrice(cents: number, lang: Language): string {
-  return new Intl.NumberFormat(lang === "en" ? "en-CA" : "fr-CA", { style: "currency", currency: "CAD" }).format(
-    cents / 100,
-  );
+  return new Intl.NumberFormat(lang === "en" ? "en-CA" : "fr-CA", {
+    style: "currency",
+    currency: "CAD",
+  }).format(cents / 100);
 }
