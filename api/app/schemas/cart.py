@@ -10,9 +10,12 @@ Choix de sécurité :
 import uuid
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.order import MAX_ITEM_QUANTITY
+
+# Borne anti-abus de la fusion du panier invité (choix F5) : 50 produits différents suffisent largement.
+MAX_MERGE_ITEMS = 50
 
 # Raisons pour lesquelles un article ne pourra pas être commandé tel quel (A-ORD-02).
 UnavailableReason = Literal["no_store_selected", "insufficient_stock", "product_inactive"]
@@ -52,6 +55,35 @@ class CartItemUpdate(_Input):
     quantity: int = Quantity
 
 
+class CartMergeItem(_Input):
+    """Un article du panier invité gardé sur l'appareil. Aucun prix : il est lu en base."""
+
+    product_id: uuid.UUID
+    quantity: int = Quantity
+
+
+class CartMergeIn(_Input):
+    """Corps de `POST /cart/merge` : panier invité à fusionner après la connexion (A-ORD-01)."""
+
+    store_id: uuid.UUID | None = Field(
+        default=None,
+        description="Magasin choisi en mode invité. Appliqué seulement si le panier n'a pas encore "
+        "de magasin.",
+    )
+    items: list[CartMergeItem] = Field(
+        max_length=MAX_MERGE_ITEMS,
+        description=f"De 0 à {MAX_MERGE_ITEMS} articles, chaque produit au plus une fois.",
+    )
+
+    @model_validator(mode="after")
+    def _no_duplicate_products(self) -> "CartMergeIn":
+        """Un panier local n'a pas de doublon : un doublon signale une erreur du client (choix F4)."""
+        ids = [item.product_id for item in self.items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("chaque produit ne peut apparaître qu'une fois")
+        return self
+
+
 # ---------------------------------------------------------------------------
 # Sorties
 # ---------------------------------------------------------------------------
@@ -88,3 +120,18 @@ class CartOut(BaseModel):
         "par `/checkout` (A-ORD-03)."
     )
     has_unavailable_items: bool = Field(description="`true` si au moins un article n'est pas disponible.")
+
+
+class IgnoredItem(BaseModel):
+    product_id: uuid.UUID
+    reason: Literal["product_not_found", "product_inactive"] = Field(
+        description="`product_not_found` (produit inconnu) ou `product_inactive` (retiré du catalogue)."
+    )
+
+
+class CartMergeOut(CartOut):
+    """Panier complet après la fusion, avec les articles du panier invité qui n'ont pas été repris."""
+
+    ignored_items: list[IgnoredItem] = Field(
+        description="Articles ignorés (choix F2) : le reste du panier invité a été fusionné."
+    )
