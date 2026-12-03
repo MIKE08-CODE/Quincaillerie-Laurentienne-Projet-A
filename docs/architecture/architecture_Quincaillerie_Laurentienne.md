@@ -242,3 +242,26 @@ flowchart TB
 | 1.2 | État de réalisation réel (PR #21, #29 à #33) ; ADR 004 à 008 ajoutés dans `docs/adr/` ; ADR 001 à 003 inchangés. |
 
 **Décisions ouvertes :** auteur et approbateur; approbation des ADR; stockage des images (ADR-009); mécanisme des tâches asynchrones; stockage et rafraîchissement des jetons Mobile/Bureau; preuves de conformité de l'implémentation.
+
+
+## Transactions et RAG — L2 en intégration
+
+```mermaid
+flowchart LR
+    W["Web Vite"] -->|HTTPS, cookie et jeton d’accès| API["API FastAPI"]
+    M["Mobile Expo"] -->|HTTPS, session native| API
+    D["Bureau WPF / MVVM"] -->|HTTPS, MFA et magasin| API
+    W -->|Carte test dans Stripe.js| Stripe["Stripe test"]
+    M -->|Carte test dans PaymentSheet| Stripe
+    API -->|Intention de paiement et remboursement| Stripe
+    Stripe -->|Webhook signé| API
+    API -->|SQL, verrous, état et grand livre| P[("PostgreSQL / Neon")]
+    API -->|Contexte documentaire et génération| O["OpenAI"]
+    API -->|Recherche top-k| P
+```
+
+Le navigateur relaie les routes publiques et authentifiées via Vercel. Le jeton de rafraîchissement web demeure dans un cookie httpOnly. Le mobile conserve son jeton de rafraîchissement dans SecureStore et le bureau en mémoire. Une session du personnel présente la MFA et une affectation au magasin. L’API vérifie les rôles et la propriété de chaque objet.
+
+Le checkout relit panier, prix et promotions. Le stockage PostgreSQL réserve le stock et conserve le montant, la tentative et un instantané du panier. Seul le webhook signé confirme le paiement. Le traitement périodique libère les réservations arrivées à échéance pendant que l’API s’exécute. Le QR ne représente pas une vente tant que le serveur n’a pas validé la cueillette et enregistré la transition et le mouvement.
+
+Le RAG sépare l’ingestion du parcours conversationnel. Le corpus approuvé est fragmenté et indexé dans PostgreSQL. La génération s’appuie sur les fragments récupérés et fournit les références affichées par le widget. La mise en service et les mesures réelles restent à documenter dans la [matrice L2](../gestion-projet/matrice-tracabilite-l2.md).

@@ -11,3 +11,8 @@
 | `requirements/` | Exigences (le cahier des charges n'est pas versionné) |
 | `security/` | Politiques, modèle de menaces, revues |
 | `meetings/` | Comptes rendus de réunions (`AAAA-MM-JJ-sujet.md`) |
+
+
+## Suivi L2 en cours
+
+La [matrice de conformité L2](gestion-projet/matrice-tracabilite-l2.md) relie les exigences aux preuves disponibles et aux travaux de réception.
