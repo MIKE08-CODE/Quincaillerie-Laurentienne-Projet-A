@@ -275,6 +275,9 @@
     "error": "Impossible d’enregistrer le profil."
   },
   "cart": {
+    "confirmationRetrying": "La vérification du paiement a échoué. Nouvelle tentative en cours.",
+    "confirmationStopped": "Le statut du paiement n’a pas pu être vérifié. Actualisez le statut pour réessayer.",
+    "confirmationTimedOut": "Le paiement est toujours en attente de confirmation. Actualisez le statut pour vérifier de nouveau.",
     "awaitingConfirmation": "Le magasin attend la confirmation du paiement.",
     "refreshStatus": "Actualiser le statut",
     "previous": "Page précédente",

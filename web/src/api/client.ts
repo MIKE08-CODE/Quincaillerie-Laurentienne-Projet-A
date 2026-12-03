@@ -141,12 +141,14 @@ export async function getJsonAuth<T>(
   path: string,
   token: string,
   params: Record<string, QueryValue> = {},
+  signal?: AbortSignal,
 ): Promise<T> {
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
       credentials: "same-origin",
+      signal,
     });
   } catch {
     throw new ApiError(0, "network_error", "API injoignable");
