@@ -26,6 +26,7 @@ from app.payments.stripe_client import StripeClient
 from app.services.checkout_service import expire_due
 
 API_V1_PREFIX = "/api/v1"
+CHECKOUT_EXPIRY_INTERVAL = 30
 
 # Texte d'accueil de Swagger (/docs), en Markdown.
 API_DESCRIPTION = """
@@ -142,7 +143,7 @@ def _expire_checkout_batch(client: StripeClient) -> None:
 async def _expire_checkouts(client: StripeClient, stop: asyncio.Event) -> None:
     while not stop.is_set():
         try:
-            await asyncio.wait_for(stop.wait(), timeout=30)
+            await asyncio.wait_for(stop.wait(), timeout=CHECKOUT_EXPIRY_INTERVAL)
         except TimeoutError:
             try:
                 await asyncio.to_thread(_expire_checkout_batch, client)
