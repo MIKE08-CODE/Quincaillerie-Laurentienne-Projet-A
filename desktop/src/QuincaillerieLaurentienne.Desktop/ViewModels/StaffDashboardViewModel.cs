@@ -19,6 +19,8 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     [ObservableProperty] private StaffStore? selectedStore;
     [ObservableProperty] private IReadOnlyList<StaffOrder> orders = [];
     [ObservableProperty] private StaffOrder? selectedOrder;
+    [ObservableProperty] private IReadOnlyList<PreparationLine> preparationLines = [];
+    [ObservableProperty] private bool canCheckPreparation;
     [ObservableProperty] private IReadOnlyList<StaffStock> stock = [];
     [ObservableProperty] private StaffStock? selectedStock;
     [ObservableProperty] private string pickupToken = "";
@@ -60,6 +62,12 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
             await RefreshDashboardAsync();
     }
 
+    partial void OnSelectedOrderChanged(StaffOrder? value)
+    {
+        PreparationLines = value?.Items.Select(line => new PreparationLine(line)).ToArray() ?? [];
+        CanCheckPreparation = value?.Status == "preparing";
+    }
+
     partial void OnSelectedStoreChanged(StaffStore? value)
     {
         Orders = [];
@@ -91,14 +99,17 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     private Task PrepareAsync() => ChangeOrderAsync("paid", api.PrepareAsync);
 
     [RelayCommand]
-    private Task ReadyAsync() => ChangeOrderAsync("preparing", api.ReadyAsync);
+    private Task ReadyAsync() => ChangeOrderAsync("preparing", api.ReadyAsync, requireChecklist: true);
 
-    private Task ChangeOrderAsync(string currentStatus, Func<Guid, Task<StaffOrder>> update) => ExecuteAsync(async () =>
+    private Task ChangeOrderAsync(string currentStatus, Func<Guid, Task<StaffOrder>> update, bool requireChecklist = false) => ExecuteAsync(async () =>
     {
         if (SelectedOrder is not { } order || order.Status != currentStatus)
             throw new ApiException(409, "invalid_transition", "Sélectionnez une commande au statut attendu.");
+        if (requireChecklist && (PreparationLines.Count == 0 || PreparationLines.Any(line => !line.IsPrepared)))
+            throw new ApiException(422, "preparation_incomplete", "Cochez tous les articles avant de marquer la commande prête.");
         await update(order.Id);
         await RefreshDashboardAsync();
+        SelectedOrder = Orders.FirstOrDefault(candidate => candidate.Id == order.Id);
     });
 
     [RelayCommand]
@@ -177,4 +188,11 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
             Working = false;
         }
     }
+}
+public sealed partial class PreparationLine(StaffOrderLine line) : ObservableObject
+{
+    public string Name => line.Name;
+    public int Quantity => line.Quantity;
+
+    [ObservableProperty] private bool isPrepared;
 }

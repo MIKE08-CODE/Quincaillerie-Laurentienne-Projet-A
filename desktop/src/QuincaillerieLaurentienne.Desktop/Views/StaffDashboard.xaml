@@ -59,12 +59,15 @@
                             <DataGridTextColumn Header="Statut" Binding="{Binding StatusDisplay}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <ItemsControl ItemsSource="{Binding SelectedOrder.Items}">
+                    <ItemsControl ItemsSource="{Binding PreparationLines}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock>
-                                    <Run Text="{Binding Quantity, Mode=OneWay}"/><Run Text=" × "/><Run Text="{Binding Name, Mode=OneWay}"/>
-                                </TextBlock>
+                                <CheckBox IsChecked="{Binding IsPrepared}"
+                                          IsEnabled="{Binding DataContext.CanCheckPreparation, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                    <TextBlock>
+                                        <Run Text="{Binding Quantity, Mode=OneWay}"/><Run Text=" × "/><Run Text="{Binding Name, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </CheckBox>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
