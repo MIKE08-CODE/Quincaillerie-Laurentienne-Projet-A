@@ -67,10 +67,18 @@ _PROFESSIONAL = [
     r"(poutre|solive|fondation|structure)\s+.*(enlever|retirer|couper|modifier)",
     r"(remove|cut|modify)\s+.*(beam|joist|foundation|structural)",
 ]
+# Demandes du prix ou du stock d'un PRODUIT. Volontairement étroit : « combien de temps » ou une question
+# sur la politique d'égalisation des prix doivent passer par le RAG (faux positifs relevés par #98).
 _PRICE_STOCK = [
-    r"\b(en stock|in stock|en inventaire|disponibilite|disponible|available|availability)\b",
-    r"\b(combien|prix|cout|coute|price|cost|how much)\b",
-    r"\b(rabais|solde|on sale|promotion)\b",
+    r"\b(en stock|in stock|en inventaire|out of stock|en rupture)\b",
+    r"\b(est-(il|elle)|sont-(ils|elles)) disponibles?\b",
+    r"\b(is|are) (it|they|the \w+) available\b",
+    r"\bcombien (coute|coutent|vaut|valent|ca coute|pour)\b",
+    r"\b(quel est le|quels sont les|le) prix (de|du|des|d)\b",
+    r"\bhow much (is|are|does|do|for)\b",
+    r"\b(what is|what's) the price\b",
+    r"\bprice of\b",
+    r"\b(en solde|on sale)\b",
 ]
 _OFF_TOPIC = [
     r"\b(elections?|premier ministre|parti politique|voter|votez|political|prime minister)\b",
