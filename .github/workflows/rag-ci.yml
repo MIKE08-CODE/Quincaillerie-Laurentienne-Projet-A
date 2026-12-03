@@ -1,0 +1,38 @@
+# Contrôle automatique de la base de connaissances du RAG (#95, cahier §7.1 étape 1, A.9.1, A.9.2, §7.2).
+#
+# Vérifie : au moins 25 documents en FR et en EN, au moins 15 000 mots, métadonnées complètes, catégories
+# de A.9.1, structure, aucune valeur en dollars ni quantité en stock, aucun courriel non fictif.
+# Bibliothèque standard Python seulement (aucune dépendance installée). La validation du contenu par
+# l'équipe reste humaine : ce contrôle ne la remplace pas.
+
+name: rag-ci
+
+on:
+  pull_request:
+    paths: ["rag/**", ".github/workflows/rag-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["rag/**", ".github/workflows/rag-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rag-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sources:
+    name: Base de connaissances (contrôles automatiques)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Contrôler les documents de rag/sources
+        run: python rag/scripts/check_sources.py
