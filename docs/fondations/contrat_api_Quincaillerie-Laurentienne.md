@@ -507,7 +507,7 @@ Elles proviennent de la liste A.7. Les jalons suivent la portée de L2 et de L3 
 | `POST /cart/items`, `DELETE /cart/items/{id}` | Client | A-ORD-01, RA-A-07 | Ajouter ou retirer un article (quantité de 1 à 20\) — **implémenté**, plus `PATCH /cart/items/{id}` (#70) |
 | `POST /cart/merge` | Client | A-ORD-01 | Fusion du panier invité à la connexion — **implémenté** (#71) |
 | `POST /checkout` | Client | A-ORD-03, A-ORD-04 | Recalcul des prix, réservation du stock, intention de paiement |
-| `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent |
+| `POST /webhooks/stripe` | Stripe seulement | A-ORD-05, A-ORD-06 | Confirmation de paiement; en-tête `Stripe-Signature` vérifié; traitement idempotent — **implémenté** (#73, partie 1; ADR-012) : 400 `invalid_signature`, 413, 503 si non configuré; réponse `{received, outcome}` |
 | `GET /orders`, `GET /orders/{id}` | Client (propriétaire) | A-ORD-07 | Historique et détail des commandes |
 | `GET /orders/{id}/pickup-qr` | Client (propriétaire) | A-PCK-01 | Jeton de cueillette signé pour le code QR |
 | `GET /staff/orders?store=` | Commis ou gérant (son magasin) | A-INV-05 | Commandes à préparer |
