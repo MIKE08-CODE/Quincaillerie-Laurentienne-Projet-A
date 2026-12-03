@@ -249,3 +249,17 @@ identifiants, hôte valide ; aucun fichier téléversé).
 | 1.0 | Document initial : FT1–FT4, 19 menaces, 13 mesures | Source |
 | 1.1 | Diagrammes Mermaid, précisions, cotation, plan de tests et limites | À valider |
 | 1.2 | État réel des mesures au L1 (§8) et frontière de l'administration du catalogue | À valider |
+
+
+## STRIDE — Flux introduits en L2
+
+| Risque | Frontière de confiance | Mesure et preuve à rattacher |
+|---|---|---|
+| Usurpation du client ou de Stripe | App → API et Stripe → webhook | Session côté serveur, courriel vérifié pour payer, contrôle de rôle, signature et fenêtre temporelle. Tests #88 et #106. |
+| Altération des prix et du stock | App → checkout → PostgreSQL | Prix et promotions relus en base, montants entiers, réservations sous verrou. Tests A-D1, A-D2 et A-D6 dans #108. |
+| Répudiation d’une cueillette | Personnel → API → transaction | Historique horodaté et acteur, mouvement de stock associé à la commande. Tests de concurrence #107. |
+| Divulgation ou élévation de privilège | Client A → commande B ou personnel → autre magasin | Propriété de l’objet, rôle et affectation contrôlés par l’API. Stockage sécurisé natif, aucun secret de carte dans l’application. Tests A-D4. |
+| Déni de service ou rejeu | Checkout, webhook, chat | Limitation de débit, clés d’idempotence, expiration et verrouillage, taille bornée des entrées. |
+| Injection via contenu RAG ou fuite de données | Corpus → récupération → modèle → widget | Corpus approuvé, aucune donnée personnelle dans les sources, fragments traités comme données, refus hors sujet, citations vérifiées. Évaluation réelle à produire sur le jeu de 20 questions. |
+
+Distinguer l’heure effective du paiement et l’heure de livraison du webhook. Un paiement tardif est remboursé par le traitement idempotent. Vérifier les journaux expurgés et les preuves des tests sur le commit intégré avant réception.
