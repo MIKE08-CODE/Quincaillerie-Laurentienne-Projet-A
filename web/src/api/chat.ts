@@ -3,7 +3,8 @@
  */
 import { sendJson } from "./client";
 
-export type ChatStatus = "answered" | "insufficient" | "refused" | "safety" | "redirect";
+export type ChatStatus =
+  "answered" | "insufficient" | "refused" | "safety" | "redirect";
 
 export interface ChatSource {
   title: string;
@@ -22,10 +23,21 @@ export interface ChatReply {
 
 export const MAX_QUESTION_LENGTH = 1000;
 
-export function askAgent(message: string, language: "fr" | "en", sessionId: string | null): Promise<ChatReply> {
-  return sendJson<ChatReply>("/chat/messages", { message, language, session_id: sessionId });
+export function askAgent(
+  message: string,
+  language: "fr" | "en",
+  sessionId: string | null,
+): Promise<ChatReply> {
+  return sendJson<ChatReply>("/chat/messages", {
+    message,
+    language,
+    session_id: sessionId,
+  });
 }
 
-export function sendFeedback(messageId: string, helpful: boolean): Promise<void> {
+export function sendFeedback(
+  messageId: string,
+  helpful: boolean,
+): Promise<void> {
   return sendJson<void>("/chat/feedback", { message_id: messageId, helpful });
 }

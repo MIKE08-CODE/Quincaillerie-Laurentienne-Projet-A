@@ -42,10 +42,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const merged = await cartApi.merge(accessToken, {
           store_id: guest.store_id,
-          items: guest.items.map(({ product_id, quantity }) => ({ product_id, quantity })),
+          items: guest.items.map(({ product_id, quantity }) => ({
+            product_id,
+            quantity,
+          })),
         });
-        const ignored = new Set(merged.ignored_items.map(({ product_id }) => product_id));
-        saveGuestCart({ store_id: null, items: guest.items.filter((item) => ignored.has(item.product_id)) });
+        const ignored = new Set(
+          merged.ignored_items.map(({ product_id }) => product_id),
+        );
+        saveGuestCart({
+          store_id: null,
+          items: guest.items.filter((item) => ignored.has(item.product_id)),
+        });
       } catch {
         // Conserver le panier local lorsque la fusion ne peut pas être confirmée.
       }
@@ -66,11 +74,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [signIn]);
 
-  const updateProfile = useCallback(async (profile: ProfileInput) => {
-    if (!token || user?.role !== "client") throw new Error("Session client requise");
-    const updated = await authApi.updateProfile(token, profile);
-    setUser((current) => current?.id === user.id ? { ...current, ...updated } : current);
-  }, [token, user]);
+  const updateProfile = useCallback(
+    async (profile: ProfileInput) => {
+      if (!token || user?.role !== "client")
+        throw new Error("Session client requise");
+      const updated = await authApi.updateProfile(token, profile);
+      setUser((current) =>
+        current?.id === user.id ? { ...current, ...updated } : current,
+      );
+    },
+    [token, user],
+  );
 
   const signOut = useCallback(async () => {
     try {
@@ -89,8 +103,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ token, user, signIn, restore, signOut, updateProfile, setupToken, startMfaSetup }),
-    [token, user, signIn, restore, signOut, updateProfile, setupToken, startMfaSetup],
+    () => ({
+      token,
+      user,
+      signIn,
+      restore,
+      signOut,
+      updateProfile,
+      setupToken,
+      startMfaSetup,
+    }),
+    [
+      token,
+      user,
+      signIn,
+      restore,
+      signOut,
+      updateProfile,
+      setupToken,
+      startMfaSetup,
+    ],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

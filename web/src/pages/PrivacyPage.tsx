@@ -7,7 +7,15 @@ import { useTranslation } from "react-i18next";
  */
 export function PrivacyPage() {
   const { t } = useTranslation();
-  const sections = ["controller", "data", "purposes", "hosting", "retention", "rights", "contact"] as const;
+  const sections = [
+    "controller",
+    "data",
+    "purposes",
+    "hosting",
+    "retention",
+    "rights",
+    "contact",
+  ] as const;
   return (
     <article className="privacy">
       <p className="status status--error" role="note">

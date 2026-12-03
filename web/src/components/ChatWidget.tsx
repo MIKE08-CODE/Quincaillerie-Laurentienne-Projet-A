@@ -10,7 +10,14 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { askAgent, type ChatReply, type ChatSource, type ChatStatus, MAX_QUESTION_LENGTH, sendFeedback } from "../api/chat";
+import {
+  askAgent,
+  type ChatReply,
+  type ChatSource,
+  type ChatStatus,
+  MAX_QUESTION_LENGTH,
+  sendFeedback,
+} from "../api/chat";
 import { ApiError } from "../api/client";
 
 const STORAGE_KEY = "ql-chat";
@@ -54,7 +61,8 @@ function save(state: Saved): void {
 function errorKey(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 429) return "chat.errors.rate_limited";
-    if (error.status === 503 || error.status === 404) return "chat.errors.unavailable";
+    if (error.status === 503 || error.status === 404)
+      return "chat.errors.unavailable";
     if (error.status === 422) return "chat.errors.invalid";
     if (error.code === "network_error") return "chat.errors.network";
   }
@@ -88,7 +96,10 @@ export function ChatWidget() {
     setError(null);
     setPending(true);
     setQuestion("");
-    setState((s) => ({ ...s, entries: [...s.entries, { id: nextId(), role: "user", text }] }));
+    setState((s) => ({
+      ...s,
+      entries: [...s.entries, { id: nextId(), role: "user", text }],
+    }));
     try {
       const reply: ChatReply = await askAgent(text, language, state.sessionId);
       setState((s) => ({
@@ -116,7 +127,12 @@ export function ChatWidget() {
     if (!entry.messageId || entry.feedback) return;
     const value = helpful ? "helpful" : "not_helpful";
     const mark = (feedback: Entry["feedback"]) =>
-      setState((s) => ({ ...s, entries: s.entries.map((e) => (e.id === entry.id ? { ...e, feedback } : e)) }));
+      setState((s) => ({
+        ...s,
+        entries: s.entries.map((e) =>
+          e.id === entry.id ? { ...e, feedback } : e,
+        ),
+      }));
     mark(value);
     try {
       await sendFeedback(entry.messageId, helpful);
@@ -134,20 +150,44 @@ export function ChatWidget() {
   return (
     <div className="chat">
       {open && (
-        <section id={panelId} className="chat__panel" role="dialog" aria-label={t("chat.title")}>
+        <section
+          id={panelId}
+          className="chat__panel"
+          role="dialog"
+          aria-label={t("chat.title")}
+        >
           <header className="chat__header">
             <h2 className="chat__title">{t("chat.title")}</h2>
-            <button type="button" className="button button--ghost" onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className="button button--ghost"
+              onClick={() => setOpen(false)}
+            >
               {t("chat.close")}
             </button>
           </header>
           <p className="chat__notice">{t("chat.privacy")}</p>
           <ol className="chat__messages" ref={listRef} aria-live="polite">
-            {state.entries.length === 0 && <li className="chat__intro">{t("chat.intro")}</li>}
+            {state.entries.length === 0 && (
+              <li className="chat__intro">{t("chat.intro")}</li>
+            )}
             {state.entries.map((entry) => (
-              <li key={entry.id} className={`chat__message chat__message--${entry.role}`}>
-                <span className="visually-hidden">{t(entry.role === "user" ? "chat.you" : "chat.agent")} : </span>
-                <p className={entry.status && entry.status !== "answered" ? "chat__answer--notice" : undefined}>{entry.text}</p>
+              <li
+                key={entry.id}
+                className={`chat__message chat__message--${entry.role}`}
+              >
+                <span className="visually-hidden">
+                  {t(entry.role === "user" ? "chat.you" : "chat.agent")} :{" "}
+                </span>
+                <p
+                  className={
+                    entry.status && entry.status !== "answered"
+                      ? "chat__answer--notice"
+                      : undefined
+                  }
+                >
+                  {entry.text}
+                </p>
                 {entry.sources && entry.sources.length > 0 && (
                   <div className="chat__sources">
                     <span>{t("chat.sources")}</span>
@@ -160,16 +200,25 @@ export function ChatWidget() {
                 )}
                 {entry.role === "assistant" && entry.messageId && (
                   <div className="chat__feedback">
-                    {entry.feedback === "helpful" || entry.feedback === "not_helpful" ? (
+                    {entry.feedback === "helpful" ||
+                    entry.feedback === "not_helpful" ? (
                       <span>{t("chat.thanks")}</span>
                     ) : entry.feedback === "error" ? (
                       <span>{t("chat.errors.feedback")}</span>
                     ) : (
                       <>
-                        <button type="button" className="button button--ghost" onClick={() => void rate(entry, true)}>
+                        <button
+                          type="button"
+                          className="button button--ghost"
+                          onClick={() => void rate(entry, true)}
+                        >
                           {t("chat.helpful")}
                         </button>
-                        <button type="button" className="button button--ghost" onClick={() => void rate(entry, false)}>
+                        <button
+                          type="button"
+                          className="button button--ghost"
+                          onClick={() => void rate(entry, false)}
+                        >
                           {t("chat.notHelpful")}
                         </button>
                       </>
@@ -204,10 +253,19 @@ export function ChatWidget() {
               }}
             />
             <div className="chat__actions">
-              <button type="button" className="button button--ghost" onClick={clear} disabled={pending || state.entries.length === 0}>
+              <button
+                type="button"
+                className="button button--ghost"
+                onClick={clear}
+                disabled={pending || state.entries.length === 0}
+              >
                 {t("chat.clear")}
               </button>
-              <button type="submit" className="button" disabled={pending || !question.trim()}>
+              <button
+                type="submit"
+                className="button"
+                disabled={pending || !question.trim()}
+              >
                 {t("chat.send")}
               </button>
             </div>

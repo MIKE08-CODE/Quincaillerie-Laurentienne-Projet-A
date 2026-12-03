@@ -57,7 +57,8 @@ export interface Page<T> {
 export const listOrders = (token: string, page = 1) =>
   getJsonAuth<Page<OrderSummary>>("/orders", token, { page, size: 20 });
 
-export const getOrder = (token: string, id: string) => getJsonAuth<OrderDetail>(`/orders/${encodeURIComponent(id)}`, token);
+export const getOrder = (token: string, id: string) =>
+  getJsonAuth<OrderDetail>(`/orders/${encodeURIComponent(id)}`, token);
 
 export const getPickupQr = (token: string, id: string) =>
   getJsonAuth<PickupQr>(`/orders/${encodeURIComponent(id)}/pickup-qr`, token);
