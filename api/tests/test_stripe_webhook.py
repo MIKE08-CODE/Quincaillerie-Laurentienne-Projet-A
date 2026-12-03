@@ -218,7 +218,9 @@ def test_late_payment_on_an_expired_order_is_refunded_once(client, db, make_orde
     payload = event(order.stripe_payment_intent_id, order.total_cents, event_id="evt_late_1")
     assert post(client, payload).json()["outcome"] == "late_payment_refunded"
     assert post(client, payload).json()["outcome"] == "duplicate"
-    assert FakeStripe.refunds == [(order.stripe_payment_intent_id, "refund-evt_late_1")]
+    assert FakeStripe.refunds == [
+        (order.stripe_payment_intent_id, f"refund-{order.stripe_payment_intent_id}")
+    ]
     assert status_of(db, order) == late_status  # l'état final ne change pas
 
 

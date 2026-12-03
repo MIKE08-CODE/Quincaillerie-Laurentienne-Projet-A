@@ -27,7 +27,8 @@ from sqlalchemy.orm import Session
 from app.core.errors import Conflict, ServiceUnavailable, ValidationFailed
 from app.models import Cart, CartItem, Order, OrderItem, OrderStatus, Product, Store, User
 from app.payments.stripe_client import StripeClient, StripeError
-from app.services import inventory_service, order_state, pricing
+from app.repositories import user_repository
+from app.services import inventory_service, order_state, pricing, promotions
 
 logger = logging.getLogger("app.payments")
 
@@ -45,7 +46,7 @@ def expire_due(
     deadline = (now or datetime.now(UTC)) - RESERVATION_TTL
     due = db.scalars(
         select(Order.id)
-        .where(Order.status == OrderStatus.PENDING_PAYMENT, Order.created_at < deadline)
+        .where(Order.status == OrderStatus.PENDING_PAYMENT, Order.created_at <= deadline)
         .order_by(Order.created_at)
         .limit(limit)
         .with_for_update(skip_locked=True)
@@ -95,8 +96,23 @@ def _cancel_previous_pending(db: Session, user: User, client: StripeClient | Non
         inventory_service.release_for_order(db, order.id, actor_id=user.id)
 
 
-def start_checkout(db: Session, user: User, client: StripeClient, *, publishable_key: str) -> dict:
+def start_checkout(
+    db: Session,
+    user: User,
+    client: StripeClient,
+    *,
+    publishable_key: str,
+    checkout_key: str | None = None,
+) -> dict:
     expire_due(db, client)
+
+    user_repository.lock_by_id(db, user.id)
+    if checkout_key is not None:
+        previous = db.scalar(
+            select(Order).where(Order.user_id == user.id, Order.checkout_key == checkout_key)
+        )
+        if previous is not None:
+            return _payment_response(db, client, previous.id, publishable_key)
 
     cart = db.scalars(select(Cart).where(Cart.user_id == user.id)).first()
     rows = (
@@ -118,10 +134,34 @@ def start_checkout(db: Session, user: User, client: StripeClient, *, publishable
             "product_inactive", f"Retirez du panier les produits retirés : {', '.join(inactive)}."
         )
 
+    snapshot = {
+        "cart_id": str(cart.id),
+        "store_id": str(cart.store_id),
+        "quantities": {str(item.id): item.quantity for item, _ in rows},
+    }
+    pending = db.scalar(
+        select(Order)
+        .where(
+            Order.user_id == user.id,
+            Order.status == OrderStatus.PENDING_PAYMENT,
+        )
+        .with_for_update()
+    )
+    if pending is not None and pending.checkout_cart == snapshot:
+        if checkout_key is not None and pending.checkout_key != checkout_key:
+            raise Conflict(
+                "checkout_already_pending",
+                "Un paiement est déjà en attente pour ce panier.",
+            )
+        return _payment_response(db, client, pending.id, publishable_key)
+
     try:
         _cancel_previous_pending(db, user, client)
         # Prix relus EN BASE : le panier ne contient aucun prix, et la requête n'en accepte aucun (A-D2).
-        totals = pricing.compute_totals([(p.price_cents, item.quantity) for item, p in rows])
+        discount = promotions.active_discount(db, rows, now=datetime.now(UTC))
+        totals = pricing.compute_totals(
+            [(p.price_cents, item.quantity) for item, p in rows], discount_cents=discount
+        )
         order = Order(
             number=_number(),
             user_id=user.id,
@@ -132,6 +172,8 @@ def start_checkout(db: Session, user: User, client: StripeClient, *, publishable
             gst_cents=totals.gst_cents,
             qst_cents=totals.qst_cents,
             total_cents=totals.total_cents,
+            checkout_key=checkout_key,
+            checkout_cart=snapshot,
         )
         db.add(order)
         db.flush()
@@ -148,16 +190,31 @@ def start_checkout(db: Session, user: User, client: StripeClient, *, publishable
         inventory_service.reserve_for_order(
             db, order_id=order.id, store_id=cart.store_id, lines=[(p.id, item.quantity) for item, p in rows]
         )
+        order_id = order.id
         db.commit()
     except Exception:
         db.rollback()
         raise
+
+    return _payment_response(db, client, order_id, publishable_key)
+
+
+def _payment_response(db: Session, client: StripeClient, order_id: uuid.UUID, publishable_key: str) -> dict:
+    order = db.scalar(
+        select(Order).where(Order.id == order_id).with_for_update().execution_options(populate_existing=True)
+    )
+    if order.status != OrderStatus.PENDING_PAYMENT or order.created_at + RESERVATION_TTL <= datetime.now(UTC):
+        raise Conflict("checkout_closed", "Cette tentative de paiement est terminée.")
 
     try:
         intent = client.create_payment_intent(
             amount_cents=order.total_cents, order_id=str(order.id), idempotency_key=f"checkout-{order.id}"
         )
     except StripeError:
+        if order.stripe_payment_intent_id is not None:
+            raise ServiceUnavailable(
+                "payment_unavailable", "Le paiement est momentanément indisponible."
+            ) from None
         # Compensation : la réservation ne doit pas bloquer le stock 15 minutes pour un paiement impossible.
         order_state.transition(db, order.id, OrderStatus.EXPIRED, order_state.SYSTEM)
         inventory_service.release_for_order(db, order.id)
@@ -168,7 +225,7 @@ def start_checkout(db: Session, user: User, client: StripeClient, *, publishable
     order.stripe_payment_intent_id = intent.id
     db.commit()
     store = db.get(Store, order.store_id)
-    logger.info("checkout : commande %s créée, %d ligne(s)", order.number, len(rows))
+    logger.info("checkout : commande %s, intention de paiement disponible", order.number)
     return {
         "order_id": order.id,
         "number": order.number,
@@ -186,11 +243,19 @@ def start_checkout(db: Session, user: User, client: StripeClient, *, publishable
 
 
 def clear_cart_after_payment(db: Session, order: Order) -> None:
-    """Après la confirmation du paiement : le panier du client est vidé (la commande garde l'instantané)."""
+    """Retire les lignes commandées dont le magasin, l'identifiant et la quantité correspondent."""
+    snapshot = order.checkout_cart
+    if snapshot is None:
+        return
+
     cart = db.scalars(select(Cart).where(Cart.user_id == order.user_id)).first()
-    if cart is not None:
-        ordered = select(OrderItem.product_id).where(OrderItem.order_id == order.id)
-        db.execute(delete(CartItem).where(CartItem.cart_id == cart.id, CartItem.product_id.in_(ordered)))
+    if cart is None or str(cart.id) != snapshot["cart_id"] or str(cart.store_id) != snapshot["store_id"]:
+        return
+
+    items = db.scalars(select(CartItem).where(CartItem.cart_id == cart.id)).all()
+    removable = [item.id for item in items if snapshot["quantities"].get(str(item.id)) == item.quantity]
+    if removable:
+        db.execute(delete(CartItem).where(CartItem.id.in_(removable)))
 
 
 __all__ = ["RESERVATION_TTL", "clear_cart_after_payment", "expire_due", "start_checkout", "uuid"]

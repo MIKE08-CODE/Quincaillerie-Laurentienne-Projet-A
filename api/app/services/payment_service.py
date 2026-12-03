@@ -6,7 +6,7 @@
 - `payment_intent.succeeded` :
   - commande `pending_payment` dont le montant et la devise correspondent → `paid` (acteur SYSTÈME, A-ORD-05);
   - commande déjà `expired` ou `cancelled` (paiement TARDIF) → remboursement automatique, clé d'idempotence
-    dérivée de l'événement; la commande reste dans son état final;
+    dérivée de l'intention de paiement; la commande reste dans son état final;
   - montant ou devise différents → rien n'est confirmé, incident journalisé (sans données de carte);
   - commande déjà payée ou au-delà → aucun effet.
 - Le contenu stocké est RÉDUIT au strict nécessaire (identifiants, montant, devise, statut) : aucune donnée
@@ -24,7 +24,8 @@ from sqlalchemy.orm import Session
 
 from app.models import Order, OrderStatus, PaymentEvent
 from app.payments.stripe_client import StripeClient
-from app.services import order_state
+from app.repositories import user_repository
+from app.services import inventory_service, order_state
 
 logger = logging.getLogger("app.payments")
 
@@ -60,7 +61,9 @@ def handle_event(db: Session, event: dict, client: StripeClient | None) -> str:
 
     outcome = "ignored"
     if event_type == "payment_intent.succeeded":
-        outcome = _payment_succeeded(db, event_id, (event.get("data") or {}).get("object") or {}, client)
+        outcome = _payment_succeeded(
+            db, (event.get("data") or {}).get("object") or {}, client, event.get("created")
+        )
     elif event_type == "payment_intent.payment_failed":
         outcome = "payment_failed"  # la commande reste en attente et expirera après 15 minutes
 
@@ -70,28 +73,44 @@ def handle_event(db: Session, event: dict, client: StripeClient | None) -> str:
     return outcome
 
 
-def _payment_succeeded(db: Session, event_id: str, intent: dict, client: StripeClient | None) -> str:
+def _payment_succeeded(
+    db: Session, intent: dict, client: StripeClient | None, event_created: int | None
+) -> str:
+    from app.services.checkout_service import RESERVATION_TTL, clear_cart_after_payment
+
     intent_id = intent.get("id")
-    order = db.scalars(
-        select(Order).where(Order.stripe_payment_intent_id == intent_id).with_for_update()
+    if not isinstance(intent_id, str) or not intent_id.startswith("pi_"):
+        return "unknown_payment_intent"
+    lookup = db.execute(
+        select(Order.id, Order.user_id).where(Order.stripe_payment_intent_id == intent_id)
     ).first()
-    if order is None:
+    if lookup is None:
         logger.warning("stripe.webhook paiement sans commande connue")
         return "unknown_payment_intent"
+    order_id, owner_id = lookup
+    user_repository.lock_by_id(db, owner_id)
+    order = db.scalar(select(Order).where(Order.id == order_id).with_for_update())
     amount = intent.get("amount_received", intent.get("amount"))
     if amount != order.total_cents or intent.get("currency") != "cad":
         logger.warning("stripe.webhook montant ou devise différent de la commande %s", order.number)
         return "amount_mismatch"
+    if (
+        order.status == OrderStatus.PENDING_PAYMENT
+        and order.checkout_cart is not None
+        and isinstance(event_created, int)
+        and event_created >= (order.created_at + RESERVATION_TTL).timestamp()
+    ):
+        order_state.transition(db, order.id, OrderStatus.EXPIRED, order_state.SYSTEM)
+        inventory_service.release_for_order(db, order.id)
+
     if order.status == OrderStatus.PENDING_PAYMENT:
         order_state.transition(db, order.id, OrderStatus.PAID, order_state.SYSTEM)
-        from app.services.checkout_service import clear_cart_after_payment  # évite une importation circulaire
-
         clear_cart_after_payment(db, order)
         return "paid"
     if order.status in LATE_STATUSES:
         if client is None:
             raise RuntimeError("Paiement tardif : client Stripe non configuré pour rembourser.")
-        client.refund(intent_id, idempotency_key=f"refund-{event_id}")
+        client.refund(intent_id, idempotency_key=f"refund-{intent_id}")
         logger.warning("stripe.webhook paiement tardif remboursé pour la commande %s", order.number)
         return "late_payment_refunded"
     return "already_processed"

@@ -6,7 +6,9 @@ PaymentIntent (Stripe.js sur le web, PaymentSheet sur le mobile). La commande n'
 du webhook signé (A-ORD-05), jamais au retour du navigateur.
 """
 
-from fastapi import APIRouter, Depends, Request, status
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_verified_email
@@ -57,6 +59,7 @@ def checkout(
     user: User = Depends(require_verified_email),
     db: Session = Depends(get_db),
     client: StripeClient = Depends(stripe_client),
+    idempotency_key: UUID | None = Header(default=None),
 ) -> dict:
     """Recalcule les prix et les taxes, réserve le stock pendant **15 minutes** et crée le paiement.
 
@@ -66,5 +69,9 @@ def checkout(
     if user.role != UserRole.CLIENT:
         raise Forbidden("insufficient_role", "Le paiement est réservé aux comptes clients.")
     return checkout_service.start_checkout(
-        db, user, client, publishable_key=get_settings().stripe_publishable_key
+        db,
+        user,
+        client,
+        publishable_key=get_settings().stripe_publishable_key,
+        checkout_key=str(idempotency_key) if idempotency_key else None,
     )

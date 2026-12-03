@@ -933,3 +933,14 @@ Source : `GET /openapi.json` de l'API exécutée au commit `852486c` (branche `f
 Toutes les routes du §10 (panier, checkout, webhooks Stripe, commandes, cueillette, stocks du personnel,
 profil, agent conversationnel, administration des utilisateurs, promotions, rapports, audit, vie
 privée) restent **prévues** ; aucune n'est présente dans l'OpenAPI généré.
+
+
+## Reprise du checkout L2
+
+Le client peut transmettre un UUID dans l'en-tête `Idempotency-Key` de `POST /api/v1/checkout`. Une même tentative du même compte reprend la commande et le PaymentIntent tant que la réservation reste ouverte. Une tentative terminée retourne `409 checkout_closed`. Deux requêtes concurrentes pour le panier inchangé partagent une réservation. Un autre identifiant de tentative pour ce panier reçoit `409 checkout_already_pending`, sans nouvelle réservation. Le corps de la requête ne fournit ni prix ni remise.
+
+Le serveur applique la meilleure promotion automatique active par unité, sur le produit ou sa catégorie directe, sans cumul. Le pourcentage est enregistré en points de base ou la remise en cents. Les montants sont arrondis au cent par unité, puis les deux taxes sont calculées sur le sous-total net. Les codes promotionnels et leur administration ne font pas partie de ce calcul automatique.
+
+Le traitement de fond examine les commandes échues toutes les 30 secondes pendant que l'API s'exécute. Une invocation de checkout constitue un second point de passage. Les traitements concurrents se coordonnent en PostgreSQL. La première confirmation considère la date de l'événement signé Stripe. Un paiement réalisé après la fenêtre est remboursé dans le flux de traitement du webhook. Un événement reçu en retard pour un paiement réalisé dans la fenêtre peut confirmer la commande encore en attente.
+
+Le webhook conserve les lignes après modification de quantité ou de magasin, ainsi que les lignes ajoutées ou recréées après le checkout. Il retire les lignes commandées encore identiques. Les commandes antérieures à l'ajout de l'instantané ne modifient pas le panier.

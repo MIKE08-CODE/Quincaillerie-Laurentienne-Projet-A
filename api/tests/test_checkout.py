@@ -9,6 +9,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Barrier
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,7 +18,7 @@ from sqlalchemy import func, select
 from app.api.v1.routers.checkout import stripe_client
 from app.core.rate_limit import limiter
 from app.main import app
-from app.models import CartItem, Inventory, Order, OrderStatus, StockMovement, UserRole
+from app.models import CartItem, Inventory, Order, OrderStatus, Promotion, StockMovement, UserRole
 from app.payments.stripe_client import PaymentIntent, StripeError
 from app.services import checkout_service, inventory_service, payment_service
 from tests.conftest import auth_header, error_code
@@ -122,6 +123,45 @@ def test_checkout_reserves_stock_and_returns_server_computed_totals(client, db, 
     assert timedelta(minutes=14) < expires - order.created_at <= timedelta(minutes=15)
 
 
+def test_checkout_applies_best_active_promotion_before_taxes(client, db, make_user, shop, stripe):
+    store, stocked = shop
+    product = stocked("PRODUIT-PROMO", 5, price_cents=10000)
+    now = datetime.now(UTC)
+    db.add_all(
+        [
+            Promotion(
+                product_id=product.id,
+                percent_bps=1000,
+                starts_at=now - timedelta(hours=2),
+                ends_at=now + timedelta(hours=1),
+            ),
+            Promotion(
+                product_id=product.id,
+                discount_cents=800,
+                starts_at=now - timedelta(hours=2),
+                ends_at=now + timedelta(hours=1),
+            ),
+            Promotion(
+                product_id=product.id,
+                discount_cents=5000,
+                starts_at=now - timedelta(hours=2),
+                ends_at=now - timedelta(hours=1),
+            ),
+        ]
+    )
+    db.commit()
+    headers = fill_cart(client, make_user(UserRole.CLIENT), store, (product, 1))
+    response = client.post(CHECKOUT, headers=headers)
+    assert response.status_code == 201
+    amounts = response.json()
+    assert amounts["subtotal_cents"] == 10000
+    assert amounts["discount_cents"] == 1000
+    assert amounts["gst_cents"] == 450
+    assert amounts["qst_cents"] == 898
+    assert amounts["total_cents"] == 10348
+    assert stripe.created[0][0] == 10348
+
+
 def test_a_d2_forged_price_in_the_request_is_ignored(client, db, make_user, shop, stripe):
     store, stocked = shop
     drill = stocked("PERC-18V", 5, 12999)
@@ -205,12 +245,76 @@ def test_new_checkout_cancels_the_previous_pending_order(client, db, make_user, 
     drill = stocked("PERC-18V", 5)
     headers = fill_cart(client, make_user(UserRole.CLIENT), store, (drill, 2))
     first = client.post(CHECKOUT, headers=headers).json()
+    assert (
+        client.post(
+            f"{CART}/items", headers=headers, json={"product_id": str(drill.id), "quantity": 1}
+        ).status_code
+        == 200
+    )
     second = client.post(CHECKOUT, headers=headers).json()
     db.expire_all()
     assert db.get(Order, first["order_id"]).status == OrderStatus.CANCELLED
     assert db.get(Order, second["order_id"]).status == OrderStatus.PENDING_PAYMENT
-    assert stock(db, drill, store) == (5, 2)  # une seule réservation en cours
+    assert stock(db, drill, store) == (5, 3)  # une seule réservation en cours
     assert len(stripe.cancelled) == 1
+
+
+def test_concurrent_retries_share_one_order(client, db, make_user, shop, stripe):
+    store, stocked = shop
+    product = stocked("PERC-18V", 5)
+    headers = fill_cart(client, make_user(UserRole.CLIENT), store, (product, 2))
+    headers["Idempotency-Key"] = str(uuid4())
+    barrier = Barrier(2)
+
+    def post():
+        with TestClient(app) as concurrent_client:
+            barrier.wait(timeout=10)
+            return concurrent_client.post(CHECKOUT, headers=headers)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(post)
+        second = pool.submit(post)
+        responses = [first.result(timeout=20), second.result(timeout=20)]
+
+    assert [response.status_code for response in responses] == [201, 201]
+    assert responses[0].json() == responses[1].json()
+    assert db.scalar(select(func.count()).select_from(Order)) == 1
+    assert stock(db, product, store) == (5, 2)
+    assert len({key for _, key in stripe.created}) == 1
+
+
+def test_webhook_preserves_a_line_changed_after_checkout(client, db, make_user, shop, stripe):
+    store, stocked = shop
+    changed = stocked("PRODUIT-MODIFIE", 5)
+    unchanged = stocked("PRODUIT-INCHANGE", 5)
+    headers = fill_cart(client, make_user(UserRole.CLIENT), store, (changed, 1), (unchanged, 1))
+    body = client.post(CHECKOUT, headers=headers).json()
+    order = db.get(Order, body["order_id"])
+    assert (
+        client.post(
+            f"{CART}/items", headers=headers, json={"product_id": str(changed.id), "quantity": 1}
+        ).status_code
+        == 200
+    )
+
+    result = payment_service.handle_event(
+        db,
+        {
+            "id": "evt_paid_modified_cart",
+            "type": "payment_intent.succeeded",
+            "data": {
+                "object": {
+                    "id": order.stripe_payment_intent_id,
+                    "amount_received": order.total_cents,
+                    "currency": "cad",
+                }
+            },
+        },
+        None,
+    )
+    assert result == "paid"
+    items = db.scalars(select(CartItem)).all()
+    assert [(item.product_id, item.quantity) for item in items] == [(changed.id, 2)]
 
 
 def test_stripe_failure_releases_the_reservation_immediately(client, db, make_user, shop, stripe):
@@ -247,6 +351,32 @@ def test_unpaid_order_expires_after_15_minutes_and_releases_stock_once(client, d
     assert [m.quantity for m in releases] == [-3]  # libéré une seule fois
     assert len(stripe.cancelled) == 1
     assert inventory_service.find_discrepancies(db) == []
+
+
+def test_late_payment_before_expiration_pass_is_refunded(client, db, make_user, shop, stripe):
+    store, stocked = shop
+    product = stocked("PERC-18V", 5)
+    headers = fill_cart(client, make_user(UserRole.CLIENT), store, (product, 1))
+    body = client.post(CHECKOUT, headers=headers).json()
+    order = db.get(Order, body["order_id"])
+    payload = {
+        "id": "evt_late_checkout",
+        "type": "payment_intent.succeeded",
+        "created": int((order.created_at + timedelta(minutes=16)).timestamp()),
+        "data": {
+            "object": {
+                "id": order.stripe_payment_intent_id,
+                "amount_received": order.total_cents,
+                "currency": "cad",
+            }
+        },
+    }
+
+    assert payment_service.handle_event(db, payload, stripe) == "late_payment_refunded"
+    assert payment_service.handle_event(db, payload, stripe) == "duplicate"
+    assert db.get(Order, order.id).status == OrderStatus.EXPIRED
+    assert stock(db, product, store) == (5, 0)
+    assert db.scalar(select(func.count()).select_from(CartItem)) == 1
 
 
 def test_order_already_paid_at_stripe_is_not_expired(client, db, make_user, shop, stripe):
