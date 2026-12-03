@@ -19,6 +19,7 @@ import { formatPrice } from "../../i18n/format";
 
 const lang = (language: string): "fr" | "en" => (language.startsWith("en") ? "en" : "fr");
 import { useApi } from "../../hooks/useApi";
+import { useReload } from "../../hooks/useReload";
 
 /** Restaure la session à partir du cookie au premier affichage (même principe que « Mon compte »). */
 function useSession(): { token: string | null; checking: boolean } {
@@ -123,7 +124,8 @@ export function OrderPage() {
   const { t, i18n } = useTranslation();
   const { id = "" } = useParams();
   const { token, checking } = useSession();
-  const state = useApi(() => (token ? getOrder(token, id) : Promise.resolve(null)), [token, id]);
+  const [version, reload] = useReload();
+  const state = useApi(() => (token ? getOrder(token, id) : Promise.resolve(null)), [token, id, version]);
   const price = (cents: number) => formatPrice(cents, lang(i18n.language));
 
   if (checking) return <Loading />;
@@ -141,6 +143,8 @@ export function OrderPage() {
       <p>
         <StatusBadge status={order.status} /> · {order.store_name}
       </p>
+      {order.status === "pending_payment" && <p role="status">{t("cart.awaitingConfirmation")}</p>}
+      <button type="button" onClick={reload}>{t("cart.refreshStatus")}</button>
       {order.status === "ready_for_pickup" && <PickupQrPanel token={token} order={order} />}
       <h2>{t("orders.items")}</h2>
       <ul className="order-items">

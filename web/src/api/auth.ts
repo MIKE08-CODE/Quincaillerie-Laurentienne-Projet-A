@@ -27,7 +27,10 @@ export interface CurrentUser {
   is_email_verified: boolean;
   mfa_enabled: boolean;
   store_ids: string[];
+  marketing_opt_in?: boolean;
 }
+
+export type ProfileInput = Required<Pick<CurrentUser, "first_name" | "last_name" | "language" | "marketing_opt_in">>;
 
 export interface RegisterInput {
   email: string;
@@ -59,6 +62,10 @@ export const authApi = {
   refresh: () => sendJson<TokenResponse>("/auth/refresh"),
   me: (token: string) =>
     sendJson<CurrentUser>("/auth/me", undefined, { method: "GET", token }),
+  updateProfile: (token: string, profile: ProfileInput) =>
+    sendJson<Pick<CurrentUser, "first_name" | "last_name" | "language" | "marketing_opt_in">>(
+      "/auth/me", profile, { method: "PATCH", token },
+    ),
   logout: (token?: string) =>
     sendJson<void>("/auth/logout", undefined, { token }),
   forgotPassword: (email: string) =>

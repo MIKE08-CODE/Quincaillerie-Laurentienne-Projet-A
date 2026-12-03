@@ -265,5 +265,45 @@
       "qr": "Le code de cueillette n'a pas pu être affiché. Réessayez ou présentez votre numéro de commande."
     }
   },
-  "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle."
+  "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle.",
+  "profile": {
+    "title": "Profil client",
+    "language": "Langue préférée",
+    "marketing": "Recevoir les courriels promotionnels",
+    "save": "Enregistrer le profil",
+    "saved": "Votre profil a été enregistré.",
+    "error": "Impossible d’enregistrer le profil."
+  },
+  "cart": {
+    "awaitingConfirmation": "Le magasin attend la confirmation du paiement.",
+    "refreshStatus": "Actualiser le statut",
+    "mergePending": "Des articles sont encore dans le panier invité de cet appareil.",
+    "title": "Panier",
+    "add": "Ajouter au panier",
+    "added": "Voir le panier",
+    "signIn": "Connectez-vous pour utiliser votre panier",
+    "error": "Le panier est momentanément indisponible.",
+    "retry": "Réessayer",
+    "verifyEmail": "Vérifiez votre adresse courriel avant de payer.",
+    "store": "Magasin de cueillette",
+    "selectStore": "Choisir un magasin",
+    "empty": "Votre panier est vide.",
+    "quantity": "Quantité pour {{name}}",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "prepare": "Calculer les taxes et préparer le paiement",
+    "payment": "Paiement de test",
+    "discount": "Remise",
+    "gst": "TPS (5 %)",
+    "qst": "TVQ (9,975 %)",
+    "total": "Total",
+    "follow": "Suivre la commande",
+    "pay": "Payer",
+    "paymentError": "Le paiement n’a pas pu être soumis. Vérifiez votre carte ou réessayez.",
+    "availability": {
+      "no_store_selected": "Choisissez un magasin.",
+      "insufficient_stock": "Quantité indisponible dans ce magasin.",
+      "product_inactive": "Produit retiré du catalogue."
+    }
+  }
 }

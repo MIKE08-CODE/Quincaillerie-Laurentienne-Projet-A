@@ -265,5 +265,45 @@
       "qr": "The pickup code could not be displayed. Try again or give your order number."
     }
   },
-  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales."
+  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales.",
+  "profile": {
+    "title": "Customer profile",
+    "language": "Preferred language",
+    "marketing": "Receive promotional emails",
+    "save": "Save profile",
+    "saved": "Your profile has been saved.",
+    "error": "Your profile could not be saved."
+  },
+  "cart": {
+    "awaitingConfirmation": "The store is waiting for payment confirmation.",
+    "refreshStatus": "Refresh status",
+    "mergePending": "Some items are still in the guest cart on this device.",
+    "title": "Cart",
+    "add": "Add to cart",
+    "added": "View cart",
+    "signIn": "Sign in to use your cart",
+    "error": "Your cart is temporarily unavailable.",
+    "retry": "Try again",
+    "verifyEmail": "Verify your email address before paying.",
+    "store": "Pickup store",
+    "selectStore": "Choose a store",
+    "empty": "Your cart is empty.",
+    "quantity": "Quantity for {{name}}",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "prepare": "Calculate taxes and prepare payment",
+    "payment": "Test payment",
+    "discount": "Discount",
+    "gst": "GST (5%)",
+    "qst": "QST (9.975%)",
+    "total": "Total",
+    "follow": "Track order",
+    "pay": "Pay",
+    "paymentError": "Payment could not be submitted. Check your card or try again.",
+    "availability": {
+      "no_store_selected": "Choose a store.",
+      "insufficient_stock": "Quantity unavailable at this store.",
+      "product_inactive": "This product is no longer in the catalogue."
+    }
+  }
 }
