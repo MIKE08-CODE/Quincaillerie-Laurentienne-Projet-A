@@ -14,7 +14,10 @@ export function MfaSetupPage() {
   const { t } = useTranslation();
   const { setupToken, signIn } = useAuth();
   const navigate = useNavigate();
-  const [secret, setSecret] = useState<{ secret: string; otpauth_uri: string } | null>(null);
+  const [secret, setSecret] = useState<{
+    secret: string;
+    otpauth_uri: string;
+  } | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +51,8 @@ export function MfaSetupPage() {
       <section className="auth">
         <h1>{t("mfa.title")}</h1>
         <p>
-          {t("mfa.signInFirst")} <Link to="/connexion">{t("auth.login.title")}</Link>
+          {t("mfa.signInFirst")}{" "}
+          <Link to="/connexion">{t("auth.login.title")}</Link>
         </p>
       </section>
     );
@@ -84,7 +88,11 @@ export function MfaSetupPage() {
           />
         </label>
         <AuthError error={error} />
-        <button type="submit" className="button" disabled={busy || code.length !== 6 || !secret}>
+        <button
+          type="submit"
+          className="button"
+          disabled={busy || code.length !== 6 || !secret}
+        >
           {t("mfa.enable")}
         </button>
       </form>

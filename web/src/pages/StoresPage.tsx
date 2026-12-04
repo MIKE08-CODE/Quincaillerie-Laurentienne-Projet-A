@@ -16,7 +16,9 @@ export function StoresPage() {
     <section>
       <h1>{t("stores.title")}</h1>
       {stores.status === "loading" && <Loading />}
-      {stores.status === "error" && <ErrorMessage error={stores.error} onRetry={reload} />}
+      {stores.status === "error" && (
+        <ErrorMessage error={stores.error} onRetry={reload} />
+      )}
       {stores.status === "success" && (
         <ul className="stores">
           {stores.data.map((store) => (
@@ -25,7 +27,8 @@ export function StoresPage() {
               <p>{store.address}</p>
               {store.phone && (
                 <p>
-                  {t("stores.phone")} : <a href={`tel:${store.phone}`}>{store.phone}</a>
+                  {t("stores.phone")} :{" "}
+                  <a href={`tel:${store.phone}`}>{store.phone}</a>
                 </p>
               )}
               <h3>{t("stores.hours")}</h3>

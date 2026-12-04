@@ -1,8 +1,19 @@
 {
   "brand": "Quincaillerie Laurentienne",
   "tagline": "Trois magasins dans les Laurentides depuis 1978",
-  "nav": { "home": "Accueil", "catalog": "Catalogue", "stores": "Magasins", "login": "Connexion", "account": "Mon compte", "admin": "Administration", "privacy": "Confidentialité" },
-  "language": { "switch": "English", "label": "Changer la langue" },
+  "nav": {
+    "home": "Accueil",
+    "catalog": "Catalogue",
+    "stores": "Magasins",
+    "login": "Connexion",
+    "account": "Mon compte",
+    "admin": "Administration",
+    "privacy": "Confidentialité"
+  },
+  "language": {
+    "switch": "English",
+    "label": "Changer la langue"
+  },
   "search": {
     "label": "Rechercher un produit",
     "placeholder": "Perceuse, équerre, drill…",
@@ -34,7 +45,12 @@
     "count_other": "{{count}} produits",
     "empty": "Aucun produit dans cette catégorie."
   },
-  "pagination": { "label": "Pagination", "previous": "Précédent", "next": "Suivant", "page": "Page {{page}} sur {{pages}}" },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{page}} sur {{pages}}"
+  },
   "product": {
     "sku": "SKU",
     "brand": "Marque",
@@ -46,9 +62,25 @@
     "yes": "Oui",
     "no": "Non"
   },
-  "status": { "in_stock": "En stock", "low_stock": "Stock faible", "out_of_stock": "Rupture" },
-  "stores": { "title": "Nos magasins", "hours": "Heures d'ouverture", "phone": "Téléphone" },
-  "days": { "mon": "Lundi", "tue": "Mardi", "wed": "Mercredi", "thu": "Jeudi", "fri": "Vendredi", "sat": "Samedi", "sun": "Dimanche" },
+  "status": {
+    "in_stock": "En stock",
+    "low_stock": "Stock faible",
+    "out_of_stock": "Rupture"
+  },
+  "stores": {
+    "title": "Nos magasins",
+    "hours": "Heures d'ouverture",
+    "phone": "Téléphone"
+  },
+  "days": {
+    "mon": "Lundi",
+    "tue": "Mardi",
+    "wed": "Mercredi",
+    "thu": "Jeudi",
+    "fri": "Vendredi",
+    "sat": "Samedi",
+    "sun": "Dimanche"
+  },
   "state": {
     "loading": "Chargement…",
     "error": "Le service est momentanément indisponible. Réessayez dans un instant.",
@@ -56,7 +88,10 @@
     "rate_limited": "Trop de requêtes. Réessayez dans un moment.",
     "retry": "Réessayer"
   },
-  "notFound": { "title": "Page introuvable", "back": "Retour à l'accueil" },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  },
   "auth": {
     "fields": {
       "first_name": "Prénom",
@@ -225,5 +260,116 @@
       "body": "Adresse de contact : À compléter."
     }
   },
-  "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle."
+  "chat": {
+    "open": "Conseiller Laurentien",
+    "close": "Fermer",
+    "title": "Conseiller Laurentien",
+    "intro": "Bonjour! Posez une question sur nos politiques (retours, garantie, cueillette) ou demandez un conseil sur un produit ou un projet.",
+    "privacy": "N'écrivez aucun renseignement personnel (adresse, téléphone, numéro de carte). Le prix et la disponibilité se trouvent sur la fiche de chaque produit.",
+    "label": "Votre question au conseiller",
+    "placeholder": "Ex. : Puis-je retourner une perceuse ouverte?",
+    "send": "Envoyer",
+    "clear": "Effacer la conversation",
+    "thinking": "Le conseiller cherche dans nos documents…",
+    "you": "Vous",
+    "agent": "Conseiller",
+    "sources": "Sources :",
+    "helpful": "Utile",
+    "notHelpful": "Pas utile",
+    "thanks": "Merci pour votre avis.",
+    "errors": {
+      "rate_limited": "Trop de questions en peu de temps. Réessayez dans une minute.",
+      "unavailable": "Le conseiller n'est pas encore disponible. Téléphonez à votre magasin pour toute question.",
+      "invalid": "Votre question est vide ou trop longue (1000 caractères au plus).",
+      "network": "Le serveur est injoignable. Vérifiez votre connexion, puis réessayez.",
+      "generic": "Une erreur est survenue. Réessayez plus tard.",
+      "feedback": "Votre avis n'a pas pu être enregistré."
+    }
+  },
+  "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle.",
+  "orders": {
+    "title": "Mes commandes",
+    "detailTitle": "Commande",
+    "detailHeading": "Commande {{number}}",
+    "back": "← Toutes mes commandes",
+    "signedOut": "Connectez-vous pour voir vos commandes.",
+    "empty": "Vous n'avez encore passé aucune commande.",
+    "number": "Numéro",
+    "date": "Date",
+    "store": "Magasin de cueillette",
+    "statusLabel": "Statut",
+    "items": "Articles",
+    "subtotal": "Sous-total",
+    "discount": "Rabais",
+    "gst": "TPS (5 %)",
+    "qst": "TVQ (9,975 %)",
+    "total": "Total",
+    "timeline": "Suivi de la commande",
+    "status": {
+      "pending_payment": "En attente de paiement",
+      "paid": "Payée",
+      "preparing": "En préparation",
+      "ready_for_pickup": "Prête pour la cueillette",
+      "picked_up": "Récupérée",
+      "cancelled": "Annulée",
+      "refunded": "Remboursée",
+      "expired": "Expirée"
+    },
+    "qr": {
+      "alt": "Code QR de cueillette de la commande {{number}}",
+      "help": "Présentez ce code au comptoir de cueillette du magasin {{store}}.",
+      "expires": "Valable jusqu'au {{date}}, une seule fois."
+    },
+    "errors": {
+      "notFound": "Commande introuvable.",
+      "network": "Le serveur est injoignable. Réessayez.",
+      "generic": "Une erreur est survenue. Réessayez plus tard.",
+      "qr": "Le code de cueillette n'a pas pu être affiché. Réessayez ou présentez votre numéro de commande."
+    }
+  },
+  "profile": {
+    "title": "Profil client",
+    "language": "Langue préférée",
+    "marketing": "Recevoir les courriels promotionnels",
+    "save": "Enregistrer le profil",
+    "saved": "Votre profil a été enregistré.",
+    "error": "Impossible d’enregistrer le profil."
+  },
+  "cart": {
+    "confirmationRetrying": "La vérification du paiement a échoué. Nouvelle tentative en cours.",
+    "confirmationStopped": "Le statut du paiement n’a pas pu être vérifié. Actualisez le statut pour réessayer.",
+    "confirmationTimedOut": "Le paiement est toujours en attente de confirmation. Actualisez le statut pour vérifier de nouveau.",
+    "awaitingConfirmation": "Le magasin attend la confirmation du paiement.",
+    "refreshStatus": "Actualiser le statut",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "mergePending": "Des articles sont encore dans le panier invité de cet appareil.",
+    "title": "Panier",
+    "add": "Ajouter au panier",
+    "added": "Voir le panier",
+    "signIn": "Connectez-vous pour utiliser votre panier",
+    "error": "Le panier est momentanément indisponible.",
+    "retry": "Réessayer",
+    "verifyEmail": "Vérifiez votre adresse courriel avant de payer.",
+    "store": "Magasin de cueillette",
+    "selectStore": "Choisir un magasin",
+    "empty": "Votre panier est vide.",
+    "quantity": "Quantité pour {{name}}",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "prepare": "Calculer les taxes et préparer le paiement",
+    "payment": "Paiement de test",
+    "discount": "Remise",
+    "gst": "TPS (5 %)",
+    "qst": "TVQ (9,975 %)",
+    "total": "Total",
+    "follow": "Suivre la commande",
+    "pay": "Payer",
+    "paymentError": "Le paiement n’a pas pu être soumis. Vérifiez votre carte ou réessayez.",
+    "availability": {
+      "no_store_selected": "Choisissez un magasin.",
+      "insufficient_stock": "Quantité indisponible dans ce magasin.",
+      "product_inactive": "Produit retiré du catalogue."
+    }
+  }
 }

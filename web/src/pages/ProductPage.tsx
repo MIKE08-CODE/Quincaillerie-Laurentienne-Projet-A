@@ -10,6 +10,8 @@ import { useReload } from "../hooks/useReload";
 import { currentLanguage } from "../i18n";
 import { formatPrice, localized } from "../i18n/format";
 
+import { AddToCart } from "./cart/CartPage";
+
 function specValue(value: unknown, yes: string, no: string): string {
   if (typeof value === "boolean") return value ? yes : no;
   if (Array.isArray(value)) return value.join(", ");
@@ -73,11 +75,13 @@ export function ProductPage() {
           </p>
           {description && <p>{description}</p>}
 
+          <AddToCart product={p} />
           <h2>{t("product.availability")}</h2>
           <ul className="availability">
             {p.availability.map((a) => (
               <li key={a.store_id}>
-                <span>{a.store_name}</span> <AvailabilityBadge status={a.status} />
+                <span>{a.store_name}</span>{" "}
+                <AvailabilityBadge status={a.status} />
               </li>
             ))}
           </ul>

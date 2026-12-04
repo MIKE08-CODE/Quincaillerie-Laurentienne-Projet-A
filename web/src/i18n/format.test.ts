@@ -12,7 +12,11 @@ describe("formatPrice", () => {
 
 describe("localized", () => {
   it("choisit le champ de la langue et retombe sur le français", () => {
-    const item = { name_fr: "Perceuse", name_en: "Drill", description_fr: "Texte" };
+    const item = {
+      name_fr: "Perceuse",
+      name_en: "Drill",
+      description_fr: "Texte",
+    };
     expect(localized(item, "name", "en")).toBe("Drill");
     expect(localized(item, "name", "fr")).toBe("Perceuse");
     expect(localized(item, "description", "en")).toBe("Texte");

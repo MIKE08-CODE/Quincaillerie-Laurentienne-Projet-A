@@ -43,3 +43,10 @@ PASSWORD_FORGOT_LIMIT = "5/minute"  # noqa: S105 — une limite, pas un mot de p
 TOKEN_SUBMIT_LIMIT = "10/minute"  # noqa: S105 — courriel, réinitialisation, codes MFA  # nosec B105
 REFRESH_LIMIT = "30/minute"
 PUBLIC_READ_LIMIT = "120/minute"  # lecture publique du catalogue (contrat §5)
+CHECKOUT_LIMIT = "10/minute"  # paiement : freine l'accaparement du stock par réservations répétées
+PICKUP_VALIDATE_LIMIT = "30/minute"  # comptoir : freine la devinette numéro + nom (contrat §15.3)
+
+CHAT_LIMIT = (
+    "10/minute"  # agent conversationnel : chaque question peut coûter un appel au modèle (§7.1 ét. 5)
+)
+CHAT_FEEDBACK_LIMIT = "30/minute"

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth/AuthContext";
 import { Loading } from "../../components/StatusMessage";
+import { ProfileForm } from "./ProfileForm";
 
 /** Compte connecté : prouve la session (A-AUTH-02) et permet de se déconnecter. */
 export function AccountPage() {
@@ -36,12 +37,18 @@ export function AccountPage() {
     <section className="auth">
       <h1>{t("auth.account.title")}</h1>
       <p>{t("auth.account.hello", { name: user.first_name })}</p>
+      {user.role === "client" && (
+        <p>
+          <Link to="/commandes">{t("orders.title")}</Link>
+        </p>
+      )}
       <dl className="specs">
         <dt>{t("auth.fields.email")}</dt>
         <dd>{user.email}</dd>
         <dt>{t("auth.account.role")}</dt>
         <dd>{t(`auth.roles.${user.role}`)}</dd>
       </dl>
+      {user.role === "client" && <ProfileForm key={user.id} user={user} />}
       {user.role === "admin" && (
         <p>
           <Link to="/admin">{t("admin.title")}</Link>
