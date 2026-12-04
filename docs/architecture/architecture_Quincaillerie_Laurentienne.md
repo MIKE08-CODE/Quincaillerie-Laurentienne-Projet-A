@@ -137,7 +137,7 @@ Les trois décisions initiales sont **conservées**. Leur statut demeure **Propo
 
 | ADR | Sujet | Décision | Statut |
 |---|---|---|---|
-| ADR-001 | Stratégie de verrouillage du stock | Verrouillage pessimiste dans une transaction courte. | Proposé |
+| ADR-001 | Stratégie de verrouillage du stock | Verrouillage pessimiste dans une transaction courte ; implémenté pour les réservations (#72). | Proposé |
 | ADR-002 | Stockage des jetons d'authentification | Accès en mémoire; rafraîchissement en cookie httpOnly sur le Web. | Proposé |
 | ADR-003 | Cadre de l'application mobile | React Native + Expo. | Proposé |
 | ADR-004 | Marques | Entité dédiée `brands`, sans duplication du nom ([fichier](../adr/0004-marques-entite-dediee.md)). | Accepté (D2) |
@@ -145,6 +145,7 @@ Les trois décisions initiales sont **conservées**. Leur statut demeure **Propo
 | ADR-006 | Recherche plein texte | Colonne générée + configurations `*_unaccent` ([fichier](../adr/0006-recherche-plein-texte.md)). | Accepté (O9) |
 | ADR-007 | React 19 sur le mobile | Imposé par Expo SDK 58 ; web en React 18 ([fichier](../adr/0007-react-19-mobile-expo.md)). | Proposé |
 | ADR-008 | Format des erreurs | `ErrorOut` et `X-Request-ID` ([fichier](../adr/0008-format-uniforme-des-erreurs.md)) — non implémenté. | Accepté (D1), à réaliser |
+| ADR-010 | Session des clients natifs | Jeton de rafraîchissement dans le corps sur demande du mobile et du bureau ; jamais un cookie converti en JSON ([fichier](../adr/0010-session-clients-natifs.md)). | Proposé (implémenté) |
 
 ### ADR-001 — Stratégie de verrouillage du stock
 
@@ -153,6 +154,7 @@ Les trois décisions initiales sont **conservées**. Leur statut demeure **Propo
 - **Décision proposée :** conserver le verrouillage pessimiste dans une transaction SQL courte, pour vérifier et réserver les quantités avant validation.
 - **Justification :** les accès concurrents au même stock sont sérialisés pendant la modification; cela facilite le respect de la quantité disponible.
 - **Conséquences :** risque d'attente ou d'interblocage si les transactions durent trop longtemps; ordre de verrouillage stable, délais d'attente et tests de concurrence à prévoir.
+- **Implémentation (#72) :** `inventory_repository.lock_rows` prend le verrou `SELECT … FOR UPDATE` sur les lignes d'inventaire de la commande, toujours dans l'ordre de `product_id` (pas d'interblocage entre commandes). Aucun délai d'attente de verrou (`lock_timeout`) n'est configuré à ce stade. Problème, correction et comparaison avec le verrouillage optimiste : [`docs/challenges.md`, A-D1](../challenges.md#a-d1--survente-des-dernières-unités-lors-de-paiements-simultanés) ; preuve : `test_a_d1_fifty_concurrent_buyers_for_five_units` ([`test_inventory_reservations.py`](../../api/tests/test_inventory_reservations.py)).
 - **Validation :** test de 50 acheteurs simultanés sur 5 unités, avec exactement 5 achats/réservations réussis selon le scénario du cahier des charges.
 - **Statut :** Proposé.
 
@@ -240,3 +242,26 @@ flowchart TB
 | 1.2 | État de réalisation réel (PR #21, #29 à #33) ; ADR 004 à 008 ajoutés dans `docs/adr/` ; ADR 001 à 003 inchangés. |
 
 **Décisions ouvertes :** auteur et approbateur; approbation des ADR; stockage des images (ADR-009); mécanisme des tâches asynchrones; stockage et rafraîchissement des jetons Mobile/Bureau; preuves de conformité de l'implémentation.
+
+
+## Transactions et RAG — L2 en intégration
+
+```mermaid
+flowchart LR
+    W["Web Vite"] -->|HTTPS, cookie et jeton d’accès| API["API FastAPI"]
+    M["Mobile Expo"] -->|HTTPS, session native| API
+    D["Bureau WPF / MVVM"] -->|HTTPS, MFA et magasin| API
+    W -->|Carte test dans Stripe.js| Stripe["Stripe test"]
+    M -->|Carte test dans PaymentSheet| Stripe
+    API -->|Intention de paiement et remboursement| Stripe
+    Stripe -->|Webhook signé| API
+    API -->|SQL, verrous, état et grand livre| P[("PostgreSQL / Neon")]
+    API -->|Contexte documentaire et génération| O["OpenAI"]
+    API -->|Recherche top-k| P
+```
+
+Le navigateur relaie les routes publiques et authentifiées via Vercel. Le jeton de rafraîchissement web demeure dans un cookie httpOnly. Le mobile conserve son jeton de rafraîchissement dans SecureStore et le bureau en mémoire. Une session du personnel présente la MFA et une affectation au magasin. L’API vérifie les rôles et la propriété de chaque objet.
+
+Le checkout relit panier, prix et promotions. Le stockage PostgreSQL réserve le stock et conserve le montant, la tentative et un instantané du panier. Seul le webhook signé confirme le paiement. Le traitement périodique libère les réservations arrivées à échéance pendant que l’API s’exécute. Le QR ne représente pas une vente tant que le serveur n’a pas validé la cueillette et enregistré la transition et le mouvement.
+
+Le RAG sépare l’ingestion du parcours conversationnel. Le corpus approuvé est fragmenté et indexé dans PostgreSQL. La génération s’appuie sur les fragments récupérés et fournit les références affichées par le widget. La mise en service et les mesures réelles restent à documenter dans la [matrice L2](../gestion-projet/matrice-tracabilite-l2.md).

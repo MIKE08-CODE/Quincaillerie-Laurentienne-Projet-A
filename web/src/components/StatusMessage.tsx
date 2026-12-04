@@ -11,9 +11,17 @@ export function Loading() {
   );
 }
 
-export function ErrorMessage({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {
+export function ErrorMessage({
+  error,
+  onRetry,
+}: {
+  error: ApiError;
+  onRetry?: () => void;
+}) {
   const { t } = useTranslation();
-  const key = ["network_error", "rate_limited"].includes(error.code) ? `state.${error.code}` : "state.error";
+  const key = ["network_error", "rate_limited"].includes(error.code)
+    ? `state.${error.code}`
+    : "state.error";
   return (
     <div className="status status--error" role="alert">
       <p>{t(key)}</p>

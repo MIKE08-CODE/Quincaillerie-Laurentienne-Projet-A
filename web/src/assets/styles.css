@@ -139,3 +139,36 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 0.75rem; }
 .admin__images { list-style: none; padding: 0; }
 .mfa__uri { word-break: break-all; }
 .privacy { max-width: 44rem; }
+
+/* Conseiller Laurentien (agent RAG, #97) */
+.chat { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: grid; justify-items: end; gap: 0.5rem; }
+.chat__toggle { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.chat__panel {
+  width: min(24rem, calc(100vw - 2rem)); max-height: min(36rem, calc(100vh - 6rem)); display: flex; flex-direction: column;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); padding: 0.75rem; gap: 0.5rem;
+}
+.chat__header { display: flex; justify-content: space-between; align-items: center; }
+.chat__title { margin: 0; font-size: 1.1rem; }
+.chat__notice { margin: 0; font-size: 0.8rem; color: var(--color-muted); }
+.chat__messages { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: grid; gap: 0.5rem; }
+.chat__message { padding: 0.5rem 0.75rem; border-radius: 8px; }
+.chat__message p { margin: 0; white-space: pre-wrap; }
+.chat__message--user { background: var(--color-primary); color: var(--color-primary-contrast); justify-self: end; max-width: 85%; }
+.chat__message--assistant { background: var(--color-bg); border: 1px solid var(--color-border); max-width: 95%; }
+.chat__answer--notice { font-style: italic; }
+.chat__sources { margin-top: 0.4rem; font-size: 0.8rem; color: var(--color-muted); }
+.chat__sources ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.chat__feedback { margin-top: 0.4rem; display: flex; gap: 0.4rem; font-size: 0.8rem; }
+.chat__intro, .chat__pending { color: var(--color-muted); font-size: 0.9rem; }
+.chat__error { margin: 0; color: var(--color-out-of-stock); font-size: 0.9rem; }
+.chat__form { display: grid; gap: 0.4rem; }
+.chat__form textarea { font: inherit; padding: 0.5rem; border: 1px solid #9aa59c; border-radius: 6px; resize: vertical; }
+.chat__actions { display: flex; justify-content: space-between; gap: 0.5rem; }
+/* Commandes et code QR (#14) */
+.order-status { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.85rem; background: var(--color-bg); border: 1px solid var(--color-border); }
+.order-status--ready_for_pickup { background: var(--color-in-stock); color: var(--color-primary-contrast); }
+.order-status--cancelled, .order-status--expired, .order-status--refunded { color: var(--color-muted); }
+.pickup-qr { margin: 1rem 0; padding: 1rem; background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: 10px; text-align: center; max-width: 22rem; }
+.pickup-qr img { image-rendering: pixelated; }
+.order-items, .order-timeline { padding-left: 1.2rem; }

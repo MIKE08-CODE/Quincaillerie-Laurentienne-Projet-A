@@ -14,10 +14,16 @@ export class ApiError extends Error {
 
 export type QueryValue = string | number | undefined | null;
 
-export function buildUrl(path: string, params: Record<string, QueryValue> = {}, base = API_URL): string {
+export function buildUrl(
+  path: string,
+  params: Record<string, QueryValue> = {},
+  base = API_URL,
+): string {
   const parts = Object.entries(params)
     .filter(([, v]) => v !== undefined && v !== null && v !== "")
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+    .map(
+      ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`,
+    );
   return `${base}${path}${parts.length ? `?${parts.join("&")}` : ""}`;
 }
 

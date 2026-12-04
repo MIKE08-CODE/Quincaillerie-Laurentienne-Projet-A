@@ -3,7 +3,8 @@
 import { getJson } from "./client";
 
 export type AvailabilityStatus = "in_stock" | "low_stock" | "out_of_stock";
-export type ProductSort = "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
+export type ProductSort =
+  "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
 export type Lang = "fr" | "en";
 
 export interface Page<T> {
@@ -74,7 +75,8 @@ export interface ProductQuery {
 export const MAX_PAGE_SIZE = 50;
 
 export const catalogApi = {
-  categories: (signal?: AbortSignal) => getJson<CategoryNode[]>("/categories", {}, signal),
+  categories: (signal?: AbortSignal) =>
+    getJson<CategoryNode[]>("/categories", {}, signal),
   stores: (signal?: AbortSignal) => getJson<Store[]>("/stores", {}, signal),
   products: (query: ProductQuery, signal?: AbortSignal) =>
     getJson<Page<ProductSummary>>("/products", { ...query }, signal),

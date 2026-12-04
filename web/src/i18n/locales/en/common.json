@@ -1,8 +1,19 @@
 {
   "brand": "Quincaillerie Laurentienne",
   "tagline": "Three stores in the Laurentians since 1978",
-  "nav": { "home": "Home", "catalog": "Catalogue", "stores": "Stores", "login": "Sign in", "account": "My account", "admin": "Administration", "privacy": "Privacy" },
-  "language": { "switch": "Français", "label": "Change language" },
+  "nav": {
+    "home": "Home",
+    "catalog": "Catalogue",
+    "stores": "Stores",
+    "login": "Sign in",
+    "account": "My account",
+    "admin": "Administration",
+    "privacy": "Privacy"
+  },
+  "language": {
+    "switch": "Français",
+    "label": "Change language"
+  },
   "search": {
     "label": "Search for a product",
     "placeholder": "Drill, square, perceuse…",
@@ -34,7 +45,12 @@
     "count_other": "{{count}} products",
     "empty": "No products in this category."
   },
-  "pagination": { "label": "Pagination", "previous": "Previous", "next": "Next", "page": "Page {{page}} of {{pages}}" },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}"
+  },
   "product": {
     "sku": "SKU",
     "brand": "Brand",
@@ -46,9 +62,25 @@
     "yes": "Yes",
     "no": "No"
   },
-  "status": { "in_stock": "In stock", "low_stock": "Low stock", "out_of_stock": "Out of stock" },
-  "stores": { "title": "Our stores", "hours": "Opening hours", "phone": "Phone" },
-  "days": { "mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday", "sat": "Saturday", "sun": "Sunday" },
+  "status": {
+    "in_stock": "In stock",
+    "low_stock": "Low stock",
+    "out_of_stock": "Out of stock"
+  },
+  "stores": {
+    "title": "Our stores",
+    "hours": "Opening hours",
+    "phone": "Phone"
+  },
+  "days": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday"
+  },
   "state": {
     "loading": "Loading…",
     "error": "The service is temporarily unavailable. Please try again shortly.",
@@ -56,7 +88,10 @@
     "rate_limited": "Too many requests. Please try again in a moment.",
     "retry": "Try again"
   },
-  "notFound": { "title": "Page not found", "back": "Back to home" },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
   "auth": {
     "fields": {
       "first_name": "First name",
@@ -225,5 +260,116 @@
       "body": "Contact address: To be completed."
     }
   },
-  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales."
+  "chat": {
+    "open": "Conseiller Laurentien",
+    "close": "Close",
+    "title": "Conseiller Laurentien",
+    "intro": "Hello! Ask a question about our policies (returns, warranty, pickup) or ask for advice on a product or a project.",
+    "privacy": "Do not type any personal information (address, phone, card number). Price and availability are on each product page.",
+    "label": "Your question for the advisor",
+    "placeholder": "E.g. Can I return an opened drill?",
+    "send": "Send",
+    "clear": "Clear conversation",
+    "thinking": "The advisor is searching our documents…",
+    "you": "You",
+    "agent": "Advisor",
+    "sources": "Sources:",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "thanks": "Thank you for your feedback.",
+    "errors": {
+      "rate_limited": "Too many questions in a short time. Try again in a minute.",
+      "unavailable": "The advisor is not available yet. Call your store with any question.",
+      "invalid": "Your question is empty or too long (1000 characters at most).",
+      "network": "The server cannot be reached. Check your connection, then try again.",
+      "generic": "An error occurred. Please try again later.",
+      "feedback": "Your feedback could not be saved."
+    }
+  },
+  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales.",
+  "orders": {
+    "title": "My orders",
+    "detailTitle": "Order",
+    "detailHeading": "Order {{number}}",
+    "back": "← All my orders",
+    "signedOut": "Sign in to see your orders.",
+    "empty": "You have not placed any order yet.",
+    "number": "Number",
+    "date": "Date",
+    "store": "Pickup store",
+    "statusLabel": "Status",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "gst": "GST (5%)",
+    "qst": "QST (9.975%)",
+    "total": "Total",
+    "timeline": "Order tracking",
+    "status": {
+      "pending_payment": "Awaiting payment",
+      "paid": "Paid",
+      "preparing": "Being prepared",
+      "ready_for_pickup": "Ready for pickup",
+      "picked_up": "Picked up",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "expired": "Expired"
+    },
+    "qr": {
+      "alt": "Pickup QR code for order {{number}}",
+      "help": "Show this code at the pickup counter of the {{store}} store.",
+      "expires": "Valid until {{date}}, once."
+    },
+    "errors": {
+      "notFound": "Order not found.",
+      "network": "The server cannot be reached. Try again.",
+      "generic": "An error occurred. Please try again later.",
+      "qr": "The pickup code could not be displayed. Try again or give your order number."
+    }
+  },
+  "profile": {
+    "title": "Customer profile",
+    "language": "Preferred language",
+    "marketing": "Receive promotional emails",
+    "save": "Save profile",
+    "saved": "Your profile has been saved.",
+    "error": "Your profile could not be saved."
+  },
+  "cart": {
+    "confirmationRetrying": "Could not check the payment. Retrying.",
+    "confirmationStopped": "Could not check the payment status. Refresh the status to try again.",
+    "confirmationTimedOut": "Payment confirmation is still pending. Refresh the status to check again.",
+    "awaitingConfirmation": "The store is waiting for payment confirmation.",
+    "refreshStatus": "Refresh status",
+    "previous": "Previous page",
+    "next": "Next page",
+    "mergePending": "Some items are still in the guest cart on this device.",
+    "title": "Cart",
+    "add": "Add to cart",
+    "added": "View cart",
+    "signIn": "Sign in to use your cart",
+    "error": "Your cart is temporarily unavailable.",
+    "retry": "Try again",
+    "verifyEmail": "Verify your email address before paying.",
+    "store": "Pickup store",
+    "selectStore": "Choose a store",
+    "empty": "Your cart is empty.",
+    "quantity": "Quantity for {{name}}",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "prepare": "Calculate taxes and prepare payment",
+    "payment": "Test payment",
+    "discount": "Discount",
+    "gst": "GST (5%)",
+    "qst": "QST (9.975%)",
+    "total": "Total",
+    "follow": "Track order",
+    "pay": "Pay",
+    "paymentError": "Payment could not be submitted. Check your card or try again.",
+    "availability": {
+      "no_store_selected": "Choose a store.",
+      "insufficient_stock": "Quantity unavailable at this store.",
+      "product_inactive": "This product is no longer in the catalogue."
+    }
+  }
 }

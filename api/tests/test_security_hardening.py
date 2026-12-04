@@ -150,10 +150,10 @@ def test_wrong_codes_at_mfa_enable_lock_the_account(client, make_user):
 def test_mfa_challenge_from_before_password_reset_is_rejected(db, make_user):
     user = make_user(UserRole.ADMIN)
     user.mfa_enabled = True
-    user.tokens_valid_after = datetime.now(UTC) + timedelta(seconds=1)
-    db.commit()
     challenge = security.create_mfa_challenge_token(user.id)
     payload = security.decode_jwt(challenge, "mfa_challenge")
+    user.tokens_valid_after = datetime.fromtimestamp(payload["iat"], UTC) + timedelta(seconds=1)
+    db.commit()
     assert security.issued_before(payload, user.tokens_valid_after)
 
 

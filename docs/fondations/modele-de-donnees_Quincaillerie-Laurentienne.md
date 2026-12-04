@@ -346,3 +346,24 @@ localement ; preuve en production à compléter.
 
 ---
 **Historique :** v1.0 (19 novembre 2026), modèle initial ; v1.1 (21 novembre 2026), ajout de diagrammes Mermaid, clarification des contraintes, de la traçabilité et des validations en attente, sans modification de la base conceptuelle ; v1.2 (21 novembre 2026), schéma implémenté et vérifié (§8), entité `brands`, écarts consignés.
+
+
+## Évolution du modèle transactionnel et documentaire — L2
+
+```mermaid
+erDiagram
+    USER ||--o| CART : possède
+    CART ||--o{ CART_ITEM : contient
+    USER ||--o{ ORDER : passe
+    STORE ||--o{ ORDER : prépare
+    ORDER ||--o{ ORDER_ITEM : fige
+    ORDER ||--o{ ORDER_STATUS_HISTORY : historise
+    ORDER ||--o{ STOCK_MOVEMENT : justifie
+    PRODUCT o|--o{ PROMOTION : cible
+    CATEGORY o|--o{ PROMOTION : cible
+    RAG_DOCUMENT ||--o{ DOCUMENT_CHUNK : découpe
+```
+
+Les ajouts #108 sont `orders.checkout_key` (couple unique par client), `orders.checkout_cart` (instantané des identifiants et quantités pour le nettoyage après paiement) et `promotions` (cible produit ou catégorie, fenêtre de validité, remise fixe ou pourcentage en points de base). La colonne d’identifiant Stripe d’une commande et la clé primaire des événements Stripe soutiennent le traitement idempotent. Le suivi, le QR et les mouvements de stock partagent la même commande et ses transitions.
+
+La branche #100 ajoute `rag_documents` et `document_chunks` avec suppression en cascade des fragments, métadonnées et vecteurs pgvector. La branche #103 ajoute le stockage des sessions, messages et retours du clavardage. La migration Alembic finale devra joindre les lignes de migrations après intégration des PR et repasser `alembic check`.

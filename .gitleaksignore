@@ -20,3 +20,11 @@ de4aa9918aa31abfef23cf92049b3893b52f6005:api/tests/test_security_hardening.py:ge
 a17a6f87f7aa68aa3c5a720619a86aecbc5534ea:api/tests/test_tokens.py:generic-api-key:57
 a17a6f87f7aa68aa3c5a720619a86aecbc5534ea:api/tests/test_tokens.py:generic-api-key:58
 a17a6f87f7aa68aa3c5a720619a86aecbc5534ea:api/tests/test_security_hardening.py:generic-api-key:165
+
+# Branche feature/68-profil-client (PR #69, commit 4658f5f) : mot de passe FACTICE dans un test qui
+# vérifie que `PATCH /auth/me` REFUSE le champ `password` (422). Valeur remplacée par la constante de
+# test `PASSWORD` dans le commit suivant : le code fusionné ne la contient plus. Une seule occurrence.
+4658f5f4aa2a274d455f7b55102f9b962753438b:api/tests/test_profile.py:generic-api-key:63
+# PR #109 — QR factice du test web : commande o1, signature littérale « signature ».
+# Occurrence historique conservée. Le fixture courant construit cette valeur dans le test.
+9be943be671d2bd266e4bfd42b2cc739d5e3e538:web/src/pages/orders/Orders.test.tsx:generic-api-key:85

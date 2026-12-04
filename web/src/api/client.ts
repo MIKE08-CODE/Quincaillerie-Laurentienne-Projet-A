@@ -6,7 +6,9 @@
  *   pour afficher un message traduit.
  */
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? "/api/v1"
+).replace(/\/$/, "");
 
 export class ApiError extends Error {
   readonly status: number;
@@ -22,7 +24,10 @@ export class ApiError extends Error {
 
 export type QueryValue = string | number | boolean | null | undefined;
 
-export function buildUrl(path: string, params: Record<string, QueryValue> = {}): string {
+export function buildUrl(
+  path: string,
+  params: Record<string, QueryValue> = {},
+): string {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== "") {
@@ -44,7 +49,11 @@ async function parseError(response: Response): Promise<ApiError> {
   } catch {
     // corps absent ou non JSON : on retombe sur un code générique
   }
-  return new ApiError(response.status, `http_${response.status}`, response.statusText || "Erreur");
+  return new ApiError(
+    response.status,
+    `http_${response.status}`,
+    response.statusText || "Erreur",
+  );
 }
 
 export async function getJson<T>(
@@ -54,9 +63,13 @@ export async function getJson<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, params), { headers: { Accept: "application/json" }, signal });
+    response = await fetch(buildUrl(path, params), {
+      headers: { Accept: "application/json" },
+      signal,
+    });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
     throw new ApiError(0, "network_error", "API injoignable");
   }
   if (!response.ok) throw await parseError(response);
@@ -71,11 +84,16 @@ export async function getJson<T>(
 export async function sendJson<T>(
   path: string,
   body?: unknown,
-  { method = "POST", token }: { method?: string; token?: string } = {},
+  {
+    method = "POST",
+    token,
+    idempotencyKey,
+  }: { method?: string; token?: string; idempotencyKey?: string } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   let response: Response;
   try {
     response = await fetch(buildUrl(path), {
@@ -93,12 +111,21 @@ export async function sendJson<T>(
 }
 
 /** Envoi d'un fichier brut (téléversement d'image) avec son type ; jeton d'accès obligatoire. */
-export async function sendFile<T>(path: string, file: Blob, token: string, params: Record<string, QueryValue> = {}): Promise<T> {
+export async function sendFile<T>(
+  path: string,
+  file: Blob,
+  token: string,
+  params: Record<string, QueryValue> = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {
       method: "POST",
-      headers: { Accept: "application/json", Authorization: `Bearer ${token}`, "Content-Type": file.type },
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        "Content-Type": file.type,
+      },
       body: file,
       credentials: "same-origin",
     });
@@ -110,12 +137,18 @@ export async function sendFile<T>(path: string, file: Blob, token: string, param
 }
 
 /** GET JSON authentifié (routes d'administration). */
-export async function getJsonAuth<T>(path: string, token: string, params: Record<string, QueryValue> = {}): Promise<T> {
+export async function getJsonAuth<T>(
+  path: string,
+  token: string,
+  params: Record<string, QueryValue> = {},
+  signal?: AbortSignal,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
       credentials: "same-origin",
+      signal,
     });
   } catch {
     throw new ApiError(0, "network_error", "API injoignable");

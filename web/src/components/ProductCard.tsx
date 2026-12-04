@@ -14,12 +14,20 @@ export function ProductCard({ product }: { product: ProductSummary }) {
     <li className="card">
       <Link to={`/produits/${product.id}`} className="card__link">
         <div className="card__image">
-          <ProductImage src={product.main_image_url} alt="" width={240} height={180} lazy />
+          <ProductImage
+            src={product.main_image_url}
+            alt=""
+            width={240}
+            height={180}
+            lazy
+          />
         </div>
         <div className="card__body">
           {product.brand && <p className="card__brand">{product.brand}</p>}
           <h3 className="card__title">{name}</h3>
-          <p className="card__price">{formatPrice(product.price_cents, lang)}</p>
+          <p className="card__price">
+            {formatPrice(product.price_cents, lang)}
+          </p>
           <p className="card__sku">
             {t("product.sku")} {product.sku}
           </p>

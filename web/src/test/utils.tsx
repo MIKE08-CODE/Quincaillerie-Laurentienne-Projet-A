@@ -11,7 +11,11 @@ export function mockApi(handler: Handler) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = new URL(String(input), "http://localhost");
     const result = handler(url);
-    if (!result) return new Response(JSON.stringify({ detail: { code: "not_found", message: "x" } }), { status: 404 });
+    if (!result)
+      return new Response(
+        JSON.stringify({ detail: { code: "not_found", message: "x" } }),
+        { status: 404 },
+      );
     return new Response(JSON.stringify(result.body), {
       status: result.status ?? 200,
       headers: { "Content-Type": "application/json" },
@@ -41,7 +45,12 @@ export const product = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-export const page = (items: unknown[], total = items.length, pageNumber = 1, size = 24) => ({
+export const page = (
+  items: unknown[],
+  total = items.length,
+  pageNumber = 1,
+  size = 24,
+) => ({
   items,
   page: pageNumber,
   size,
@@ -54,6 +63,14 @@ export const categories = [
     slug: "outils",
     name_fr: "Outils",
     name_en: "Tools",
-    children: [{ id: "c1", slug: "perceuses", name_fr: "Perceuses", name_en: "Drills", children: [] }],
+    children: [
+      {
+        id: "c1",
+        slug: "perceuses",
+        name_fr: "Perceuses",
+        name_en: "Drills",
+        children: [],
+      },
+    ],
   },
 ];

@@ -25,6 +25,10 @@ NEW_TABLES = {
     "order_items",
     "order_status_history",
     "payment_events",
+    "rag_documents",
+    "document_chunks",
+    "chat_sessions",
+    "chat_messages",
 }
 
 

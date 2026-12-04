@@ -121,3 +121,7 @@ comptes de démonstration sont transmis en privé au responsable du projet (cahi
 | **Documentation** | [`docs/`](docs/) — vision et exigences, architecture et ADR, modèle de données, modèle de menaces, contrat d'API, gestion de projet |
 | **Cahier des charges** | Non publié dans le dépôt (document de cours) |
 | **Licence** | À compléter (projet scolaire) |
+
+## Suivi du livrable L2
+
+La [matrice de conformité L2](docs/gestion-projet/matrice-tracabilite-l2.md) relie les exigences aux preuves. Le [contrat OpenAPI global L2](docs/api/openapi-l2.json) est généré depuis l’API intégrée. La [procédure de recette et de fusion](docs/gestion-projet/integration-recette-l2.md) décrit les vérifications et les interventions attendues.
