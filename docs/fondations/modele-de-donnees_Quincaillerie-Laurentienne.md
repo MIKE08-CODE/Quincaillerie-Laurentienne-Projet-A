@@ -367,3 +367,25 @@ erDiagram
 Les ajouts #108 sont `orders.checkout_key` (couple unique par client), `orders.checkout_cart` (instantané des identifiants et quantités pour le nettoyage après paiement) et `promotions` (cible produit ou catégorie, fenêtre de validité, remise fixe ou pourcentage en points de base). La colonne d’identifiant Stripe d’une commande et la clé primaire des événements Stripe soutiennent le traitement idempotent. Le suivi, le QR et les mouvements de stock partagent la même commande et ses transitions.
 
 La branche #100 ajoute `rag_documents` et `document_chunks` avec suppression en cascade des fragments, métadonnées et vecteurs pgvector. La branche #103 ajoute le stockage des sessions, messages et retours du clavardage. La migration Alembic finale devra joindre les lignes de migrations après intégration des PR et repasser `alembic check`.
+
+## Modèle implémenté dans la recette L2 d009242
+
+Les modèles SQLAlchemy de ce SHA portent les contraintes suivantes. Les diagrammes initiaux ci-dessus conservent les propositions de conception.
+
+| Entité | Clé et relations dans le schéma implémenté |
+| --- | --- |
+| `carts`, `cart_items` | PK UUID. Un seul panier par utilisateur, magasin facultatif avant la commande. Clés étrangères vers panier et produit sur chaque ligne et unicité du couple, quantité de 1 à 20. |
+| `orders`, `order_items` | Commande à PK UUID avec client et magasin obligatoires. PK de ligne composée de la commande et du produit. Montants en cents cohérents, remise bornée au sous-total. Clé de checkout unique par utilisateur et identifiant Stripe unique si renseigné. |
+| `order_status_history`, `stock_movements` | Historique à PK UUID, commande obligatoire, acteur facultatif pour les événements système. L’inventaire et les écritures suivent chaque couple produit/magasin. La réservation et sa libération sont des mouvements. La cueillette associe l’empreinte unique du jeton à la commande et l’acteur à la transition. |
+| `chat_sessions`, `chat_messages` | PK UUID et relation session→messages de 1 à N. Langue FR/EN sur la session, suppression en cascade. Rétroaction nullable sur le message, horodatée lors du premier envoi. |
+
+| Relation | Implémentation et invariant |
+| --- | --- |
+| Utilisateur → panier → lignes | `carts` et `cart_items`. Le panier du client authentifié est persistant; les articles sont rattachés à son panier et aux produits du catalogue. |
+| Commande → lignes et historique | `orders`, `order_items` et `order_status_history`. Les lignes conservent les montants de la commande, tandis que l’historique conserve transitions, date et auteur. |
+| Commande → intention Stripe | La commande conserve l’identifiant de l’intention. `payment_events` déduplique par identifiant d’événement. Le rapprochement avec l’intention est effectué par le service; l’événement ne dépend pas d’une FK de commande. |
+| Produit + magasin → inventaire et mouvements | Le stock physique et réservé sont suivis par magasin. La réservation, la libération, la vente et la réception donnent lieu à des mouvements. |
+| Document → fragments | `rag_documents` identifie une source et son empreinte avec le modèle d’embedding. `document_chunks` référence le document, stocke l’ordre du fragment et le vecteur pgvector. |
+| Session de chat → messages | `chat_sessions` regroupe `chat_messages`. Les messages conservent question masquée, statut, réponse, citations, latence et rétroaction. |
+
+La jointure Alembic locale `e546af193527` rassemble `d5445e93ce31` et `a9b8c7d6e5f4`. Elle doit être reportée et vérifiée après disponibilité des deux révisions parentes dans l’intégration GitHub.

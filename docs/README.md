@@ -15,4 +15,4 @@
 
 ## Suivi L2 en cours
 
-La [matrice de conformité L2](gestion-projet/matrice-tracabilite-l2.md) relie les exigences aux preuves disponibles et aux travaux de réception.
+Le [dossier de livraison L2](livraison/L2-INDEX.md) relie les six artéfacts, le registre des preuves, le scénario de démonstration et la checklist de validation.

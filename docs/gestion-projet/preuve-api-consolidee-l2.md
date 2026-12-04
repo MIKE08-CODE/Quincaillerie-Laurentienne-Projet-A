@@ -1,5 +1,25 @@
 # Preuve de la suite API consolidée L2
 
+## Relance du 4 décembre 2026 sur `d009242`
+
+Révision complète `d00924248e10c377830b6685bbe94a1591791374`, sources API et RAG sans modification locale. Windows, Python 3.12.10, PostgreSQL 16 et pgvector sur une nouvelle base de test dédiée. La première invocation n’a lancé aucun test à cause d’un chemin de cache pytest relatif sous Windows. La relance a désactivé le cache pytest et utilisé un chemin temporaire absolu.
+
+```text
+TOTAL                                             4339    225    95%
+Required test coverage of 60% reached. Total coverage: 94.81%
+867 passed, 2 warnings in 1693.55s (0:28:13)
+```
+
+Commande depuis `api/` avec `TEST_DATABASE_URL` pointant vers la base jetable.
+
+```powershell
+python -m pytest --cov=app --cov-fail-under=60 --cov-report=term -q -p no:cacheprovider
+```
+
+Les avertissements concernent l’adaptateur Starlette/httpx et la clé courte volontaire du test de signature invalide. Le journal complet est conservé localement dans `.codex-l2-outils/pytest-20261204-rerun.log`. La suite inclut le test HTTP A-D1. Il vérifie cinq réponses 201, 45 refus 409 `insufficient_stock`, cinq commandes en attente de paiement, cinq unités réservées et aucun écart du grand livre. Stripe est simulé dans ce banc.
+
+## Relevé historique du 3 décembre 2026
+
 - Commande : `python -m pytest -x --cov=app --cov-report=term -q` avec Python 3.12.10 et PostgreSQL 16/pgvector sur la base locale jetable `ql_l2_consolidee`.
 - Base Git au lancement : `9e26852`. Les résolutions API et la jointure Alembic étaient alors dans le worktree. Elles sont enregistrées dans `3cd77d0`, qui ajoute également le test d’expiration périodique et extrait l’intervalle de 30 secondes dans une constante.
 - Pour reproduire exactement les sources API de la suite complète : prendre `3cd77d0`, restaurer `api/tests/test_checkout.py` depuis `9e26852`, puis retirer la définition de `CHECKOUT_EXPIRY_INTERVAL` et remplacer son usage par le littéral `30` dans `api/app/main.py`. La relance ciblée de 284 tests a couvert séparément la nouvelle constante et le test périodique.

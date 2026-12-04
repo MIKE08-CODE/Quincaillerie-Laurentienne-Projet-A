@@ -1,5 +1,12 @@
 # Suivi de reprise L2
 
+## 4 décembre 2026
+
+- Dossier de remise publié sur #113. Les règles actives de `main` imposent une approbation, la résolution des discussions et les contrôles `api-ci` et `security` sur la révision à jour. Les protections observées sont définies par le ruleset `27773677`.
+- Bureau #112 `c7285a7` et branche CI #114 `6fbba98`. Bordereau multi-produit et libellés de cueillette. Vingt-trois tests Windows passés sur les sources du correctif. Recette physique et revues attendues.
+- Mobile #119 `b9426b4`, empilée sur la branche de #117. L’issue #118 reste ouverte. Les changements originaux restent dans le worktree d’intégration avec les corrections Web.
+- La recette Stripe isolée a produit des résultats, dont l’expiration naturelle et le rejeu. L’évaluation OpenAI reste reportée. Le dossier et les preuves actuels figurent dans l’[index de remise](../livraison/L2-INDEX.md). Les entrées ci-dessous conservent les jalons antérieurs.
+
 ## 3 décembre 2026
 
 - **#108 checkout** — ajout d'une clé de tentative liée au client, verrouillage concurrent, instantané des lignes de panier, remboursement tardif dédupliqué par PaymentIntent et expiration périodique pendant l'exécution de l'API. Les tests utilisent exclusivement la base PostgreSQL locale `ql_checkout_reprise` et un Stripe simulé.
@@ -27,3 +34,13 @@ Branche `integration/l2-recette-locale`. Assemblage des 18 PR L2, conflits de ro
 ## Sauvegarde de la recette et transfert en revue
 
 La [preuve originale de la suite API](preuve-api-consolidee-l2.md) conserve les 866 tests, les 94 % et les deux avertissements. Les PR ciblées #114 à #117 isolent les contrôles des clients et le test d’expiration de la branche de recette locale. Le [guide des interventions A à H](interventions-l2.md) et l’[ordre de fusion](integration-recette-l2.md) indiquent les conditions de réception restantes.
+
+## Intégration officielle et artefacts du 3 décembre 2026
+
+- #89, commit `3308f08`. Une instance de compte chargée avant le verrou pouvait conserver un ancien nom. La régression a échoué avant le correctif. Après rafraîchissement sous verrou, 54 tests profil et panier ont réussi sur PostgreSQL isolé, avec un avertissement Starlette relatif à httpx. La CI et la revue indépendante portent sur la nouvelle tête.
+- #93, commit `20de4dc`. Contrôles réussis lors de la vérification. Revue indépendante requise. #116 et #117 restent en brouillon jusqu’à actualisation avec les dépendances de #93 et réussite des audits npm.
+- #114 et #115 sont prêts pour une revue indépendante. Faire intégrer chaque enfant dans sa branche parente respective (#112 et #108), puis vérifier la CI et obtenir une revue indépendante de la nouvelle tête parente.
+- Les bases locales distinctes `ql_l2_stripe_sandbox` et `ql_l2_openai_recette` sont à la migration `e546af193527`, avec pgvector 0.8.7 et l’index HNSW. La base Stripe contient 157 produits. Le corpus OpenAI reste à valider humainement avant ingestion. Application Control bloque l’exécution de Stripe CLI sur ce poste. Employer un poste autorisé ou une destination HTTPS de recette autorisée.
+- Trois archives locales de recette sont livrables à partir de `d009242` avec manifeste SHA-256. Le paquet web contient le build Vite, l’archive Android contient le bundle Expo et le paquet bureau contient la publication autonome Windows x64. Le paquet bureau cible une URL fictive par défaut. La configuration d’une API isolée et les démonstrations sur appareils restent à effectuer.
+
+Consulter les [procédures de réception](interventions-l2.md) et les [destinations des corrections](integration-recette-l2.md#changements-à-reporter-hors-de-la-branche-de-recette).

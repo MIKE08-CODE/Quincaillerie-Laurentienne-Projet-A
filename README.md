@@ -2,7 +2,7 @@
 
 Plateforme de commerce omnicanal bilingue (FR/EN) pour une chaîne fictive de trois quincailleries des
 Laurentides (Saint-Jérôme, Sainte-Agathe-des-Monts, Mont-Tremblant) : catalogue et disponibilité par
-magasin, puis (jalons suivants) panier, paiement Stripe en mode test, cueillette en magasin par code QR,
+magasin, panier, paiement Stripe en mode test, cueillette en magasin par code QR,
 gestion des stocks par le personnel et assistant « Conseiller Laurentien » fondé sur une base
 documentaire approuvée. Une API REST unique sert une application web, une application mobile et une
 application de bureau.
@@ -12,7 +12,7 @@ application de bureau.
 | **Site web** | <https://quincaillerie-laurentienne-seven.vercel.app> (Vercel) |
 | **API** | <https://quincaillerie-laurentienne-api.onrender.com> — santé : [`/health`](https://quincaillerie-laurentienne-api.onrender.com/health), documentation : [`/docs`](https://quincaillerie-laurentienne-api.onrender.com/docs) (Render) |
 | **Vidéo de démonstration** | À compléter |
-| **Version** | L1 — Fondations, cible `v0.1.0` (étiquette non encore créée) |
+| **Version préparée** | L2 — Transactions et RAG, cible `v0.2.0`, remise en attente |
 
 ## Architecture
 
@@ -45,7 +45,7 @@ appliquées par l'API. Détails : [`docs/architecture/`](docs/architecture/) (C4
 |---|---|
 | Python | 3.11 ou plus |
 | PostgreSQL | 16, avec l'extension `unaccent` (incluse) ; image Docker conseillée : `pgvector/pgvector:pg16` |
-| Node.js | 20 ou plus (web et mobile) |
+| Node.js | 22.13 ou plus pour les outils Web |
 | .NET SDK | 8 (bureau, Windows uniquement) |
 
 ### Variables d'environnement
@@ -89,13 +89,13 @@ Détails par application : [`api/`](api/README.md), [`web/`](web/README.md), [`m
 | Mobile | `cd mobile && npm run typecheck && npm test` |
 | Bureau | `cd desktop && dotnet test -c Release --filter "Category!=Integration"` |
 | Intégration mobile et bureau contre une API réelle | voir `mobile/README.md` et `desktop/README.md` |
-| Test de charge et de concurrence (50 acheteurs sur 5 unités) | **Prévu au L2** (réservations de stock) |
+| Charge et concurrence L2 (50 acheteurs sur 5 unités) | Depuis `api/`, définir `TEST_DATABASE_URL` vers une base PostgreSQL jetable puis exécuter `python -m pytest tests/test_checkout.py -k fifty_concurrent_http` |
 
 Les mêmes suites sont exécutées par les workflows GitHub Actions de chaque application.
 
 ## Déploiement
 
-**État : déployé (offres gratuites).**
+Les URLs ci-dessous servent au déploiement public du projet. Le SHA L2 à déployer et la réception des trois clients figurent dans la checklist de remise.
 
 | Composant | Hébergeur | URL | Déploiement |
 |---|---|---|---|
@@ -125,3 +125,11 @@ comptes de démonstration sont transmis en privé au responsable du projet (cahi
 ## Suivi du livrable L2
 
 La [matrice de conformité L2](docs/gestion-projet/matrice-tracabilite-l2.md) relie les exigences aux preuves. Le [contrat OpenAPI global L2](docs/api/openapi-l2.json) est généré depuis l’API intégrée. La [procédure de recette et de fusion](docs/gestion-projet/integration-recette-l2.md) décrit les vérifications et les interventions attendues.
+
+## Dossier L2
+
+La livraison Projet A couvre le panier et le paiement Stripe test, les commandes et la cueillette, les stocks du personnel et le Conseiller Laurentien. Le dossier relie les exigences, les révisions et les résultats de recette. [Index de livraison](docs/livraison/L2-INDEX.md)
+
+Pour une répétition locale, suivre les commandes de ce README sur une révision intégrant les PR applicatives. Utiliser une base PostgreSQL de recette dédiée avec pgvector et les variables d’exemple de cette révision. La [recette Stripe](docs/deploiement/stripe-recette-l2.md) décrit le bac à sable et le [protocole RAG](rag/evaluation/relecture-et-recette.md) décrit les contrôles d’ingestion et les mesures. La vidéo de remise n’a pas encore de lien publié. Le [conducteur](docs/gestion-projet/integration-recette-l2.md#démonstration-l2-25-minutes) sert à préparer l’enregistrement.
+
+Pour contribuer, associer la branche de travail à une issue, utiliser les Conventional Commits et le gabarit de PR, puis obtenir une revue indépendante et les contrôles obligatoires. Signaler les anomalies Mobile sur [#118](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/issues/118). Le [modèle de menaces](docs/fondations/modele-de-menaces_Quincaillerie-Laurentienne.md) et le [registre de recette](docs/livraison/L2-PREUVES.md) recensent les contrôles et leurs limites.

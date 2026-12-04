@@ -26,6 +26,10 @@ Dans la configuration privée de l’API isolée, définir les variables suivant
 
 Dans `api/`, exécuter `alembic upgrade head`, `python -m app.rag.ingest --check`, puis `python -m app.rag.ingest`. Utiliser une base dédiée aux vecteurs OpenAI. Avant la mesure, vérifier un démarrage réussi, l’ingestion des 34 documents approuvés et la provenance des modèles. [Réglages du dépôt](../../.env.example)
 
+Pour la recette locale, le fichier privé `.env.openai-recette.local` est ignoré par Git et cible `ql_l2_openai_recette`. Renseigner uniquement un accès OpenAI déjà autorisé, puis confirmer la validation humaine du corpus avant de lancer l’ingestion. Le contrôle hors ligne `python -m app.rag.ingest --check` a trouvé 34 documents, 18 370 mots et les langues FR/EN. Aucune ingestion OpenAI ni mesure réelle n’a été lancée lors de ce contrôle.
+
+Pour démarrer l’API RAG isolée depuis `.codex-l2-integration/api`, utiliser l’environnement Python de recette et lancer `python -m uvicorn app.main:app --host 127.0.0.1 --port 8013 --env-file ../../.env.openai-recette.local`. Pour les commandes d’ingestion et d’évaluation, charger ces mêmes variables dans la session de recette. Viser `http://localhost:8013` pour l’évaluation de l’API. Vérifier une base dédiée au modèle OpenAI et zéro jeu de données de production.
+
 ## D. Corpus et évaluation RAG
 
 Chaque validateur ouvre le [registre des 34 documents](../../rag/evaluation/validation-corpus.csv), contrôle métadonnées, contenu et empreinte, puis inscrit décision, nom, date et commentaire. Suivre le [protocole de relecture](../../rag/evaluation/relecture-et-recette.md) et référencer la révision approuvée dans [#102](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/102).
@@ -34,10 +38,24 @@ Avec OpenAI et le corpus réellement activés, lancer les commandes depuis `api/
 
 ```text
 python -m app.rag.evaluate retrieval --k 5
-python -m app.rag.evaluate api --base-url http://127.0.0.1:8000
+python -m app.rag.evaluate api --base-url http://localhost:8013
 ```
 
-Le premier évaluateur remplit les 20 lignes générées. Le second reçoit les résultats bruts de Q02, Q06, Q11, Q15 et Q20 sans les notes du premier et remplit sa [grille](../../rag/evaluation/grille-second-evaluateur.csv). Conserver les deux grilles, les résultats et la méthode de rapprochement. Publier les métriques mesurées au [rapport RAG](../../rag/evaluation/rapport-v1.md).
+Après validation humaine et confirmation de l’accès autorisé, utiliser ces commandes PowerShell depuis `.codex-l2-integration/api`. Lancer Uvicorn dans un deuxième terminal avec les deux premières variables ci-dessous et le laisser actif pendant l’évaluation.
+
+```powershell
+$ragPython = '../../.codex-checkout-work/.test-venv/Scripts/python.exe'
+$ragRunner = 'from dotenv import load_dotenv; import os, runpy, sys; from urllib.parse import urlparse; load_dotenv("../../.env.openai-recette.local", override=True); db = urlparse(os.environ["DATABASE_URL"]); assert os.environ["APP_ENV"] == "test" and db.hostname == "127.0.0.1" and db.port == 5433 and db.path == "/ql_l2_openai_recette" and os.environ["RAG_EMBEDDING_BACKEND"] == "openai" and os.environ.get("OPENAI_API_KEY"); module = sys.argv.pop(1); runpy.run_module(module, run_name="__main__", alter_sys=True)'
+& $ragPython -c $ragRunner app.rag.ingest --check
+& $ragPython -c $ragRunner app.rag.ingest
+& $ragPython -c $ragRunner uvicorn app.main:app --host 127.0.0.1 --port 8013
+& $ragPython -c $ragRunner app.rag.evaluate retrieval --k 5
+& $ragPython -c $ragRunner app.rag.evaluate api --base-url http://localhost:8013 --pause 6.5
+```
+
+Le programme écrit dans `rag/evaluation/resultats/` des JSON horodatés avec les statuts, citations et latences, ainsi qu’un CSV avec les réponses complètes et les champs de notation.
+
+Le premier évaluateur remplit les 20 lignes générées. Le second reçoit les résultats bruts de Q02, Q06, Q11, Q15 et Q20 sans les notes du premier et remplit sa [grille](../../rag/evaluation/grille-second-evaluateur.csv). Conserver les deux grilles, les résultats et la méthode de rapprochement. Publier les métriques mesurées au [rapport RAG](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/blob/3cf5a3e/rag/evaluation/rapport-v1.md).
 
 ## E. Démonstration Android
 
@@ -58,3 +76,27 @@ Compléter les vraies données des sprints 1 à 3 pour la L1 et 4 à 6 pour la L
 - **L1** : `d90c1982dcdf1e29026f9c6924c155ceb687c3b5` est le dernier commit de l’historique actuel de main avant #76 et #77. C’est une référence candidate de périmètre, à vérifier avec les résultats de recette, les documents approuvés et les données des sprints 1 à 3. La [documentation L1 #111](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/111) reste distincte des fonctionnalités L2.
 - **L2** : prendre le commit effectif de main après toutes les fusions approuvées et après vérification de la jointure Alembic, de la CI, des trois clients, du paiement Stripe test et du rapport OpenAI. La branche locale sert de référence de recette, tandis que la révision candidate de livraison sera choisie sur l’historique officiellement approuvé. Relire les [notes v0.2.0](notes-de-version-v0.2.0.md) et le [scénario de 25 minutes](integration-recette-l2.md#démonstration-l2-25-minutes).
 - Autoriser explicitement chacun des tags et releases après contrôle des artefacts, notes et preuves. [Releases GitHub](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/releases)
+
+## Point de départ de la recette OpenAI autorisée
+
+Employer une révision isolée qui réunit le code de #100 et #103, le jeu de questions de #105 et les 34 sources effectivement relues de #102. Les copies et le suivi sont dans le dossier local `QL-validation-RAG/Principes-approuves`. Associer les 34 décisions nominatives aux empreintes des fichiers effectivement utilisés. Les sources de la première recette locale `d009242` ne constituent plus le lot documentaire à ingérer.
+
+Après validation du lot et configuration privée de l’accès fourni, exécuter dans le répertoire `api` de cette révision isolée. Réutiliser le lanceur `$ragRunner` défini ci-dessus avec le chemin de son Python de recette.
+
+```powershell
+$ragSources = 'C:/Users/aram1/QL-validation-RAG/Principes-approuves/Sources'
+& $ragPython -c $ragRunner app.rag.ingest --check --sources $ragSources
+& $ragPython -c $ragRunner app.rag.ingest --sources $ragSources
+& $ragPython -c $ragRunner app.rag.ingest --sources $ragSources
+```
+
+Le second passage doit reconnaître les empreintes et conserver les comptes de documents et de fragments. Dans un autre terminal, avec le même environnement privé, lancer l’API sur `127.0.0.1:8013`. Garder l’évaluateur local sur `localhost:8013`.
+
+```powershell
+& $ragPython -c $ragRunner uvicorn app.main:app --host 127.0.0.1 --port 8013
+# Dans le terminal d’évaluation, avec le même lanceur et la même configuration.
+& $ragPython -c $ragRunner app.rag.evaluate retrieval --k 5
+& $ragPython -c $ragRunner app.rag.evaluate api --base-url http://localhost:8013 --pause 6.5 --timeout 90
+```
+
+Archiver les deux JSON et le CSV horodatés. Dans les JSON, vérifier les résultats classés avec score, les statuts (y compris refus et incidents), les sources citées, les réponses et les latences. Renseigner les verdicts des deux évaluateurs dans leurs grilles séparées. Documenter les incidents sans transformer une réponse absente en mesure de qualité.

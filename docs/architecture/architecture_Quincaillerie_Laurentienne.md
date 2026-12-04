@@ -154,7 +154,7 @@ Les trois décisions initiales sont **conservées**. Leur statut demeure **Propo
 - **Décision proposée :** conserver le verrouillage pessimiste dans une transaction SQL courte, pour vérifier et réserver les quantités avant validation.
 - **Justification :** les accès concurrents au même stock sont sérialisés pendant la modification; cela facilite le respect de la quantité disponible.
 - **Conséquences :** risque d'attente ou d'interblocage si les transactions durent trop longtemps; ordre de verrouillage stable, délais d'attente et tests de concurrence à prévoir.
-- **Implémentation (#72) :** `inventory_repository.lock_rows` prend le verrou `SELECT … FOR UPDATE` sur les lignes d'inventaire de la commande, toujours dans l'ordre de `product_id` (pas d'interblocage entre commandes). Aucun délai d'attente de verrou (`lock_timeout`) n'est configuré à ce stade. Problème, correction et comparaison avec le verrouillage optimiste : [`docs/challenges.md`, A-D1](../challenges.md#a-d1--survente-des-dernières-unités-lors-de-paiements-simultanés) ; preuve : `test_a_d1_fifty_concurrent_buyers_for_five_units` ([`test_inventory_reservations.py`](../../api/tests/test_inventory_reservations.py)).
+- **Implémentation (#72) :** `inventory_repository.lock_rows` prend le verrou `SELECT … FOR UPDATE` sur les lignes d'inventaire de la commande, toujours dans l'ordre de `product_id` (pas d'interblocage entre commandes). Aucun délai d'attente de verrou (`lock_timeout`) n'est configuré à ce stade. Problème, correction et comparaison avec le verrouillage optimiste : [`docs/challenges.md`, A-D1](../challenges.md#a-d1--survente-des-dernières-unités-lors-de-paiements-simultanés) ; preuve : `test_a_d1_fifty_concurrent_buyers_for_five_units` ([`test_inventory_reservations.py`](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/blob/4a9d48a/api/tests/test_inventory_reservations.py)).
 - **Validation :** test de 50 acheteurs simultanés sur 5 unités, avec exactement 5 achats/réservations réussis selon le scénario du cahier des charges.
 - **Statut :** Proposé.
 
@@ -246,6 +246,8 @@ flowchart TB
 
 ## Transactions et RAG — L2 en intégration
 
+Les flux ci-dessous correspondent à l’assemblage local `d009242`. Les schémas et états L1 des sections précédentes décrivent leur jalon historique.
+
 ```mermaid
 flowchart LR
     W["Web Vite"] -->|HTTPS, cookie et jeton d’accès| API["API FastAPI"]
@@ -265,3 +267,29 @@ Le navigateur relaie les routes publiques et authentifiées via Vercel. Le jeton
 Le checkout relit panier, prix et promotions. Le stockage PostgreSQL réserve le stock et conserve le montant, la tentative et un instantané du panier. Seul le webhook signé confirme le paiement. Le traitement périodique libère les réservations arrivées à échéance pendant que l’API s’exécute. Le QR ne représente pas une vente tant que le serveur n’a pas validé la cueillette et enregistré la transition et le mouvement.
 
 Le RAG sépare l’ingestion du parcours conversationnel. Le corpus approuvé est fragmenté et indexé dans PostgreSQL. La génération s’appuie sur les fragments récupérés et fournit les références affichées par le widget. La mise en service et les mesures réelles restent à documenter dans la [matrice L2](../gestion-projet/matrice-tracabilite-l2.md).
+
+### Séquence de paiement et de cueillette
+
+```mermaid
+sequenceDiagram
+    participant C as Client Web ou Mobile
+    participant A as API FastAPI
+    participant D as PostgreSQL
+    participant S as Stripe Sandbox
+    participant B as Bureau
+    C->>A: Checkout et magasin choisi
+    A->>D: Relire, verrouiller et réserver
+    A->>S: Créer ou retrouver l’intention
+    A-->>C: Données de paiement de l’intention
+    C->>S: Confirmer le paiement test
+    S->>A: Webhook signé
+    A->>D: Dédupliquer et enregistrer l’état payé
+    B->>A: Session MFA puis préparer et marquer prête
+    A->>D: Historiser et enregistrer l’empreinte QR
+    C->>A: Charger le détail et le jeton de retrait
+    B->>A: Présenter le jeton au magasin
+    A->>D: Vérifier, libérer la réservation et inscrire la vente
+    A-->>B: Commande récupérée
+```
+
+Le service de réception applique le rôle et l’affectation avant de mettre à jour le stock et le grand livre. L’expiration, le paiement tardif et la relivraison d’événements sont couverts dans le [rapport de défis](../challenges.md). Les décisions existantes se trouvent dans les ADR [010](../adr/0010-session-clients-natifs.md), [011](../adr/0011-rag-pgvector-et-embeddings.md), [012](../adr/0012-paiements-stripe-mode-test.md) et [013](../adr/0013-tentative-checkout-et-expiration.md).
