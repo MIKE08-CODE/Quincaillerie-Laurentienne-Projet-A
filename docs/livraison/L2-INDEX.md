@@ -35,7 +35,7 @@ Le 4 décembre 2026, GitHub donnait `80e1d8c442c234a58dd79e2f01fa3787a730cae8` p
 
 Le cahier des charges a été relu pour cette consolidation. Le §7.1 impose au moins 25 documents et 15 000 mots en français et en anglais. Le §7.2 demande une deuxième notation indépendante sur 25 % des questions, soit cinq sur vingt. Le §9.2 exige un graphique d’avancement ou de vélocité. Le relevé cumulé des issues couvre cette rubrique, sous réserve de la confirmation des affectations aux sprints et de la complétude du tableau d’équipe.
 
-Le lot d’intégration est #120. Les anciennes PR servent à vérifier les écarts résiduels avec le candidat. Actualiser ensuite #113 sur le SHA résultant du squash. Les archives existantes correspondent au candidat `3c6b0e1`. La production et la validation d’un APK Android restent un contrôle distinct de l’export Expo déjà archivé.
+Le lot d’intégration est #120. Les anciennes PR servent à vérifier les écarts résiduels avec le candidat. Actualiser ensuite #113 sur le SHA résultant du squash. Les archives existantes et l’APK Android signé correspondent au candidat `3c6b0e1`. La recette Android sur appareil et la reconstruction sur le SHA de remise restent à effectuer. [Compilation Android](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47379458210)
 
 - [ ] Obtenir les approbations indépendantes et les contrôles obligatoires sur les têtes des PR, puis relever le SHA de `main`.
 - [ ] Tester les migrations sur une base isolée et relancer la CI et les suites consolidées sur ce SHA. Vérifier l’OpenAPI généré.

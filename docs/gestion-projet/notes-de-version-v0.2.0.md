@@ -4,7 +4,7 @@ Relever le SHA de `main` après intégration, puis reconstruire les distribution
 
 Le candidat de recette `3c6b0e1` (#120) couvre les sessions Web et natives, le paiement Stripe test, la préparation et la cueillette, la réception multi-produit et le Conseiller Laurentien. **870 tests API ont réussi** avec 95 % de couverture affichée. Le parcours iPhone–API–Bureau avec QR hors ligne et anti-rejeu est attesté. La cueillette manuelle au bon magasin et la réception multi-produit disposent de preuves automatisées. Le rapport distingue la recette physique et les limites de l’évaluation RAG. [Rapport de recette](rapport-recette-technique-l2.md)
 
-Les livrables candidats sont l’exécutable Bureau Windows x64 autonome et l’export Expo Android Metro. La distribution Android installable reste à produire ou à remplacer par un lien Expo validé pour la remise. Le SHA de release et les URLs définitives seront renseignés après approbation et contrôle des déploiements. [Dossier de remise](../livraison/L2-INDEX.md)
+Les livrables candidats sont l’exécutable Bureau Windows x64 autonome, l’APK Android de recette signé et l’export Expo Metro. L’APK couvre les architectures arm64-v8a et x86_64. Sa recette sur appareil et sa reconstruction sur le SHA de remise restent à effectuer. Le SHA de release et les URLs définitives seront renseignés après approbation et contrôle des déploiements. [Compilation et signature Android](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47379458210)
 
 ## Installation et exploitation
 
