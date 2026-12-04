@@ -42,12 +42,12 @@ La pile Mobile inclut maintenant #119 sur #117, qui cible elle-même #110. Réco
 
 | Minutes | Parcours | Preuve attendue |
 | --- | --- | --- |
-| 0–3 | Révision, environnement isolé, Playground Stripe test, état de CI | SHA, origine de recette, aucune donnée de production |
+| 0–3 | Révision, schéma Web–Bureau–Mobile–API–PostgreSQL, Stripe Sandbox et état de CI | SHA de chaque client, origine de recette et environnement de paiement |
 | 3–9 | Catalogue Web, profil client, panier invité et fusion, choix du magasin, taxes et paiement test | Montant CAD, webhook signé, commande payée, stock réservé |
 | 9–13 | Connexion Bureau avec MFA, commande payée, préparation et passage à prête | Checklist complète, historique et commande disponible pour la cueillette |
-| 13–18 | Historique Mobile, QR après chargement, refus intermagasin, retrait et réception Bureau | QR accessible hors ligne, une transition de retrait et une vente, bordereau de réception rapproché |
+| 13–18 | Historique Mobile, QR hors ligne, refus intermagasin, retrait, rejeu du QR et réception Bureau | Une transition de retrait et une vente. Aucun mouvement au rejeu. Preuve automatisée de réception si la recette physique reste indisponible. |
 | 18–22 | Widget RAG FR/EN, citations, refus, feedback | Démonstration et grille d’évaluation réelle si exécutée |
-| 22–25 | Résultats A-D1 à A-D4/A-D6, limites et décisions | Rapport sur le SHA, liens CI et suivi des actions |
+| 22–25 | Démonstration A-D1, extrait de code et synthèse A-D2 à A-D4 | Verrou transactionnel, résultats de charge sur le SHA, liens CI et limites de recette |
 
 ## Livraison
 
