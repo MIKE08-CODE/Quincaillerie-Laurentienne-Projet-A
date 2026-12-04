@@ -1,5 +1,9 @@
 # Notes de version v0.2.0 — brouillon
 
+Le candidat de recette `3c6b0e1` (#120) couvre les sessions Web et natives, le paiement Stripe test, la préparation et la cueillette, la réception multi-produit et le Conseiller Laurentien. **870 tests API ont réussi** avec 95 % de couverture affichée. Le parcours iPhone–API–Bureau avec QR hors ligne et anti-rejeu est attesté. La cueillette manuelle au bon magasin et la réception multi-produit disposent de preuves automatisées. Le rapport distingue la recette physique et les limites de l’évaluation RAG. [Rapport de recette](rapport-recette-technique-l2.md)
+
+Les livrables candidats sont l’exécutable Bureau Windows x64 autonome et l’export Expo Android Metro. La distribution Android installable reste à produire ou à remplacer par un lien Expo validé pour la remise. Le SHA de release et les URLs définitives seront renseignés après approbation et contrôle des déploiements. [Dossier de remise](../livraison/L2-INDEX.md)
+
 ## Installation et exploitation
 
 Depuis le SHA approuvé, appliquer les migrations Alembic, charger les données fictives dans l’environnement de démonstration et vérifier la santé de l’API. Publier le Web par Vercel et l’API par Render selon les pipelines du dépôt. Distribuer le Bureau Windows avec l’URL de l’API configurable et joindre l’APK Android ou le lien Expo approuvé. Les URLs définitives, les empreintes des clients et le SHA seront ajoutés au moment de la validation. [Dossier de remise](../livraison/L2-INDEX.md)
@@ -12,6 +16,6 @@ Projet A, livrable L2. Portée proposée : sessions natives, profil, panier et p
 
 ## Révision à retenir et répétition officielle
 
-La version distribuable sera construite depuis la tête de `main` approuvée après report des correctifs de recette. `d009242` reste la preuve de l’assemblage local, et #109 contient la régression Stripe de confirmation automatique vérifiée ensuite. Le corpus à approuver est celui de #102 à partir de `a17f888`. Utiliser la [matrice globale](matrice-conformite-l1-l2.md) pour contrôler la réception.
+La version distribuable sera construite depuis la tête approuvée de `main`. Le candidat testé est `3c6b0e1` (#120). `d009242` conserve le relevé historique. Le corpus révisé à approuver est `a17f888`. Utiliser la [matrice globale](matrice-conformite-l1-l2.md) pour contrôler la réception.
 
 La [démonstration de 25 minutes](integration-recette-l2.md#démonstration-l2-25-minutes) suit le parcours Web (choix du magasin, checkout, confirmation), Android (historique et QR accessible hors ligne), Windows (préparation, retrait, réception), puis le widget et les preuves du défi de concurrence ou d’accès. Le parcours Stripe peut s’appuyer sur les preuves isolées déjà conservées. Les répétitions physiques, la recette RAG réelle et les sprints 4 à 6 restent à compléter avant l’autorisation du tag ou de la release.

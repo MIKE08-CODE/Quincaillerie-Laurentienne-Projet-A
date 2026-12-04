@@ -1,5 +1,15 @@
 # Intégration et recette L2
 
+## Stratégie finale pour le candidat `3c6b0e1`
+
+Faire relire #120 comme lot technique unique. Cette PR rassemble les changements des PR sources et leurs corrections d’intégration. Si cette trajectoire est approuvée, fusionner #120 une seule fois par squash. Les PR sources servent de références de revue. Après la fusion, comparer leurs écarts résiduels avant de décider de leur fermeture ou du report d’un changement absent. Traiter #111 et les PR Dependabot séparément.
+
+Après la fusion technique, actualiser #113 contre la nouvelle tête de `main`, conserver son seul apport documentaire, puis obtenir sa revue indépendante. Sur chaque PR destinée à `main`, résoudre les discussions et vérifier les contrôles obligatoires `api-ci` et `security` sur la tête courante. Le déploiement automatique de Render suit `main` et doit rester soumis à ces conditions. Relever le SHA réellement déployé dans Render et Vercel avant de distribuer les paquets.
+
+Pour le démarrage Render, vérifier la base PostgreSQL et pgvector, la migration `e546af193527`, les paramètres CORS et Web, les secrets de session et MFA, puis le jeu Stripe Sandbox. Renseigner les valeurs exclusivement dans les hébergeurs. Le proxy Vercel relaie `/api/v1` vers Render. Maintenir le RAG sur le mode autorisé tant que la clé OpenAI reste reportée.
+
+Pour la démonstration, privilégier la séquence attestée iPhone → Stripe Sandbox → Bureau → QR hors ligne → cueillette → anti-rejeu. Montrer ensuite le rapprochement de stock et la charge de cinq unités pour 50 acheteurs. Présenter les scénarios Bureau restants à l’aide des tests automatisés, et distinguer le widget local de l’évaluation avec OpenAI.
+
 Branche locale `integration/l2-recette-locale`, issue #73. Base distante constatée `80e1d8c`. Les fusions techniques sont limitées au worktree `.codex-l2-integration`. GitHub comptait 26 PR ouvertes, dont 19 PR projet et sept PR Dependabot. Les 18 PR du lot L2 sont assemblées localement. La documentation L1 #111 est suivie séparément.
 
 ## Ordre proposé sur GitHub

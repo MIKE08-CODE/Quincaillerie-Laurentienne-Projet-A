@@ -1,18 +1,26 @@
 # Dossier de livraison L2 — Projet A
 
+## Décision de remise
+
+Le candidat intégré `3c6b0e1ddc4584839104280f3cd018ca47db0e7e` de la PR #120 présente une CI verte, **870 tests API réussis, 95 % de couverture affichée et 65 contrôles physiques déclarés réussis**. Le dernier test physique intermagasins a effectivement refusé la cueillette avec un HTTP 400. La règle métier rejouée en lecture seule sur le cas réel est documentée dans le rapport. La cueillette manuelle au bon magasin, la réception multiproduit sur poste et la déconnexion sur iPhone restent à observer physiquement. [Rapport de recette actualisé](../gestion-projet/rapport-recette-technique-l2.md)
+
+La remise officielle attend la revue indépendante, la fusion approuvée, l’identification des révisions effectivement déployées et l’évaluation RAG réelle. La release `v0.2.0` est préparée sous forme de notes. [Trajectoire de fusion et démonstration](../gestion-projet/integration-recette-l2.md)
+
+Le Web, le proxy des magasins et la santé de l’API publique répondent HTTP 200. L’OpenAPI public expose 31 chemins et les routes de checkout et de validation de cueillette L2 en sont absentes. Les archives locales du Bureau autonome et du bundle Expo Android ont été vérifiées. L’empreinte de l’exécutable Bureau correspond au candidat. Le manifeste SHA-256 des archives est conservé avec les paquets de recette. [Web public](https://quincaillerie-laurentienne-seven.vercel.app), [OpenAPI public](https://quincaillerie-laurentienne-api.onrender.com/openapi.json)
+
 ## Référence et révisions
 
 Cahier des charges officiel de Quincaillerie Laurentienne, version 1.0, octobre 2026. Les sections A.4, A.5 et A.8 à A.11 définissent le périmètre Projet A. Les sections 6 à 8 et 9.2 et l’annexe C fixent les contrôles, l’évaluation, la remise et le README. Le PDF est distribué hors dépôt avec le projet de cours.
 
-Le 4 décembre 2026, GitHub donnait `80e1d8c442c234a58dd79e2f01fa3787a730cae8` pour `main`. `d009242` est le dernier commit de l’assemblage local de recette. Le worktree associé conserve les modifications Mobile et Web. Les six fichiers Mobile de #118 ont été reportés dans #119. La correction Bureau a sa propre tête dans #112. La révision de remise doit réunir les changements approuvés sur `main`.
+Le 4 décembre 2026, GitHub donnait `80e1d8c442c234a58dd79e2f01fa3787a730cae8` pour `main`. `d009242` est l’assemblage historique. `3c6b0e1` réunit les correctifs des clients et de sécurité dans #120. Le SHA de remise sera celui de `main` après intégration et revue.
 
 ## Audit des six artéfacts (§9.2)
 
 | Nº | Exigence | Document ou composant | Statut et justification |
 | --- | --- | --- | --- |
-| 1 | Incrément A.11 déployé sur les trois clients | [Matrice détaillée](../gestion-projet/matrice-tracabilite-l2.md), [ordre des PR](../gestion-projet/integration-recette-l2.md) | **PARTIELLEMENT CONFORME**. Paiement Stripe et parcours locaux documentés. Déploiement commun, réception Bureau et validation Mobile restent à démontrer. |
+| 1 | Incrément A.11 déployé sur les trois clients | [Matrice détaillée](../gestion-projet/matrice-tracabilite-l2.md), [ordre des PR](../gestion-projet/integration-recette-l2.md) | **PARTIELLEMENT CONFORME**. Paiement Stripe et parcours iPhone–Bureau attestés localement. Déploiement commun, distribution Android et scénarios physiques restants à établir. |
 | 2 | Défis, démonstration, correction et preuves | [Rapport A-D1 à A-D4](../challenges.md) | **PARTIELLEMENT CONFORME**. Protocoles et preuves après correction disponibles. Les démonstrations historiques avant correction restent à retrouver. |
-| 3 | Tests critiques, charge et couverture ≥ 60 % | [Rapport consolidé](../gestion-projet/rapport-recette-technique-l2.md), [couverture](../gestion-projet/preuve-api-consolidee-l2.md) | **PARTIELLEMENT CONFORME**. 867 tests API réussis et 94,81 % sur `d009242`. Rejouer sur la révision de remise et terminer la recette physique. |
+| 3 | Tests critiques, charge et couverture ≥ 60 % | [Rapport consolidé](../gestion-projet/rapport-recette-technique-l2.md), [CI du candidat](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/120/checks) | **PARTIELLEMENT CONFORME**. 870 tests API réussis et 95 % sur `3c6b0e1`. Le seuil est atteint sur le candidat. Vérifier le SHA de remise et les scénarios physiques restants. |
 | 4 | Corpus, ingestion, widget et mesures des 20 questions | [Relecture et recette](../../rag/evaluation/relecture-et-recette.md), [PR #102](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/102), [PR #105](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/105) | **BLOQUÉ** pour les mesures réelles pendant le report de l’accès OpenAI. Approbation du corpus et notation indépendante attendues. |
 | 5 | Modèle, ADR, OpenAPI, menaces et README | [Modèle](../fondations/modele-de-donnees_Quincaillerie-Laurentienne.md), [architecture](../architecture/architecture_Quincaillerie_Laurentienne.md), [ADR](../adr/), [OpenAPI intégré](../api/openapi-l2.json), [menaces](../fondations/modele-de-menaces_Quincaillerie-Laurentienne.md), [README](../../README.md) | **PARTIELLEMENT CONFORME**. Contrat et modèles documentaires à recaler sur la révision de remise. |
 | 6 | Sprints 4–6, graphique, temps, risques et rétrospectives | [Rapports](../gestion-projet/rapports-sprints-1-a-6.md), [temps](../gestion-projet/feuilles-de-temps.md), [risques](../gestion-projet/registre-des-risques.md) | **EN ATTENTE DE VALIDATION HUMAINE**. Les relevés GitHub couvrent l’avancement observé, les dates et décisions d’équipe restent à confirmer. |

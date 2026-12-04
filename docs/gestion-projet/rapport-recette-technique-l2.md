@@ -1,5 +1,21 @@
 # Rapport de recette technique L2
 
+## Clôture du candidat intégré `3c6b0e1`
+
+| Périmètre | Validation | Preuve et limites |
+| --- | --- | --- |
+| API | Automatisée, 870 réussites et 95 % de couverture affichée | CI PostgreSQL/pgvector. A-D1 confirme cinq réservations et 45 refus pour cinq unités. Migration neuve depuis la base L1 vers `e546af193527` et `alembic check` réussis en recette. |
+| Web et Stripe | Automatisée et physique sur iPhone | 79 tests Web et intégration HTTP du widget. Paiement Mobile confirmé, webhook signé et réservation vérifiés. Le rejeu Stripe et l’expiration accélérée ont été vérifiés en Sandbox. |
+| iPhone et Bureau | Physique, confirmée par le démonstrateur | 65 contrôles déclarés réussis. Paiement, préparation, QR hors ligne, cueillette QR et anti-rejeu de la première commande confirmés. La seconde commande a été payée puis préparée. |
+| Intermagasins | Physique pour le refus, technique pour le contrat | L’interface a refusé la cueillette. Le journal de cette tentative montre HTTP 400. Les deux stocks, les mouvements et l’historique sont demeurés identiques. L’appel interne en transaction PostgreSQL en lecture seule avec `QL-E32AD064`, le nom exact et le gérant de Saint-Jérôme a renvoyé `409 wrong_store`. La réponse 409 n’a pas été observée depuis le Bureau pendant la recette physique. |
+| Cueillette manuelle, réception, droits et doublons | Automatisée | Les suites API et Bureau couvrent la saisie manuelle, le bordereau multiproduit, les permissions et le doublon. La cueillette manuelle et la réception n’ont pas été exécutées physiquement au bon magasin. |
+| Mobile et déconnexion | Automatisée | 16 tests locaux réussis, 15 réussis et un ignoré en CI faute d’API locale. La révocation du rafraîchissement et l’effacement du jeton sont testés. La déconnexion sur appareil reste à observer. |
+| Sécurité et RAG | Automatisée et intégration locale | CodeQL, Gitleaks, Bandit et pip-audit réussis. Audit Web sans avis. Quatre exceptions Mobile existantes jusqu’au 21 décembre 2026. Le corpus révisé compte 34 documents et 16 674 mots. L’ingestion locale a écrit 42 fragments, puis zéro à la relance. La qualité OpenAI reste à mesurer. |
+
+[CI du candidat](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/120/checks), [anti-rejeu](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/issues/74#issuecomment-7414646734), [écart intermagasins](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/issues/74#issuecomment-7416085089)
+
+Lors de la clôture, huit tests API ciblés ont réussi sur PostgreSQL jetable. Ils couvrent le refus intermagasins, le comptoir non autorisé, la cueillette manuelle, le bordereau multiproduit, la réception refusée au commis et au gérant hors magasin, le doublon et la révocation du jeton de rafraîchissement. Le test Jest de session native a aussi réussi.
+
 ## Recette sur appareil et poste Windows
 
 | Client | Révision et environnement | Réussites ou échecs observés | Vérifications restantes |
