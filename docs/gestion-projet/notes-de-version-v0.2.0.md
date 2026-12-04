@@ -6,7 +6,7 @@ Depuis le SHA approuvé, appliquer les migrations Alembic, charger les données 
 
 ## Vérifications et limitations
 
-L’incrément comprend le recalcul serveur des taxes, le verrouillage du stock, l’expiration des réservations, la déduplication des événements Stripe et les contrôles de propriété et d’affectation. La confirmation Web a ensuite fait l’objet d’une régression Sandbox. Les anomalies Mobile #118, les scénarios Bureau sur matériel et les mesures RAG réelles requièrent encore des preuves. [Rapport de recette](rapport-recette-technique-l2.md)
+L’incrément comprend le recalcul serveur des taxes, le verrouillage du stock, l’expiration des réservations, la déduplication des événements Stripe et les contrôles de propriété et d’affectation. La confirmation Web a ensuite fait l’objet d’une régression Sandbox. La correction des fiches Mobile et de la langue figure dans #119. La réception multi-produit et les libellés de cueillette figurent dans #112. Les recettes de ces nouvelles têtes et les mesures RAG réelles restent à joindre. [Rapport de recette](rapport-recette-technique-l2.md)
 
 Projet A, livrable L2. Portée proposée : sessions natives, profil, panier et paiement test, commandes et cueillette, réception et stock, RAG v1 et widget. Le statut de réception se lit dans la [matrice L2](matrice-tracabilite-l2.md) et dans le rapport de cette recette. Dépendances d’exploitation : migrations Alembic, Stripe test, configuration OpenAI autorisée et corpus approuvé. Préparer les artefacts Android et Windows sur une révision approuvée. Créer l’étiquette et la release uniquement après autorisation.
 

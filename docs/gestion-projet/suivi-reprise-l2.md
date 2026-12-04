@@ -1,5 +1,12 @@
 # Suivi de reprise L2
 
+## 4 décembre 2026
+
+- Dossier de remise publié sur #113. Les règles actives de `main` imposent une approbation, la résolution des discussions et les contrôles `api-ci` et `security` sur la révision à jour. Les protections observées sont définies par le ruleset `27773677`.
+- Bureau #112 `c7285a7` et branche CI #114 `6fbba98`. Bordereau multi-produit et libellés de cueillette. Vingt-trois tests Windows passés sur les sources du correctif. Recette physique et revues attendues.
+- Mobile #119 `b9426b4`, empilée sur la branche de #117. L’issue #118 reste ouverte. Les changements originaux restent dans le worktree d’intégration avec les corrections Web.
+- La recette Stripe isolée a produit des résultats, dont l’expiration naturelle et le rejeu. L’évaluation OpenAI reste reportée. Le dossier et les preuves actuels figurent dans l’[index de remise](../livraison/L2-INDEX.md). Les entrées ci-dessous conservent les jalons antérieurs.
+
 ## 3 décembre 2026
 
 - **#108 checkout** — ajout d'une clé de tentative liée au client, verrouillage concurrent, instantané des lignes de panier, remboursement tardif dédupliqué par PaymentIntent et expiration périodique pendant l'exécution de l'API. Les tests utilisent exclusivement la base PostgreSQL locale `ql_checkout_reprise` et un Stripe simulé.

@@ -2,7 +2,7 @@
 
 ## Grille A.11 par exigence
 
-La référence de code de chaque ligne est l’assemblage `d009242`. Les identifiants P01 à P08 relient chaque résultat à son SHA effectivement testé. La mise en ligne sur une révision L2 reste à établir. [Index des preuves](../livraison/L2-PREUVES.md)
+La référence de code est l’assemblage `d009242`, sauf révision indiquée dans la ligne. Les identifiants P01 à P13 relient les résultats à leurs sources testées. La mise en ligne sur une révision L2 reste à établir. [Index des preuves](../livraison/L2-PREUVES.md)
 
 | ID | Critère officiel synthétisé | Priorité | Composants | Issues | PR | Tests | Preuves | Statut observé | Action restante |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -17,12 +17,12 @@ La référence de code de chaque ligne est l’assemblage `d009242`. Les identif
 | A-PCK-02 | Lecture QR ou numéro et nom, refus intermagasin et rejeu | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P01/P04/P07 | Jeton saisi et validé | Tester le lecteur, la voie manuelle et le refus intermagasin au Bureau |
 | A-PCK-03 | Retrait horodaté avec auteur et jeton à usage unique | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P04 | Validé manuellement en recette locale | Rejouer sur la distribution finale |
 | A-INV-01 | Stock par produit et magasin, rapproché du grand livre | Must | API/Bureau | 99 | 101, 112 | test_inventory, test_staff_inventory | P01/P03/P04 | Testé, rapprochement observé | Valider les autorisations Bureau |
-| A-INV-02 | Réception par gérant pour une liste de produits | Must | API/Bureau | 99, 19 | 101, 112 | test_staff_inventory | P01/P07 | API multi-ligne testée, Bureau non conforme au bordereau multi-produit | Permettre de constituer une liste de produits au Bureau et envoyer le bordereau d’un seul appel |
+| A-INV-02 | Réception par gérant pour une liste de produits | Must | API/Bureau | 99, 19 | 101, 112 | test_staff_inventory, StaffDashboardTests | P01/P07/P09 | API multi-ligne testée. Écart sur `d009242`, corrigé et testé sur `c7285a7`, revue requise | Valider le bordereau avec l’API isolée et le nouveau paquet Windows |
 | A-INV-05 | Préparation en magasin, checklist et statut prêt | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P01/P04 | Préparation confirmée | Rejouer sur la distribution finale |
 | A-PRV-01 | Profil, langue et préférences de communication | Must | API/Web | 68, 14 | 89, 109 | test_profile | P01 | Testé, revue requise | Confirmer le parcours de bout en bout |
-| A.8.2 | Suivi Mobile, QR et hors ligne après chargement | Obligatoire | Mobile | 15, 118 | 110, 117 | Jest | P05 | Recette partielle, anomalies ouvertes | Rejouer #118 et le parcours intégral |
+| A.8.2 | Suivi Mobile, QR et hors ligne après chargement | Obligatoire | Mobile | 15, 118 | 110, 117, 119 | Jest | P05/P10 | Recette partielle, correctifs #118 proposés sur `b9426b4` | Rejouer #118 et le parcours intégral |
 | A.9/§7 | RAG Web avec citations, feedback et mesures sur 20 questions | Obligatoire | API/Web/RAG | 94–98 | 100, 102–105 | test_chat, test_rag_pipeline, test_rag_evaluation | P06 | Testé localement, mesures bloquées | Valider le corpus et exécuter OpenAI |
-| ENF-12 | Couverture API minimale de 60 % | Obligatoire | API | 73 | 108 | pytest-cov | P01/P02 | Seuil atteint historiquement | Consigner sur le SHA de remise |
+| ENF-12 | Couverture API minimale de 60 % | Obligatoire | API | 73 | 108 | pytest-cov | P01/P02/P13 | 94,81 % sur `d009242`, 867 tests réussis | Consigner sur le SHA de remise |
 | A-D1 | Éviter la survente pour 50 acheteurs et cinq unités | Obligatoire | API/PostgreSQL | 72, 73 | 90, 108 | test_checkout | P01/P02 | Testé automatiquement | Rejouer sur le SHA de remise |
 | A-D2 | Ignorer le prix client et appliquer les taxes serveur | Obligatoire | API/Stripe | 73 | 106, 108 | test_pricing, test_checkout | P01/P03 | Testé et rapproché en Sandbox | Conserver la preuve sur le SHA de remise |
 | A-D3 | Refuser les webhooks falsifiés et traiter une seule fois | Obligatoire | API/Stripe | 73 | 106 | test_stripe_webhook | P01/P03 | Testé et rejeu Sandbox observé | Rejouer sur le SHA de remise |

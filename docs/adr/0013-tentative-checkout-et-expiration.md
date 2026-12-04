@@ -8,4 +8,10 @@ Le webhook est l’autorité de confirmation. Il déduit un règlement tardif de
 
 Le traitement périodique utilise l’API en fonctionnement et le verrouillage par ligne, avec passage opportuniste lors du checkout. Vérifier en recette le comportement de l’hébergeur lors de la mise en veille et de la reprise. La réservation de remplacement est vérifiée avant l’annulation de l’intention Stripe précédente. Les scénarios avec Stripe réel restent requis pour confirmer la récupération après erreur réseau.
 
+## Fin de réservation au retrait
+
+La proposition de cueillette #107 lie le jeton signé à la commande et au magasin, conserve son empreinte et exige l’état `ready_for_pickup`. Le personnel doit disposer d’un rôle et d’une affectation autorisés. La transaction verrouille la commande, libère la réservation, inscrit la vente et conserve l’acteur de la transition. La valeur de ces contrôles repose sur leur exécution côté API, y compris lorsque la recherche du retrait utilise le numéro et le nom.
+
+La recette Sandbox de `d009242` a vérifié l’expiration naturelle et le remboursement tardif. La cueillette par jeton a également été observée au Bureau sur `a00e1e6`. Les décisions restent proposées dans leurs PR jusqu’à revue. [Preuves L2](../livraison/L2-PREUVES.md)
+
 Consulter l’[export OpenAPI des routes de paiement](../api/openapi-l2-checkout.json) et la [matrice de recette](../gestion-projet/matrice-tracabilite-l2.md).

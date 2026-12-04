@@ -12,13 +12,15 @@ Les fichiers Mobile et Web modifiés dans le worktree d’intégration restent p
 
 ### Relance du 4 décembre 2026
 
+- **API** — 867 tests réussis, couverture de **94,81 %**, seuil de 60 % atteint, 2 avertissements, aucun test ignoré dans la sortie. Sources API de `d009242` et PostgreSQL 16/pgvector jetable. [Commande, contexte et sortie](preuve-api-consolidee-l2.md#relance-du-4-décembre-2026-sur-d009242)
+
 - **Web** — 79 tests réussis, 1 ignoré, TypeScript réussi. Base `d009242` et sept fichiers locaux modifiés ou ajoutés.
 - **Mobile** — première exécution, 14 réussis, 1 ignoré, 1 échec par délai Jest de 5 secondes dans le test d’ouverture de fiche. Relance, 15 réussis, 1 ignoré, TypeScript réussi. Jest a signalé des opérations asynchrones encore ouvertes à la fin. Base `d009242` et six fichiers locaux modifiés ou ajoutés. Le rejeu sur iPhone et Android reste nécessaire.
 - **OpenAPI** — l’objet régénéré via `app.openapi()` sur `d009242` contient 47 chemins et est exactement égal au JSON versionné après lecture. La génération n’a utilisé aucun service distant.
 
 Empreinte SHA-256 des modifications testées, obtenue en concaténant pour chaque chemin trié son nom UTF-8, un octet nul et le SHA-256 binaire du fichier. Web `848741817177ced048a52c55d33528be80cc62b89d06733100bfbf4cc0a8aab1`. Mobile `32b5c95a86be9e1de9f403b1eda5665b7f064ce8d86945843efcc3c1d5428356`.
 
-**Écart A-INV-02.** Le contrat API accepte entre 1 et 100 lignes distinctes. L’écran Bureau « Réceptionner le produit choisi » et `StaffApiClient.ReceiveAsync` envoient une seule ligne. Un bordereau couvre donc un seul produit depuis ce client. Le contrôle de recette doit couvrir deux produits dans un même appel, avec une unique référence de bordereau, puis le refus de réutilisation de cette référence.
+**Écart A-INV-02 et correction.** Le contrat API accepte entre 1 et 100 lignes distinctes. Sur `d009242`, l’écran Bureau envoie une seule ligne. Sur `c7285a7`, le gérant constitue puis transmet le bordereau avec plusieurs produits. Le build Windows et 23 tests ont réussi, dont un scénario avec deux produits et une seule requête HTTP. Le formatage des fichiers C# modifiés a réussi. Le formatage global du parent #112 signale un écart existant sur `AssemblyInfo.cs`, traité dans #114. Les libellés de cueillette sont visibles dans le XAML révisé. Rejouer sur le paquet Windows, avec l’API isolée et le refus de réutilisation du bordereau.
 
 Environnement local isolé, PostgreSQL 16 et pgvector. Les vérifications Stripe automatisées simulent le prestataire. La recette de service OpenAI et le paiement Stripe en bac à sable sont des preuves distinctes.
 

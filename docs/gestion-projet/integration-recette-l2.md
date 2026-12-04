@@ -18,6 +18,8 @@ Les étapes sont des dépendances de recette. Pour chaque fusion sur GitHub, obt
 
 Les PR Dependabot [#80 Actions](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/80), [#81 Python](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/81), [#82 web mineures](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/82), [#83 TypeScript web](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/83), [#84 globals](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/84), [#85 jsdom](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/85) et [#86 mobile mineures](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/86) sont des mises à jour parallèles, sans dépendance métier L2 établie. Les traiter après stabilisation du lot et une à une pour les manifestes et lockfiles communs. Contrôler sur #83/#85 la compatibilité des montées majeures avec ESLint et les tests.
 
+La pile Mobile inclut maintenant #119 sur #117, qui cible elle-même #110. Réconcilier d’abord les dépendances de #93, puis vérifier les contrôles et les revues de la pile. La branche CI Bureau #114 inclut la nouvelle tête `c7285a7` de #112 et porte son contrôle de formatage.
+
 ## Conflits observés
 
 - #88/#89 dans les imports auth. Conserver profil et renouvellement natif.
@@ -31,9 +33,9 @@ Les PR Dependabot [#80 Actions](https://github.com/MIKE08-CODE/Quincaillerie-Lau
 | Minutes | Parcours | Preuve attendue |
 | --- | --- | --- |
 | 0–3 | Révision, environnement isolé, Playground Stripe test, état de CI | SHA, origine de recette, aucune donnée de production |
-| 3–9 | Client vérifié, panier invité et fusion, choix du magasin, taxes et paiement web | Montant CAD, webhook signé, commande payée, stock réservé |
-| 9–13 | Historique mobile, QR et ouverture hors ligne après chargement | Démonstration sur appareil, écran QR et état associé |
-| 13–18 | Bureau MFA, commande en préparation, prête, cueillette et réception | Une seule transition et une seule vente, rapprochement disponible/réservé |
+| 3–9 | Catalogue Web, profil client, panier invité et fusion, choix du magasin, taxes et paiement test | Montant CAD, webhook signé, commande payée, stock réservé |
+| 9–13 | Connexion Bureau avec MFA, commande payée, préparation et passage à prête | Checklist complète, historique et commande disponible pour la cueillette |
+| 13–18 | Historique Mobile, QR après chargement, refus intermagasin, retrait et réception Bureau | QR accessible hors ligne, une transition de retrait et une vente, bordereau de réception rapproché |
 | 18–22 | Widget RAG FR/EN, citations, refus, feedback | Démonstration et grille d’évaluation réelle si exécutée |
 | 22–25 | Résultats A-D1 à A-D4/A-D6, limites et décisions | Rapport sur le SHA, liens CI et suivi des actions |
 

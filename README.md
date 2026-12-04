@@ -2,7 +2,7 @@
 
 Plateforme de commerce omnicanal bilingue (FR/EN) pour une chaîne fictive de trois quincailleries des
 Laurentides (Saint-Jérôme, Sainte-Agathe-des-Monts, Mont-Tremblant) : catalogue et disponibilité par
-magasin, puis (jalons suivants) panier, paiement Stripe en mode test, cueillette en magasin par code QR,
+magasin, panier, paiement Stripe en mode test, cueillette en magasin par code QR,
 gestion des stocks par le personnel et assistant « Conseiller Laurentien » fondé sur une base
 documentaire approuvée. Une API REST unique sert une application web, une application mobile et une
 application de bureau.
