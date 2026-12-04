@@ -12,9 +12,9 @@ Pour la démonstration, privilégier la séquence attestée iPhone → Stripe Sa
 
 Branche locale `integration/l2-recette-locale`, issue #73. Base distante constatée `80e1d8c`. Les fusions techniques sont limitées au worktree `.codex-l2-integration`. GitHub comptait 26 PR ouvertes, dont 19 PR projet et sept PR Dependabot. Les 18 PR du lot L2 sont assemblées localement. La documentation L1 #111 est suivie séparément.
 
-## Ordre proposé sur GitHub
+## Dépendances historiques des PR sources
 
-Les étapes sont des dépendances de recette. Pour chaque fusion sur GitHub, obtenir la revue indépendante, actualiser la branche, résoudre les discussions et vérifier la tête testée. Les PR clientes et documentaires restent en brouillon pendant la recette intégrée.
+Ce tableau conserve l’ordre de construction du candidat. Pour la remise, appliquer la stratégie #120 puis #113 décrite ci-dessus. Contrôler les écarts résiduels des PR sources après le squash.
 
 | Ordre | PR | Dépendances et point de contrôle |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Voir les [notes de version v0.2.0](notes-de-version-v0.2.0.md) à relire avant a
 
 | Intervention | Procédure et résultat attendu |
 | --- | --- |
-| Revues GitHub | Démarrer par [#89](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/89) et [#93](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/93). Demander une revue indépendante sur les PR actualisées et vérifier les contrôles avant chaque fusion. |
+| Revues GitHub | Obtenir la revue indépendante de [#120](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/120) et vérifier les contrôles requis avant le squash. Actualiser ensuite [#113](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/113) sur `main` et faire revoir sa nouvelle tête. |
 | Stripe | Suivre la [procédure Stripe de recette](../deploiement/stripe-recette-l2.md) dans le [Dashboard Sandbox](https://dashboard.stripe.com/sandboxes). Résultat : événement signé, état commande et mouvements traçables. |
 | OpenAI et corpus | Configurer l’accès OpenAI autorisé dans l’environnement isolé, puis faire approuver les documents de [#102](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/102). Attendre une validation nominative et datée par document. |
 | Évaluation RAG | Suivre le [protocole des 20 questions](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/blob/3cf5a3e/rag/evaluation/rapport-v1.md). Deux évaluateurs indépendants remettent leurs grilles, cinq réponses sont notées par le second. |
