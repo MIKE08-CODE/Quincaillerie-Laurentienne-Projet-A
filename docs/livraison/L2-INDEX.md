@@ -1,6 +1,33 @@
 # Dossier de livraison L2 — Projet A
 
-## Décision de remise
+
+## Actualisation finale — 4 décembre 2026
+
+Cette section prévaut sur les constats historiques
+et les actions préparatoires figurant ci-dessous.
+
+- Référence applicative : `1ad89fd0c71c32692f5b2dc2961985353cadf281`.
+- PR #120, #113, #126 et #124 fusionnées.
+- Protection de main rétablie et CI principale verte.
+- Render, Vercel et Neon confirmés par le responsable.
+- API publique : HTTP 200 et 47 chemins OpenAPI.
+- Recette Stripe publique réussie : commande QL-FDE5241C.
+- Webhook signé HTTP 200 et réservation unique confirmée.
+- Distributions Windows et Android disponibles sur 1ad89fd.
+- Empreintes SHA-256 conformes aux manifestes.
+- Android : livraison technique validée avec réserve.
+- RAG : préparation technique validée, évaluation réelle reportée.
+- Sprints 4 à 6 : données humaines restant à confirmer.
+- Livraison v0.2.0 autorisée avec réserves.
+- Tag et publication encore à réaliser.
+
+[Rapport actualisé de validation finale](VALIDATION-FINALE-L2.md)
+
+Les sections historiques suivantes conservent la provenance
+des preuves. Les actions déjà réalisées sont actualisées
+par le rapport de validation finale.
+
+## Décision de remise historique
 
 La PR #120 a été fusionnée par squash sous `f5e8882e191ab9eec3359a3b25c313655b2ed6c6`. Son arbre correspond exactement à `3c6b0e1`. Le responsable du projet a autorisé une dérogation exceptionnelle pour #120 et #113 : faire passer le nombre d’approbations obligatoires de 1 à 0 pendant la seule fusion visée. Pour #120, les 25 contrôles étaient verts et le compteur a été rétabli immédiatement après le squash. Le contrôle technique effectué par l’assistant n’est pas une approbation humaine indépendante.
 
@@ -8,7 +35,7 @@ Le candidat intégré `3c6b0e1ddc4584839104280f3cd018ca47db0e7e` de la PR #120 p
 
 La remise officielle attend la revue indépendante, la fusion approuvée, l’identification des révisions effectivement déployées et l’évaluation RAG réelle. La release `v0.2.0` est préparée sous forme de notes. [Trajectoire de fusion et démonstration](../gestion-projet/integration-recette-l2.md)
 
-Le Web, le proxy des magasins et la santé de l’API publique répondent HTTP 200. L’OpenAPI public expose 31 chemins et les routes de checkout et de validation de cueillette L2 en sont absentes. Les archives locales du Bureau autonome et du bundle Expo Android ont été vérifiées. L’empreinte de l’exécutable Bureau correspond au candidat. Le manifeste SHA-256 des archives est conservé avec les paquets de recette. [Web public](https://quincaillerie-laurentienne-seven.vercel.app), [OpenAPI public](https://quincaillerie-laurentienne-api.onrender.com/openapi.json)
+Le Web, le proxy des magasins et la santé de l’API publique répondent HTTP 200. Le relevé public final confirme 47 chemins OpenAPI et un checkout opérationnel, validé par une commande Stripe Sandbox. Les archives locales du Bureau autonome et du bundle Expo Android ont été vérifiées. L’empreinte de l’exécutable Bureau correspond au candidat. Le manifeste SHA-256 des archives est conservé avec les paquets de recette. [Web public](https://quincaillerie-laurentienne-seven.vercel.app), [OpenAPI public](https://quincaillerie-laurentienne-api.onrender.com/openapi.json)
 
 ## Référence et révisions
 
@@ -46,4 +73,4 @@ Le lot d’intégration est #120. Les anciennes PR servent à vérifier les éca
 - [ ] Rattacher les relevés d’équipe aux sprints 4–6, compléter les durées et les actions approuvées.
 - [ ] Obtenir l’autorisation de publier `v0.2.0` et joindre les notes, les URLs et les distributions à la remise.
 
-**Verdict au 4 décembre 2026 — L2 NON ENCORE PRÊTE POUR LA REMISE OFFICIELLE.**
+**Verdict actualisé au 4 décembre 2026 — Livraison L2 autorisée avec réserves. Conformité intégrale non revendiquée.**

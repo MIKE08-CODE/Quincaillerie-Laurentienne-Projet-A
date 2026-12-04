@@ -1,4 +1,45 @@
-# Notes de version v0.2.0 — brouillon
+# Notes de version v0.2.0 — Livraison L2
+
+## État final de la livraison
+
+Livraison autorisée avec réserves le 4 décembre 2026.
+
+Référence des distributions :
+`1ad89fd0c71c32692f5b2dc2961985353cadf281`.
+
+### Distributions
+
+- Quincaillerie-Bureau-1ad89fd-win-x64.zip
+- Quincaillerie-Mobile-1ad89fd-recette.apk
+- SHA256SUMS.txt
+
+Les empreintes des deux paquets sont conformes.
+Le futur tag peut pointer vers un commit documentaire
+ultérieur si le code applicatif reste identique.
+
+### Validation publique
+
+- Web et API opérationnels.
+- OpenAPI : 47 chemins.
+- Paiement Stripe Sandbox : commande QL-FDE5241C.
+- Total : 160,80 CAD.
+- Webhook signé HTTP 200.
+- Réservation et transition de paiement uniques.
+
+### Réserves
+
+- Recette Android authentifiée complète différée.
+- Évaluation OpenAI réelle et validation humaine du RAG différées.
+- Données des sprints 4 à 6 restant à confirmer.
+- Contrôles physiques secondaires non intégralement observés.
+- Échec secondaire Dependabot à examiner.
+
+[Rapport final et réserves détaillées](../livraison/VALIDATION-FINALE-L2.md)
+
+Les sections suivantes conservent les résultats historiques
+et les consignes de répétition. Le présent état actualisé
+prévaut sur les anciennes actions préparatoires.
+
 
 Relever le SHA de `main` après intégration, puis reconstruire les distributions qui doivent porter ce SHA. Consigner leurs empreintes, les résultats de recette sur appareil et les révisions déployées. La publication reste soumise à l’autorisation du responsable du projet.
 
