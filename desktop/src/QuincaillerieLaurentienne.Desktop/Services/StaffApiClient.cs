@@ -22,7 +22,6 @@ public sealed class StaffApiClient(HttpClient http)
     private sealed record Tokens(string? AccessToken, string? RefreshToken, string? MfaToken, bool MfaSetupRequired);
     private sealed record ErrorBody(ErrorDetail? Detail);
     private sealed record ErrorDetail(string? Code);
-    private sealed record ReceiptLine(Guid ProductId, int Quantity);
 
     public async Task<bool> BeginLoginAsync(string email, string password)
     {
@@ -76,9 +75,9 @@ public sealed class StaffApiClient(HttpClient http)
         ProtectedAsync<object>(HttpMethod.Post, "staff/pickups/validate",
             new { storeId, token, orderNumber = number, lastName });
 
-    public Task<object> ReceiveAsync(Guid storeId, Guid productId, int quantity, string? reference) =>
+    public Task<object> ReceiveAsync(Guid storeId, IReadOnlyList<StaffReceiptLine> lines, string? reference) =>
         ProtectedAsync<object>(HttpMethod.Post, "staff/inventory/receive",
-            new { storeId, lines = new[] { new ReceiptLine(productId, quantity) }, reference });
+            new { storeId, lines = lines.Select(line => new { line.ProductId, line.Quantity }), reference });
 
     private void Accept(Tokens tokens)
     {
