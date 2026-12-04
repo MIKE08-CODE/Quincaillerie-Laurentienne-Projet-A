@@ -52,6 +52,50 @@ function mockFetch(handler: (url: string) => Reply) {
 }
 
 describe("ProductListScreen", () => {
+  it("ouvre la fiche depuis le nom, relance le chargement et revient au catalogue", async () => {
+    let attempts = 0;
+    const add = jest.fn();
+    mockFetch((url) => {
+      if (url.includes("/categories")) return { body: categories };
+      if (url.endsWith("/products/id-A-1")) {
+        attempts++;
+        if (attempts === 1) return { status: 503, body: {} };
+        return {
+          body: {
+            ...product("A-1"),
+            description_en: "English description",
+            description_fr: "Description française",
+            specs: {},
+            images: [],
+            availability: [
+              {
+                store_id: "s1",
+                store_name: "Mont-Tremblant",
+                status: "in_stock",
+              },
+            ],
+          },
+        };
+      }
+      return { body: { items: [product("A-1")], page: 1, size: 20, total: 1 } };
+    });
+    await render(<ProductListScreen lang="en" onAdd={add} />);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Product A-1" }),
+    );
+    expect(
+      await screen.findByText("Unable to load this product."),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByText("Try again"));
+    expect(await screen.findByText("English description")).toBeTruthy();
+    expect(screen.getByText("Mont-Tremblant: In stock")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Back to catalogue"));
+    expect(screen.queryByText("English description")).toBeNull();
+    await fireEvent.press(screen.getByText("Add to cart"));
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(attempts).toBe(2);
+  });
+
   it("affiche un indicateur de chargement tant que l'API n'a pas répondu", async () => {
     globalThis.fetch = jest.fn(
       () => new Promise<Response>(() => undefined),

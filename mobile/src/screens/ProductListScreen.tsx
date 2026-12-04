@@ -18,6 +18,7 @@ import {
 } from "../api/catalog";
 import { ApiError } from "../api/client";
 import { formatPrice, getTexts, type Language } from "../i18n";
+import { ProductDetailScreen } from "./ProductDetailScreen";
 
 type Status = "loading" | "ready" | "error";
 
@@ -42,6 +43,9 @@ export function ProductListScreen({
   const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState<ApiError | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<ProductSummary | null>(
+    null,
+  );
   const requestId = useRef(0);
 
   const load = useCallback(
@@ -90,6 +94,14 @@ export function ProductListScreen({
 
   return (
     <View style={styles.container}>
+      {selectedProduct && (
+        <ProductDetailScreen
+          key={selectedProduct.id}
+          product={selectedProduct}
+          lang={lang}
+          onClose={() => setSelectedProduct(null)}
+        />
+      )}
       <Text style={styles.title} accessibilityRole="header">
         {t.title}
       </Text>
@@ -171,28 +183,35 @@ export function ProductListScreen({
           }
           renderItem={({ item }) => (
             <View style={styles.row} testID={`product-${item.sku}`}>
-              <ProductThumb uri={item.main_image_url} />
-              <View style={styles.rowBody}>
-                {item.brand ? (
-                  <Text style={styles.brand}>{item.brand}</Text>
-                ) : null}
-                <Text style={styles.name}>{name(item)}</Text>
-                <Text style={styles.price}>
-                  {formatPrice(item.price_cents, lang)}
-                </Text>
-                <Text style={styles.sku}>SKU {item.sku}</Text>
-                {onAdd && (
-                  <Pressable
-                    accessibilityRole="button"
-                    style={styles.button}
-                    onPress={() => onAdd(item)}
-                  >
-                    <Text style={styles.buttonText}>
-                      {lang === "fr" ? "Ajouter au panier" : "Add to cart"}
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={name(item)}
+                onPress={() => setSelectedProduct(item)}
+                style={styles.productLink}
+              >
+                <ProductThumb uri={item.main_image_url} />
+                <View style={styles.rowBody}>
+                  {item.brand ? (
+                    <Text style={styles.brand}>{item.brand}</Text>
+                  ) : null}
+                  <Text style={styles.name}>{name(item)}</Text>
+                  <Text style={styles.price}>
+                    {formatPrice(item.price_cents, lang)}
+                  </Text>
+                  <Text style={styles.sku}>SKU {item.sku}</Text>
+                </View>
+              </Pressable>
+              {onAdd && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.button}
+                  onPress={() => onAdd(item)}
+                >
+                  <Text style={styles.buttonText}>
+                    {lang === "fr" ? "Ajouter au panier" : "Add to cart"}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           )}
         />
@@ -262,7 +281,6 @@ const styles = StyleSheet.create({
   },
   buttonText: { color: "#fff", fontWeight: "600" },
   row: {
-    flexDirection: "row",
     backgroundColor: "#fff",
     borderRadius: 8,
     borderWidth: 1,
@@ -271,6 +289,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     gap: 12,
   },
+  productLink: { flexDirection: "row", gap: 12 },
   image: { width: 72, height: 72, borderRadius: 6, backgroundColor: "#e9ece6" },
   placeholder: { alignItems: "center", justifyContent: "center" },
   placeholderText: { color: "#9aa59c", fontWeight: "700", fontSize: 18 },
