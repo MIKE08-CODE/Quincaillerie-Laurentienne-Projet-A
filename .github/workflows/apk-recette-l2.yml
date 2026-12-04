@@ -28,13 +28,26 @@ jobs:
         working-directory: mobile
         run: |
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$RUNNER_TEMP/android-sdk}}"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ] && [ -d "$sdk_root/cmdline-tools" ]; then
+            sdkmanager="$(find "$sdk_root/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
+          fi
+          if [ -z "$sdkmanager" ]; then
+            mkdir -p "$sdk_root/cmdline-tools"
+            curl -fsSL --retry 2 https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+            unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/android-tools"
+            mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$sdk_root/cmdline-tools/latest"
+            sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          "$sdkmanager" --sdk_root="$sdk_root" 'platforms;android-37' 'build-tools;37.0.0' 'ndk;27.1.12297006'
           npm ci --no-fund
           npx --no-install expo prebuild --platform android --no-install
       - name: Compiler et vérifier l’APK de recette
         working-directory: mobile/android
         run: |
-          export JAVA_HOME="$JAVA_HOME_17_X64"
+          if [ -n "$JAVA_HOME_17_X64" ]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
           ./gradlew --no-daemon :app:assembleRelease
           output="$RUNNER_TEMP/ql-apk"
           mkdir -p "$output"
