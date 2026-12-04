@@ -80,14 +80,10 @@ describe("ProductListScreen", () => {
       return { body: { items: [product("A-1")], page: 1, size: 20, total: 1 } };
     });
     await render(<ProductListScreen lang="en" onAdd={add} />);
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Product A-1" }),
-    );
-    expect(
-      await screen.findByText("Unable to load this product."),
-    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Product A-1" }));
+    expect(screen.getByText("Unable to load this product.")).toBeTruthy();
     await fireEvent.press(screen.getByText("Try again"));
-    expect(await screen.findByText("English description")).toBeTruthy();
+    expect(screen.getByText("English description")).toBeTruthy();
     expect(screen.getByText("Mont-Tremblant: In stock")).toBeTruthy();
     await fireEvent.press(screen.getByText("Back to catalogue"));
     expect(screen.queryByText("English description")).toBeNull();

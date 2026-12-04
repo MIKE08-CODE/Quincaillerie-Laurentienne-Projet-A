@@ -263,10 +263,16 @@ def test_chunks_from_another_embedding_model_are_ignored(db, sources):
 def test_retrieval_logs_duration_but_never_the_question(db, sources, caplog):
     ingest_directory(db, sources, EMBEDDER)
     with caplog.at_level(logging.INFO, logger="app.rag"):
-        retrieve(db, EMBEDDER, "Mon courriel est marie@example.com, puis-je retourner ma perceuse ?")
+        retrieve(
+            db,
+            EMBEDDER,
+            "Mon courriel est marie@example.com, puis-je retourner ma perceuse ?",
+            category="filtre\ntexte non journalisé",
+        )
     logged = " ".join(record.getMessage() for record in caplog.records)
     assert "recherche_ms=" in logged
     assert "marie@example.com" not in logged and "perceuse" not in logged
+    assert "texte non journalisé" not in logged
 
 
 def test_hnsw_cosine_index_exists(db):

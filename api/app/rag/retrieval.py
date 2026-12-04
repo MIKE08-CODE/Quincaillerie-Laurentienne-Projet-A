@@ -70,11 +70,9 @@ def retrieve(
     finished = time.perf_counter()
 
     logger.info(
-        "rag.retrieve k=%d résultats=%d langue=%s catégorie=%s vectorisation_ms=%.1f recherche_ms=%.1f",
+        "rag.retrieve k=%d résultats=%d vectorisation_ms=%.1f recherche_ms=%.1f",
         k,
         len(rows),
-        language or "-",
-        category or "-",
         (embedded - started) * 1000,
         (finished - embedded) * 1000,
     )

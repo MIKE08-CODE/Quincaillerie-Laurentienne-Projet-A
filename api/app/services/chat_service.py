@@ -183,12 +183,10 @@ def ask(
     db.add(message)
     db.commit()
     logger.info(
-        "rag.chat statut=%s sources=%d langue=%s latence_ms=%d générateur=%s",
+        "rag.chat statut=%s sources=%d latence_ms=%d",
         status,
         len(sources),
-        language,
         latency_ms,
-        provider.name,
     )
     return {
         "session_id": session.id,

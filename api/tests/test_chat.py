@@ -18,7 +18,7 @@ from sqlalchemy import select
 from app.api.v1.routers.chat import rag_embedder, rag_provider
 from app.main import app
 from app.models import ChatMessage
-from app.rag import chat_providers
+from app.rag import chat_providers, guardrails
 from app.rag.chat_providers import ExtractiveProvider, GenerationError, OpenAIChatProvider
 from app.rag.embeddings import HashingEmbedder
 from app.rag.ingestion import ingest_directory
@@ -26,6 +26,13 @@ from tests.conftest import error_code
 
 MESSAGES = "/api/v1/chat/messages"
 FEEDBACK = "/api/v1/chat/feedback"
+
+
+def test_mask_pii_keeps_non_email_tokens_and_masks_a_complete_address():
+    ordinary_text = "%" * 5000
+    assert guardrails.mask_pii(f"{ordinary_text} (emma+retours@example.invalid).") == (
+        f"{ordinary_text} ([courriel])."
+    )
 
 
 class FakeProvider:
