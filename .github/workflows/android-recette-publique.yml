@@ -18,10 +18,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 47383768263 --repo "$GITHUB_REPOSITORY" \
-            --name quincaillerie-android-7ada44d-recette --dir "$RUNNER_TEMP/apk"
+          gh run download 47406845607 --repo "$GITHUB_REPOSITORY" \
+            --name quincaillerie-android-1ad89fd-recette --dir "$RUNNER_TEMP/apk"
           cd "$RUNNER_TEMP/apk"
-          test "$(cat SOURCE-SHA.txt)" = 7ada44d4a53dfe3afc6fc77fb6adf17be56c2aeb
+          test "$(cat SOURCE-SHA.txt)" = 1ad89fd0c71c32692f5b2dc2961985353cadf281
           sha256sum -c SHA256SUMS.txt
           curl -fsS --max-time 40 \
             'https://quincaillerie-laurentienne-api.onrender.com/api/v1/products?page=1&size=20&sort=name_asc' \
@@ -66,7 +66,7 @@ jobs:
                   time.sleep(3)
                   continue
               if names & visible:
-                  print("APK 7ada44d installé et lancé. Produit visible concordant avec le catalogue public.")
+                  print("APK 1ad89fd installé et lancé. Produit visible concordant avec le catalogue public.")
                   print(f"Produits publics affichés et reconnus : {len(names & visible)}")
                   break
               time.sleep(3)
@@ -85,6 +85,6 @@ jobs:
           disable-linux-hw-accel: ${{ steps.accel.outputs.software }}
           emulator-boot-timeout: 900
           script: |
-            adb install "$RUNNER_TEMP/apk/Quincaillerie-Mobile-7ada44d-recette.apk"
+            adb install "$RUNNER_TEMP/apk/Quincaillerie-Mobile-1ad89fd-recette.apk"
             adb shell monkey -p ca.quincaillerielaurentienne.mobile -c android.intent.category.LAUNCHER 1
             python3 "$RUNNER_TEMP/verify-catalog.py"
