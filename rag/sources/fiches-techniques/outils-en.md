@@ -75,6 +75,10 @@ These sheets summarize the features of representative products from the Quincail
 
 Opened power tools can be returned within 30 days if they are complete and undamaged. See the return policy.
 
+## Review note
+
+Check specifications, accessories and compatibility in the model’s product sheet and manual.
+
 ## References
 
 - Catalogue data from the project seed (`api/app/seed/data_l1.py`).

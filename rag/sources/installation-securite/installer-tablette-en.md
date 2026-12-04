@@ -32,7 +32,7 @@ A well-installed shelf stays level and carries its load for years. This guide co
 1. Draw a level line at the desired height.
 2. Place the first bracket on a stud, mark the holes, drill pilot holes and screw it in.
 3. Place the second bracket on another stud, check the level between the two, then screw it in.
-4. Brackets should not be more than 80 cm apart; add a third one for a long or heavily loaded shelf.
+4. Spacing and allowable load depend on the complete system and substrate. Follow manufacturer instructions; do not assume fastener ratings add together. Consult a professional for hazardous installations.
 
 ### Wall standard
 
@@ -57,7 +57,7 @@ Use toggle anchors for drywall, taking into account the rated load and a safety 
 
 ## Safety
 
-Wear safety glasses while drilling. If the shelf will carry a heavy load in a child's room or above a bed, prefer studs and check the fixing regularly.
+Have installations checked where falling objects could cause injury.
 
 ## References
 

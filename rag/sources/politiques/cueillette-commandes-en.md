@@ -8,7 +8,7 @@ status: brouillon-a-valider
 ---
 # Online Order Pickup
 
-Quincaillerie Laurentienne offers online shopping with in-store pickup, on the website and in the mobile app. This document explains each step, from ordering to handing over the items. Home delivery is not offered.
+The test workflow covers online orders and in-store pickup. The web and API flows were verified in isolation; the physical mobile demonstration is still pending. Sales and pickup terms require approval before publication.
 
 ## Placing an order
 
@@ -30,10 +30,10 @@ Your order goes through the following steps, visible in your account and in the 
 
 - **paid**: the payment is confirmed;
 - **preparing**: a store employee is gathering your items;
-- **ready for pickup**: you receive an email and a pickup **QR code** appears in your account;
+- **ready for pickup**: the pickup QR code is available in the test order details.
 - **picked up**: the order has been handed to you.
 
-You can cancel a paid order yourself as long as it is not being prepared, and the refund is automatic. After that, contact the store.
+Ask the store about third-party pickup arrangements. Keep the QR code confidential.
 
 ## Picking up the order
 
@@ -42,13 +42,15 @@ Go to the pickup counter of the chosen store with:
 - the **QR code** shown in the app or in your web account; or
 - your **order number** and your **last name**.
 
-The employee scans the code and checks that the order belongs to that store. The QR code works only once, only in the order's store, and only when the order is ready. A screenshot of someone else's code cannot be used to collect an order that has already been handed over.
-
-Someone else can pick up the order for you if they show the QR code or the order number with your last name.
+Ask the store about third-party pickup arrangements. Keep the QR code confidential.
 
 ## Orders not picked up
 
-A ready order is kept for **7 days**. After that, it is flagged to the store manager, who may cancel it: the payment is then refunded to the card used and the items are put back on sale.
+The test pickup QR code expires after seven days. The holding period, handling of uncollected orders and any refund remain to be confirmed with the store.
+
+## Review note
+
+Check your order status in your account. Keep your QR code confidential. For cancellation, third-party pickup or an uncollected order, contact the store; arrangements depend on approved policy and available features.
 
 ## References
 

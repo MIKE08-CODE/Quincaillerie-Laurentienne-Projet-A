@@ -19,7 +19,7 @@ Quincaillerie Laurentienne est une entreprise familiale fondée en 1978. Elle co
   - samedi : de 8 h à 17 h
   - dimanche : de 9 h à 17 h
 
-Le magasin de Saint-Jérôme est le plus grand de la chaîne. Il offre notamment le plus grand choix de peinture, avec teinture sur place.
+Les services offerts par succursale restent à confirmer.
 
 ## Sainte-Agathe-des-Monts
 
@@ -44,11 +44,11 @@ Le magasin de Mont-Tremblant ouvre plus tard et ferme plus tôt le lundi.
 
 ## Jours fériés
 
-Les heures peuvent changer les jours fériés : jour de l'An, Vendredi saint, lundi de Pâques, Journée nationale des patriotes, Fête nationale du Québec, fête du Canada, fête du Travail, Action de grâce et Noël. Les heures particulières sont annoncées sur le site web et à l'entrée des magasins au moins une semaine à l'avance. En cas de doute, téléphonez au magasin.
+Les coordonnées et horaires de démonstration doivent correspondre aux données de référence approuvées. Vérifiez les horaires particuliers et les modalités de cueillette avant de vous déplacer.
 
 ## Cueillette et heures d'ouverture
 
-Les commandes en ligne peuvent être récupérées pendant les heures d'ouverture du magasin choisi. Le comptoir de cueillette ferme quinze minutes avant la fermeture du magasin, pour laisser le temps de remettre les commandes en cours. Une commande prête est conservée sept jours.
+Les coordonnées et horaires de démonstration doivent correspondre aux données de référence approuvées. Vérifiez les horaires particuliers et les modalités de cueillette avant de vous déplacer.
 
 ## Joindre un magasin
 

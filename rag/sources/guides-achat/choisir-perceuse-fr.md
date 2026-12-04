@@ -30,7 +30,7 @@ Pour le béton coulé et les trous nombreux ou profonds, le perforateur à mandr
 
 ## Les critères à comparer
 
-- **Tension et couple** : plus la tension est élevée, plus l'outil est puissant, mais aussi plus lourd.
+La tension seule ne détermine pas la puissance. Vérifiez la compatibilité exacte des batteries et chargeurs. Débranchez l’outil filaire ou retirez la batterie avant de changer un accessoire, selon le manuel.
 - **Batteries** : une deuxième batterie permet de travailler sans attendre la recharge. Vérifiez la capacité, en ampères-heures, inscrite sur la batterie. Les batteries d'une même marque et d'une même tension sont souvent interchangeables entre les outils de la gamme.
 - **Mandrin** : 10 mm (3/8 po) pour les petits travaux, 13 mm (1/2 po) pour les forets plus gros.
 - **Vitesses** : deux plages de vitesse, l'une lente pour visser, l'autre rapide pour percer.

@@ -19,6 +19,8 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     [ObservableProperty] private StaffStore? selectedStore;
     [ObservableProperty] private IReadOnlyList<StaffOrder> orders = [];
     [ObservableProperty] private StaffOrder? selectedOrder;
+    [ObservableProperty] private IReadOnlyList<PreparationLine> preparationLines = [];
+    [ObservableProperty] private bool canCheckPreparation;
     [ObservableProperty] private IReadOnlyList<StaffStock> stock = [];
     [ObservableProperty] private StaffStock? selectedStock;
     [ObservableProperty] private string pickupToken = "";
@@ -26,6 +28,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     [ObservableProperty] private string pickupLastName = "";
     [ObservableProperty] private string quantity = "";
     [ObservableProperty] private string receiptReference = "";
+    [ObservableProperty] private IReadOnlyList<StaffReceiptLine> receiptLines = [];
 
     public Task LoginAsync(string password) => ExecuteAsync(async () =>
     {
@@ -60,6 +63,12 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
             await RefreshDashboardAsync();
     }
 
+    partial void OnSelectedOrderChanged(StaffOrder? value)
+    {
+        PreparationLines = value?.Items.Select(line => new PreparationLine(line)).ToArray() ?? [];
+        CanCheckPreparation = value?.Status == "preparing";
+    }
+
     partial void OnSelectedStoreChanged(StaffStore? value)
     {
         Orders = [];
@@ -69,6 +78,9 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
         PickupToken = "";
         PickupNumber = "";
         PickupLastName = "";
+        ReceiptLines = [];
+        ReceiptReference = "";
+        Quantity = "";
     }
 
     [RelayCommand]
@@ -91,14 +103,17 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     private Task PrepareAsync() => ChangeOrderAsync("paid", api.PrepareAsync);
 
     [RelayCommand]
-    private Task ReadyAsync() => ChangeOrderAsync("preparing", api.ReadyAsync);
+    private Task ReadyAsync() => ChangeOrderAsync("preparing", api.ReadyAsync, requireChecklist: true);
 
-    private Task ChangeOrderAsync(string currentStatus, Func<Guid, Task<StaffOrder>> update) => ExecuteAsync(async () =>
+    private Task ChangeOrderAsync(string currentStatus, Func<Guid, Task<StaffOrder>> update, bool requireChecklist = false) => ExecuteAsync(async () =>
     {
         if (SelectedOrder is not { } order || order.Status != currentStatus)
             throw new ApiException(409, "invalid_transition", "Sélectionnez une commande au statut attendu.");
+        if (requireChecklist && (PreparationLines.Count == 0 || PreparationLines.Any(line => !line.IsPrepared)))
+            throw new ApiException(422, "preparation_incomplete", "Cochez tous les articles avant de marquer la commande prête.");
         await update(order.Id);
         await RefreshDashboardAsync();
+        SelectedOrder = Orders.FirstOrDefault(candidate => candidate.Id == order.Id);
     });
 
     [RelayCommand]
@@ -121,17 +136,43 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     });
 
     [RelayCommand]
-    private Task ReceiveAsync() => ExecuteAsync(async () =>
+    private Task AddReceiptLineAsync() => ExecuteAsync(() =>
     {
-        if (!CanReceive || SelectedStore is not { } store || SelectedStock is not { } product)
+        if (!CanReceive || SelectedStore is null || SelectedStock is not { } product)
             throw new ApiException(422, "receipt_input_required", "Choisissez le magasin et le produit à réceptionner.");
         if (!int.TryParse(Quantity, out var count) || count is < 1 or > 10000)
             throw new ApiException(422, "quantity_invalid", "Saisissez une quantité de 1 à 10 000.");
 
-        var reference = ReceiptReference.Trim();
-        await api.ReceiveAsync(store.Id, product.ProductId, count, reference.Length == 0 ? null : reference);
+        var otherLines = ReceiptLines.Where(line => line.ProductId != product.ProductId).ToArray();
+        if (otherLines.Length >= 100)
+            throw new ApiException(422, "receipt_too_large", "Un bordereau peut contenir au maximum 100 produits.");
+
+        ReceiptLines = [.. otherLines, new(product.ProductId, product.Sku, product.NameFr, count)];
         Quantity = "";
-        ReceiptReference = "";
+        return Task.CompletedTask;
+    });
+
+    [RelayCommand]
+    private void RemoveReceiptLine(StaffReceiptLine? line)
+    {
+        if (!Working && line is not null)
+            ReceiptLines = ReceiptLines.Where(item => item.ProductId != line.ProductId).ToArray();
+    }
+
+    [RelayCommand]
+    private Task ReceiveAsync() => ExecuteAsync(async () =>
+    {
+        if (!CanReceive || SelectedStore is not { } store || ReceiptLines.Count == 0)
+            throw new ApiException(422, "receipt_input_required", "Choisissez un magasin et ajoutez au moins un produit au bordereau.");
+
+        var reference = ReceiptReference.Trim();
+        await api.ReceiveAsync(store.Id, ReceiptLines, reference.Length == 0 ? null : reference);
+        if (SelectedStore?.Id == store.Id)
+        {
+            ReceiptLines = [];
+            Quantity = "";
+            ReceiptReference = "";
+        }
         await RefreshDashboardAsync();
         Message = "Réception enregistrée.";
     });
@@ -177,4 +218,11 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
             Working = false;
         }
     }
+}
+public sealed partial class PreparationLine(StaffOrderLine line) : ObservableObject
+{
+    public string Name => line.Name;
+    public int Quantity => line.Quantity;
+
+    [ObservableProperty] private bool isPrepared;
 }

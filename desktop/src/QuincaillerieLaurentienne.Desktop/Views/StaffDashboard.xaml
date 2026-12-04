@@ -59,12 +59,15 @@
                             <DataGridTextColumn Header="Statut" Binding="{Binding StatusDisplay}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <ItemsControl ItemsSource="{Binding SelectedOrder.Items}">
+                    <ItemsControl ItemsSource="{Binding PreparationLines}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock>
-                                    <Run Text="{Binding Quantity, Mode=OneWay}"/><Run Text=" × "/><Run Text="{Binding Name, Mode=OneWay}"/>
-                                </TextBlock>
+                                <CheckBox IsChecked="{Binding IsPrepared}"
+                                          IsEnabled="{Binding DataContext.CanCheckPreparation, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                    <TextBlock>
+                                        <Run Text="{Binding Quantity, Mode=OneWay}"/><Run Text=" × "/><Run Text="{Binding Name, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </CheckBox>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -74,15 +77,18 @@
                     </WrapPanel>
                     <TextBlock Text="Valider une cueillette" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,0"/>
                     <WrapPanel>
-                        <TextBox Width="200" MaxLength="512" Text="{Binding PickupToken, UpdateSourceTrigger=PropertyChanged}"
+                        <Label Content="Lecture QR" Target="{Binding ElementName=PickupTokenInput}"/>
+                        <TextBox x:Name="PickupTokenInput" Width="200" MaxLength="512" Text="{Binding PickupToken, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="Jeton du lecteur QR" ToolTip="Scanner avec un lecteur QR en mode clavier">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding PickupCommand}"/>
                             </TextBox.InputBindings>
                         </TextBox>
-                        <TextBox Width="140" MaxLength="20" Text="{Binding PickupNumber, UpdateSourceTrigger=PropertyChanged}"
+                        <Label Content="Numéro de commande" Target="{Binding ElementName=PickupNumberInput}"/>
+                        <TextBox x:Name="PickupNumberInput" Width="140" MaxLength="20" Text="{Binding PickupNumber, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="Numéro de commande" ToolTip="Numéro de commande"/>
-                        <TextBox Width="140" MaxLength="100" Text="{Binding PickupLastName, UpdateSourceTrigger=PropertyChanged}"
+                        <Label Content="Nom de famille" Target="{Binding ElementName=PickupLastNameInput}"/>
+                        <TextBox x:Name="PickupLastNameInput" Width="140" MaxLength="100" Text="{Binding PickupLastName, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="Nom de famille" ToolTip="Nom de famille"/>
                         <Button Content="Valider la cueillette" Command="{Binding PickupCommand}"/>
                     </WrapPanel>
@@ -103,13 +109,34 @@
                             <DataGridTextColumn Header="Stock" Binding="{Binding StatusDisplay}" Width="110"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <WrapPanel Visibility="{Binding CanReceive, Converter={StaticResource Visible}}">
-                        <TextBox Width="90" MaxLength="5" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="Quantité reçue" ToolTip="Quantité reçue"/>
-                        <TextBox Width="180" MaxLength="60" Text="{Binding ReceiptReference, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="Bordereau facultatif" ToolTip="Référence du bordereau"/>
-                        <Button Content="Réceptionner le produit choisi" Command="{Binding ReceiveCommand}"/>
-                    </WrapPanel>
+                    <StackPanel Visibility="{Binding CanReceive, Converter={StaticResource Visible}}">
+                        <WrapPanel>
+                            <Label Content="Quantité reçue" Target="{Binding ElementName=ReceiptQuantity}"/>
+                            <TextBox x:Name="ReceiptQuantity" Width="90" MaxLength="5"
+                                     Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Content="Ajouter ou mettre à jour le produit choisi" Command="{Binding AddReceiptLineCommand}"/>
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding ReceiptLines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding Sku}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Name}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Quantity, StringFormat='Quantité {0}'}" Margin="0,0,8,0"/>
+                                        <Button Content="Retirer"
+                                                Command="{Binding DataContext.RemoveReceiptLineCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </WrapPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel>
+                            <Label Content="Référence du bordereau (facultative)" Target="{Binding ElementName=ReceiptReference}"/>
+                            <TextBox x:Name="ReceiptReference" Width="180" MaxLength="60"
+                                     Text="{Binding ReceiptReference, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Content="Enregistrer le bordereau" Command="{Binding ReceiveCommand}"/>
+                        </WrapPanel>
+                    </StackPanel>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

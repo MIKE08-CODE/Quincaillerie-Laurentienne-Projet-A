@@ -8,7 +8,7 @@ status: brouillon-a-valider
 ---
 # Warranty Policy
 
-This policy describes the warranties that apply to products sold by Quincaillerie Laurentienne and how to make a claim. It complements the return policy: during the first 30 days, a defective item can simply be returned or exchanged in store.
+Commercial and manufacturer terms do not limit applicable legal warranties. Contact customer service for the procedure; do not advertise unverified commercial warranty periods.
 
 ## Legal warranty
 

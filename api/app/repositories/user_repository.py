@@ -22,7 +22,8 @@ def get_by_email(db: Session, email: str, *, for_update: bool = False) -> User |
 
 
 def lock_by_id(db: Session, user_id: uuid.UUID) -> User | None:
-    return db.scalars(select(User).where(User.id == user_id).with_for_update()).first()
+    stmt = select(User).where(User.id == user_id).with_for_update()
+    return db.scalars(stmt.execution_options(populate_existing=True)).first()
 
 
 def add(db: Session, user: User) -> User:

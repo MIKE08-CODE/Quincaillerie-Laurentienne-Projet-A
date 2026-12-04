@@ -50,11 +50,7 @@ Wider, it is used to **push** snow without lifting it. It works well for cleared
 
 ## Snow blower safety
 
-- **Never put your hand in the chute or the auger**, even with the engine off: use the clearing tool provided, after stopping the engine and waiting for all parts to stop.
-- Refuel with the engine off and cool, outdoors.
-- Never run a gas engine in a closed garage: risk of carbon monoxide poisoning.
-- Keep children and pets away while clearing snow.
-- Wear close-fitting clothing: a scarf or a drawstring can get caught.
+Before clearing a blockage, stop the machine, isolate its energy source as instructed in the manual and wait for all parts to stop. Use the clearing tool, never your hands. Operate gasoline engines outdoors only.
 
 ## Off-season storage
 

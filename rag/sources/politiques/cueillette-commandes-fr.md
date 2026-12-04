@@ -8,7 +8,7 @@ status: brouillon-a-valider
 ---
 # Cueillette des commandes en ligne
 
-Quincaillerie Laurentienne offre l'achat en ligne avec cueillette en magasin, sur le site web et dans l'application mobile. Ce document explique chaque étape, de la commande à la remise des articles. La livraison à domicile n'est pas offerte.
+Le parcours de recette vise la commande en ligne et la cueillette en magasin. Le parcours web et l’API ont été vérifiés en environnement isolé; la démonstration sur appareil mobile reste à faire. Les modalités de vente et de cueillette doivent être approuvées avant publication.
 
 ## Passer une commande
 
@@ -30,10 +30,10 @@ Votre commande passe par les étapes suivantes, visibles dans votre compte et da
 
 - **payée** : le paiement est confirmé;
 - **en préparation** : un employé du magasin rassemble vos articles;
-- **prête pour la cueillette** : vous recevez un courriel et un **code QR** de cueillette apparaît dans votre compte;
+- **prête pour la cueillette** : le code QR est visible dans le détail de commande en recette.
 - **récupérée** : la commande vous a été remise.
 
-Vous pouvez annuler vous-même une commande payée tant qu'elle n'est pas en préparation. Le remboursement est alors automatique. Ensuite, communiquez avec le magasin.
+Consultez le statut de votre commande dans votre compte. Gardez votre code QR confidentiel. Pour une annulation, un retrait par un tiers ou une commande non récupérée, contactez le magasin; les modalités dépendent de la politique validée et des fonctions disponibles.
 
 ## Venir chercher la commande
 
@@ -42,13 +42,11 @@ Présentez-vous au comptoir de cueillette du magasin choisi avec :
 - le **code QR** affiché dans l'application ou dans votre compte web; ou
 - votre **numéro de commande** et votre **nom de famille**.
 
-L'employé lit le code et vérifie que la commande appartient bien à ce magasin. Le code QR ne fonctionne qu'une seule fois, seulement dans le magasin de la commande, et seulement lorsque la commande est prête. Une capture d'écran du code d'une autre personne ne permet pas de récupérer une commande déjà remise.
-
-Une autre personne peut venir chercher la commande pour vous si elle présente le code QR ou le numéro de commande avec votre nom de famille.
+Pour un retrait par un tiers, demander les modalités au magasin. Le code QR reste confidentiel.
 
 ## Commandes non récupérées
 
-Une commande prête est conservée **7 jours**. Après ce délai, elle est signalée au gérant du magasin, qui peut l'annuler : le paiement est alors remboursé sur la carte utilisée et les articles sont remis en vente.
+Le code QR de recette expire après sept jours. La durée de garde des articles, les suites d’une commande non récupérée et le remboursement éventuel restent à confirmer avec le magasin.
 
 ## Références
 

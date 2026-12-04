@@ -8,7 +8,7 @@ status: brouillon-a-valider
 ---
 # Politique de garantie
 
-Cette politique décrit les garanties qui s'appliquent aux produits vendus par Quincaillerie Laurentienne et la façon de faire une demande. Elle complète la politique de retour : pendant les 30 premiers jours, un article défectueux peut simplement être retourné ou échangé en magasin.
+Les conditions commerciales et celles du fabricant ne limitent pas les garanties légales applicables. Contactez le service à la clientèle pour connaître les démarches; aucune durée de garantie commerciale non vérifiée ne doit être annoncée.
 
 ## Garantie légale
 
@@ -16,7 +16,7 @@ Tous les biens vendus au Québec bénéficient de la garantie légale prévue pa
 
 ## Garantie du fabricant
 
-La plupart des outils et appareils sont couverts par une garantie du fabricant dont la durée et les conditions sont indiquées dans le manuel du produit. Les marques vendues en magasin, par exemple Laurentide Pro, NordOutil, Boréal ou Hydra, publient leurs propres conditions. La fiche technique de chaque produit sur notre site rappelle s'il existe une garantie du fabricant; le document du fabricant fait foi.
+Les conditions commerciales et celles du fabricant ne limitent pas les garanties légales applicables. Contactez le service à la clientèle pour connaître les démarches; aucune durée de garantie commerciale non vérifiée ne doit être annoncée.
 
 En général, la garantie du fabricant couvre :
 

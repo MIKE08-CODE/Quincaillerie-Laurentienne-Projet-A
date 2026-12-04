@@ -69,6 +69,10 @@ La quantité nécessaire dépend de la surface, de la porosité et du nombre de 
 
 Aérez la pièce pendant et après les travaux. Gardez les contenants hors de la portée des enfants. Ne jetez jamais de peinture dans l'évier ni dans les égouts : rapportez les restes à un écocentre ou à un point de collecte de peinture.
 
+## Point de vigilance
+
+Respectez les indications de préparation, ventilation et protection figurant sur le produit. Les conditions de retour restent soumises aux droits légaux.
+
 ## Références
 
 - Fiches techniques — quincaillerie et maison (document `fiches-techniques/maison-jardin`), produits PEIN-MAT, PEIN-COQ et PEIN-SAT.

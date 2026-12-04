@@ -69,6 +69,10 @@ The amount needed depends on the surface, its porosity and the number of coats; 
 
 Ventilate the room during and after the work. Keep cans out of children's reach. Never pour paint down the sink or into the sewer: bring leftovers to an ecocentre or a paint collection point.
 
+## Review note
+
+Follow the product instructions for preparation, ventilation and protection. Return conditions remain subject to statutory rights.
+
 ## References
 
 - Technical sheets — hardware, home and garden (document `fiches-techniques/maison-jardin`), products PEIN-MAT, PEIN-COQ and PEIN-SAT.

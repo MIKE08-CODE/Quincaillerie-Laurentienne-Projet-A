@@ -33,14 +33,14 @@ A protective layer spread **on top of** the soil, not mixed in. It keeps moistur
 | Project | Recommended product |
 |---|---|
 | New in-ground vegetable garden | Garden soil + marine compost |
-| Raised bed | Garden soil mixed with about one third compost |
+| Raised bed | Soil and compost as suited to the product and plants |
 | Balcony planter, pots | Potting mix |
 | Houseplants | Potting mix |
 | Existing flower bed | Marine compost on the surface, then mulch |
 
 ## Calculating the quantity
 
-Measure the length, width and depth to fill. For example, a bed of 120 cm by 60 cm filled to a depth of 30 cm holds about 216 litres: you need a little more than seven 30 L bags. Plan a small extra amount, since soil settles after watering.
+For 216 L, allow at least eight 30 L bags if filling entirely with this product. Adjust compost proportions to product instructions and plant needs.
 
 ## Good practices
 
@@ -51,7 +51,7 @@ Measure the length, width and depth to fill. For example, a bed of 120 cm by 60 
 
 ## Good to know
 
-**Opened** bags of soil, potting mix, compost and mulch are **neither returned nor exchanged**, unless defective. For very clay-heavy or contaminated soil, or a complex landscaping question, a horticulture or landscaping professional can advise you.
+Check the approved returns policy and keep proof of purchase.
 
 ## References
 

@@ -336,6 +336,9 @@
     "error": "Your profile could not be saved."
   },
   "cart": {
+    "confirmationRetrying": "Could not check the payment. Retrying.",
+    "confirmationStopped": "Could not check the payment status. Refresh the status to try again.",
+    "confirmationTimedOut": "Payment confirmation is still pending. Refresh the status to check again.",
     "awaitingConfirmation": "The store is waiting for payment confirmation.",
     "refreshStatus": "Refresh status",
     "previous": "Previous page",

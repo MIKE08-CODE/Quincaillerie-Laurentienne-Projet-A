@@ -7,7 +7,9 @@ Le courriel, le rôle et le mot de passe ne sont pas modifiables par cette route
 import pytest
 from sqlalchemy import select
 
-from app.models import Consent, ConsentType, UserRole
+from app.db.session import SessionLocal
+from app.models import Consent, ConsentType, User, UserRole
+from app.services import profile_service
 from tests.conftest import PASSWORD, auth_header, error_code
 
 ME = "/api/v1/auth/me"
@@ -37,6 +39,23 @@ def test_update_names_and_language_then_read_back(client, make_user):
 
     again = client.get(ME, headers=headers).json()  # relu : la modification est enregistrée
     assert (again["first_name"], again["last_name"], again["language"]) == ("Marie", "Gagnon", "en")
+
+
+def test_update_profile_refreshes_preloaded_user_before_restoring_a_value(make_user, db):
+    user = make_user()
+    original = user.first_name
+    assert db.get(User, user.id) is user
+
+    with SessionLocal() as concurrent:
+        concurrent_user = concurrent.get(User, user.id)
+        concurrent_user.first_name = "Nouveau"
+        concurrent.commit()
+
+    result = profile_service.update_profile(db, user, {"first_name": original})
+
+    assert result.first_name == original
+    with SessionLocal() as verifier:
+        assert verifier.get(User, user.id).first_name == original
 
 
 def test_partial_update_changes_only_sent_fields(client, make_user):

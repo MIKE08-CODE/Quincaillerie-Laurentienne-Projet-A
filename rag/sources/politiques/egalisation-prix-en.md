@@ -6,52 +6,26 @@ version: 1.0
 date: 2026-12-02
 status: brouillon-a-valider
 ---
+
 # Price Matching Policy
 
-Quincaillerie Laurentienne is a family business from the Laurentians. We do not want our customers to tour the big-box stores to get a fair price. This policy explains when we match a competitor's price.
+No price-matching policy has been approved for the project. Contact the store before paying to ask whether it can review a competitor’s price. Eligibility, exclusions and procedures remain to be defined. No in-store match or post-purchase price adjustment is promised.
 
-## The principle
+## Displayed prices
 
-If a competitor advertises a lower price for an **identical product**, we match that price at the time of an in-store purchase, under the conditions below. The matched price applies to the current purchase only: it does not change the price shown on our website or the price of orders already paid.
+Check the product page in the application for the current price. Any future commercial terms do not limit statutory consumer rights.
 
-## Conditions
+## Compare prices before buying
 
-For a price to be matched, all of the following conditions must be met:
+Check the exact product reference, model and included accessories. Two items that look alike may differ in size, package quantity or contents. Also note the store and sales channel where the price was shown. If you want to ask the store about a comparison, have the product page or advertisement showing the model and price available. This information simply helps explain what is being compared. It does not make an offer eligible for a price match or establish any right to an adjustment.
 
-- the product is **identical**: same brand, model, size, colour and package contents;
-- the competitor is a retailer operating a physical store in Québec;
-- the advertised price can be verified at the time of the request: current flyer, the competitor's website or a screenshot dated the same day;
-- the product is available at the competitor at the time of the request;
-- the quantity is reasonable for personal use. The usual limit of 20 units per product and per order applies.
+## Understand the amount on your order
 
-## Exclusions
-
-Price matching does not apply to:
-
-- clearances, discontinued items or items sold as is by the competitor;
-- "buy one, get one" offers, member prices, manufacturer cash rebates and bundles;
-- prices from online-only retailers or third-party marketplace sellers;
-- obvious printing errors;
-- services: cutting, delivery, installation, rental;
-- online orders that are already paid. The price of an order is fixed at payment.
-
-## How to ask
-
-1. Show proof of the competitor's price to the cashier or at the customer service desk, before paying.
-2. Staff check that the product is identical and that the price is still valid.
-3. If the request is accepted, the price is adjusted for that purchase. The store manager's decision is final.
-
-## After the purchase
-
-If our own price drops after your purchase, or if you find a better price elsewhere after buying, no retroactive adjustment is made. You may, however, use the return policy within 30 days, under the conditions of that policy.
-
-## About displayed prices
-
-Our prices change with promotions and the market. The website's chat assistant and the knowledge base documents **never state prices**: a product's current price is only shown on its product page, on our website or in the mobile app.
+Before paying, compare the displayed unit price with the total calculated after selecting the store and items. In the test workflow, the order details show the price paid and the taxes and can be located by the order number. If you notice a difference after buying, keep the proof of purchase and ask the store to review the transaction. A later change to the display price does not change your order history. Return terms are described separately. If your question is about a pricing error rather than a competitor’s offer, explain the situation to the store without entering card information in chat.
 
 ## References
 
-- Return and Exchange Policy (document `politiques/retours-echanges`).
-- Project business rules: RA-A-07 (at most 20 units per product and per order), RA-A-09 (prices are never retroactive).
+- Return and exchange policy (document `politiques/retours-echanges`).
+- Project specification, RA-A-09: the price paid is retained in the order.
 
-*Fictional document written with the help of an AI tool for the Quincaillerie Laurentienne project; pending validation by the team.*
+*Fictional document drafted with AI assistance and subject to individual review.*

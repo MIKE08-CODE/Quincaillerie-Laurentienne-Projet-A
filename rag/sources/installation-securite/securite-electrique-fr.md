@@ -35,23 +35,19 @@ Par exemple, la chaufferette de garage 4000 W, 240 V (CHAU-GARA) exige un circui
 
 ## Avant tout petit travail
 
-Même pour remplacer une plaque d'interrupteur ou une ampoule de luminaire :
-
-1. **Coupez le courant au disjoncteur** du circuit concerné, et pas seulement à l'interrupteur.
-2. Vérifiez l'absence de tension avec un vérificateur de tension sans contact.
-3. Prévenez les autres occupants pour que personne ne remette le courant pendant le travail.
-
-Si vous avez le moindre doute sur le circuit, sur l'état des fils ou sur la méthode, arrêtez et faites appel à un maître électricien.
+Ne réalisez pas de travaux sur une installation électrique fixe. Un détecteur sans contact seul ne prouve pas l’absence de tension. Faites appel à un entrepreneur électricien qualifié.
 
 ## En cas d'urgence
 
-- Une personne électrisée : **ne la touchez pas** tant que le courant n'est pas coupé; composez le 9-1-1.
-- Un fil tombé à l'extérieur : restez à au moins 10 mètres et appelez Hydro-Québec et le 9-1-1.
-- Un début d'incendie électrique : n'utilisez jamais d'eau; utilisez un extincteur de classe C ou ABC si c'est sans danger, sinon évacuez et appelez le 9-1-1.
+En présence d’un fil tombé, éloignez-vous, empêchez les personnes de s’approcher sans vous exposer et appelez les services d’urgence. En cas d’incendie, évacuez et appelez le 9-1-1. Ne touchez pas une personne qui pourrait encore être en contact avec une source électrique.
 
 ## Ce que l'agent conversationnel ne fait pas
 
 L'agent du site ne donne pas d'instructions pour câbler un panneau, ajouter un circuit ou contourner un dispositif de protection. Pour ces questions, il recommande un maître électricien.
+
+## Point de vigilance
+
+Ne réalisez pas de travaux sur une installation électrique fixe. Un détecteur sans contact seul ne prouve pas l’absence de tension. Faites vérifier les exigences et les consignes d’urgence par un professionnel qualifié.
 
 ## Références
 

@@ -36,11 +36,11 @@ Cartridges are not universal: each manufacturer and each model has its own. Befo
 6. Clean the housing with vinegar and a cloth; check the seals of the faucet body.
 7. Lightly grease the O-rings of the new cartridge with silicone grease.
 8. Insert the cartridge in **the same orientation** as the old one, then put back the clip or nut, without overtightening.
-9. Reassemble the handle, slowly turn the water back on and check for leaks. If hot and cold are reversed, remove the cartridge and turn it half a turn.
+9. Refit the handle, reopen the water supply slowly, and check for leaks. If hot and cold are reversed, shut off the water and consult the model manual before further work. Set and verify temperature according to manufacturer instructions and applicable requirements; consult a plumber if unsure.
 
 ## Thermostatic cartridge
 
-A thermostatic cartridge keeps the shower temperature steady and protects against scalding. After replacing it, set the **maximum temperature stop** according to the manual; it usually limits water to about 49 °C. An incorrect setting can cause burns, especially for children and older adults.
+If hot and cold are reversed, shut off the water and consult the model manual before further work. Set and verify temperature according to manufacturer instructions and applicable requirements; consult a plumber if unsure.
 
 ## When to call a plumber
 

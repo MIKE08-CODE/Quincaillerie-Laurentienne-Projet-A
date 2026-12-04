@@ -75,6 +75,10 @@ Ces fiches résument les caractéristiques de produits représentatifs du catalo
 
 Les outils électriques ouverts peuvent être retournés dans les 30 jours s'ils sont complets et non endommagés. Voir la politique de retour.
 
+## Point de vigilance
+
+Vérifiez les caractéristiques, accessoires et compatibilités dans la fiche du modèle et son manuel.
+
 ## Références
 
 - Données du catalogue de l'amorçage du projet (`api/app/seed/data_l1.py`).

@@ -7,6 +7,7 @@
  * - Le jeton n'est ni journalisé ni stocké par la page.
  */
 import QRCode from "qrcode";
+import { useOrderConfirmation } from "./useOrderConfirmation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
@@ -197,9 +198,18 @@ export function OrderPage() {
   const { token, checking } = useSession();
   const [version, reload] = useReload();
   const state = useApi(
-    () => (token ? getOrder(token, id) : Promise.resolve(null)),
+    (signal) =>
+      token
+        ? getOrder(
+            token,
+            id,
+            AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
+          )
+        : Promise.resolve(null),
     [token, id, version],
   );
+  const initialOrder = state.status === "success" ? state.data : null;
+  const confirmation = useOrderConfirmation(token, initialOrder);
   const price = (cents: number) => formatPrice(cents, lang(i18n.language));
 
   if (checking) return <Loading />;
@@ -213,7 +223,8 @@ export function OrderPage() {
   if (state.status === "loading") return <Loading />;
   if (state.status === "error")
     return <p role="alert">{errorText(t, state.error)}</p>;
-  const order = state.data;
+  const order =
+    confirmation?.kind === "confirmed" ? confirmation.order : initialOrder;
   if (!order) return null;
   return (
     <section className="orders">
@@ -225,7 +236,17 @@ export function OrderPage() {
         <StatusBadge status={order.status} /> · {order.store_name}
       </p>
       {order.status === "pending_payment" && (
-        <p role="status">{t("cart.awaitingConfirmation")}</p>
+        <p role="status">
+          {t(
+            confirmation?.kind === "timed_out"
+              ? "cart.confirmationTimedOut"
+              : confirmation?.kind === "stopped"
+                ? "cart.confirmationStopped"
+                : confirmation?.kind === "retrying"
+                  ? "cart.confirmationRetrying"
+                  : "cart.awaitingConfirmation",
+          )}
+        </p>
       )}
       <button type="button" onClick={reload}>
         {t("cart.refreshStatus")}

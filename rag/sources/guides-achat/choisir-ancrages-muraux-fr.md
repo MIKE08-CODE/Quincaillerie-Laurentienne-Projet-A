@@ -25,15 +25,15 @@ La fixation la plus solide dans un mur de gypse est une vis qui pénètre dans u
 | Ancrage | Mur | Charge indicative par ancrage* | Usage typique |
 |---|---|---|---|
 | Ancrage en plastique (ANCR-PLAS) | Gypse, brique | Légère | Petits cadres, crochets |
-| Ancrage autoforeur (ANCR-AUTO) | Gypse | Jusqu'à environ 23 kg | Tablettes légères, tringles |
-| Ancrage à bascule (ANCR-BASC) | Gypse | Jusqu'à environ 45 kg | Miroirs lourds, tablettes chargées, téléviseurs légers sur support |
+| Ancrage autoforeur (ANCR-AUTO) | Gypse | Selon le support et la notice | Tablettes légères, tringles |
+| Ancrage à bascule (ANCR-BASC) | Gypse | Selon le support et la notice | Miroirs lourds, tablettes chargées, charges à vérifier selon le fabricant |
 | Ancrage à expansion (ANCR-BETO) | Béton | Élevée | Supports, rampes, armoires de garage |
 
-*Les charges indiquées proviennent des caractéristiques du produit dans des conditions d'essai idéales, sur un gypse de 1/2 po en bon état. Elles diminuent avec un gypse mince ou abîmé, une charge en porte-à-faux ou des vibrations. Prévoyez toujours une marge de sécurité, en utilisant au moins deux ancrages et en répartissant la charge.
+Les capacités de plusieurs ancrages ne s’additionnent pas automatiquement. Pour une charge lourde ou présentant un risque de chute, suivre les prescriptions du support et privilégier une fixation structurale adaptée; consulter un professionnel en cas de doute.
 
 ## Exemple : un miroir de 15 kg sur du gypse
 
-Pour suspendre un miroir de 15 kg sur un mur de gypse, l'ancrage **à bascule** est recommandé. Utilisez-en deux, espacés selon les crochets du miroir. Mieux encore : si un montant se trouve à l'emplacement d'un crochet, vissez directement dans le montant. Les ancrages en plastique ne conviennent pas à cette charge.
+Les capacités de plusieurs ancrages ne s’additionnent pas automatiquement. Pour une charge lourde ou présentant un risque de chute, suivre les prescriptions du support et privilégier une fixation structurale adaptée; consulter un professionnel en cas de doute.
 
 ## Étape 4 : installer correctement
 
