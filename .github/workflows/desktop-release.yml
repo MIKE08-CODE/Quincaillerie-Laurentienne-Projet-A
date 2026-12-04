@@ -93,9 +93,12 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $env:TAG $env:ARCHIVE "$env:ARCHIVE.sha256" --clobber --repo $env:GITHUB_REPOSITORY
           } else {
+            $notes = switch -Exact ($env:TAG) {
+              'v0.1.0' { @('--title', "$env:TAG — L1 Fondations", '--notes-file', 'docs/gestion-projet/notes-de-version-v0.1.0.md') }
+              'v0.2.0' { @('--title', "$env:TAG — L2 Transactions et RAG", '--notes-file', 'docs/gestion-projet/notes-de-version-v0.2.0.md') }
+              default { @('--title', $env:TAG, '--generate-notes') }
+            }
             gh release create $env:TAG $env:ARCHIVE "$env:ARCHIVE.sha256" --draft --verify-tag `
-              --title "$env:TAG — L1 Fondations" `
-              --notes-file docs/gestion-projet/notes-de-version-v0.1.0.md `
-              --repo $env:GITHUB_REPOSITORY
+              @notes --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "Échec de la création de la version en brouillon." }

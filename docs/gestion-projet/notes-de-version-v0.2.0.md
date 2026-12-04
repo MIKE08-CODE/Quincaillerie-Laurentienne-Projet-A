@@ -4,11 +4,11 @@ Relever le SHA de `main` après intégration, puis reconstruire les distribution
 
 Le candidat de recette `3c6b0e1` (#120) couvre les sessions Web et natives, le paiement Stripe test, la préparation et la cueillette, la réception multi-produit et le Conseiller Laurentien. **870 tests API ont réussi** avec 95 % de couverture affichée. Le parcours iPhone–API–Bureau avec QR hors ligne et anti-rejeu est attesté. La cueillette manuelle au bon magasin et la réception multi-produit disposent de preuves automatisées. Le rapport distingue la recette physique et les limites de l’évaluation RAG. [Rapport de recette](rapport-recette-technique-l2.md)
 
-Les livrables candidats sont l’exécutable Bureau Windows x64 autonome, l’APK Android de recette signé et l’export Expo Metro. L’APK couvre les architectures arm64-v8a et x86_64. Sa recette sur appareil et sa reconstruction sur le SHA de remise restent à effectuer. Le SHA de release et les URLs définitives seront renseignés après approbation et contrôle des déploiements. [Compilation et signature Android](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47379458210)
+Le Bureau Windows x64 autonome et l’APK Android de recette signé ont été reconstruits sur `7ada44d`. L’APK couvre arm64-v8a et x86_64. Le paquet de recette Android et les contrôles de recette finaux sont suivis séparément. [Compilation et signature Android](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/47383768263)
 
 ## Installation et exploitation
 
-Depuis le SHA approuvé, appliquer les migrations Alembic, charger les données fictives dans l’environnement de démonstration et vérifier la santé de l’API. Publier le Web par Vercel et l’API par Render selon les pipelines du dépôt. Distribuer le Bureau Windows avec l’URL de l’API configurable et joindre l’APK Android ou le lien Expo approuvé. Les URLs définitives, les empreintes des clients et le SHA seront ajoutés au moment de la validation. [Dossier de remise](../livraison/L2-INDEX.md)
+Pour une répétition isolée, appliquer les migrations Alembic, charger les données fictives et vérifier la santé de l’API. Le Web public est hébergé par Vercel et l’API par Render. Les deux clients distribuables utilisent la racine API HTTPS `/api/v1`. Reporter dans la release les empreintes et le SHA des distributions effectivement jointes. [Web public](https://quincaillerie-laurentienne-seven.vercel.app) · [Contrat API public](https://quincaillerie-laurentienne-api.onrender.com/openapi.json)
 
 ## Vérifications et limitations
 
