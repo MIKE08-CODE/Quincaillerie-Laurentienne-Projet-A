@@ -57,11 +57,20 @@ jobs:
             '    exclude group: "com.google.android.gms", module: "play-services-tapandpay"\n  }';
           writeFileSync(path, source.replace(dependency, adjusted));
           NODE
+          cat >> android/app/proguard-rules.pro <<'R8'
+
+          # Les classes compileOnly de Stripe Issuing sont protégées par détection à l'exécution.
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivity$f
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter$Args
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter$Error
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningEphemeralKeyProvider
+          R8
       - name: Compiler et vérifier l’APK de recette
         working-directory: mobile/android
         run: |
           if [ -n "$JAVA_HOME_17_X64" ]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64 :app:assembleRelease
           output="$RUNNER_TEMP/ql-apk"
           mkdir -p "$output"
           filename="Quincaillerie-Mobile-${SOURCE_SHA:0:7}-recette.apk"
