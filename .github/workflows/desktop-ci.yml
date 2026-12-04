@@ -66,6 +66,9 @@ jobs:
       - name: Restauration
         run: dotnet restore QuincaillerieLaurentienne.Desktop.sln
 
+      - name: Formatage .NET
+        run: dotnet format whitespace QuincaillerieLaurentienne.Desktop.sln --no-restore --verify-no-changes
+
       - name: Build Release (avertissements = erreurs)
         run: dotnet build QuincaillerieLaurentienne.Desktop.sln -c Release --no-restore
 
