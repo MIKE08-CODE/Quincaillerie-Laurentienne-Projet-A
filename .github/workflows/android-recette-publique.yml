@@ -34,6 +34,38 @@ jobs:
           else
             echo 'software=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Préparer le contrôle d’interface Android
+        run: |
+          cat > "$RUNNER_TEMP/verify-catalog.py" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import time
+          from xml.etree import ElementTree
+
+          directory = Path(os.environ["RUNNER_TEMP"])
+          products = json.loads((directory / "catalogue.json").read_text())["items"]
+          names = {product[key] for product in products for key in ("name_fr", "name_en")}
+          for _ in range(15):
+              try:
+                  subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/catalogue.xml"],
+                                 capture_output=True, timeout=45, check=True)
+                  result = subprocess.run(["adb", "exec-out", "cat", "/sdcard/catalogue.xml"],
+                                          capture_output=True, timeout=15, check=True)
+                  nodes = ElementTree.fromstring(result.stdout).iter("node")
+                  visible = {node.get("text") for node in nodes}
+              except (ElementTree.ParseError, subprocess.SubprocessError):
+                  time.sleep(3)
+                  continue
+              if names & visible:
+                  print("APK 7ada44d installé et lancé. Produit visible concordant avec le catalogue public.")
+                  print(f"Produits publics affichés et reconnus : {len(names & visible)}")
+                  break
+              time.sleep(3)
+          else:
+              raise SystemExit("Aucun produit du catalogue public observé dans l’interface de l’émulateur.")
+          PY
       - name: Installer, lancer et vérifier le catalogue public
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
@@ -47,34 +79,4 @@ jobs:
           script: |
             adb install "$RUNNER_TEMP/apk/Quincaillerie-Mobile-7ada44d-recette.apk"
             adb shell monkey -p ca.quincaillerielaurentienne.mobile -c android.intent.category.LAUNCHER 1
-            python - <<'PY'
-            import json
-            import os
-            from pathlib import Path
-            import subprocess
-            import time
-            from xml.etree import ElementTree
-
-            directory = Path(os.environ["RUNNER_TEMP"])
-            products = json.loads((directory / "catalogue.json").read_text())["items"]
-            names = {product[key] for product in products for key in ("name_fr", "name_en")}
-            for _ in range(15):
-                subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/catalogue.xml"],
-                               capture_output=True, timeout=20)
-                result = subprocess.run(["adb", "exec-out", "cat", "/sdcard/catalogue.xml"],
-                                        capture_output=True, timeout=10)
-                if result.returncode == 0:
-                    try:
-                        nodes = ElementTree.fromstring(result.stdout).iter("node")
-                    except ElementTree.ParseError:
-                        time.sleep(3)
-                        continue
-                    visible = {node.get("text") for node in nodes}
-                    if names & visible:
-                        print("APK 7ada44d installé et lancé. Produit visible concordant avec le catalogue public.")
-                        print(f"Produits publics affichés et reconnus : {len(names & visible)}")
-                        break
-                time.sleep(3)
-            else:
-                raise SystemExit("Aucun produit du catalogue public observé dans l’interface de l’émulateur.")
-            PY
+            python3 "$RUNNER_TEMP/verify-catalog.py"
