@@ -11,6 +11,7 @@ Après approbation du corpus et configuration d’un accès OpenAI autorisé, ut
 ```text
 python -m app.rag.ingest --check
 python -m app.rag.ingest
+python -m app.rag.ingest
 python -m app.rag.evaluate retrieval --k 5
 python -m app.rag.evaluate api --base-url http://127.0.0.1:8000
 ```
@@ -18,3 +19,23 @@ python -m app.rag.evaluate api --base-url http://127.0.0.1:8000
 L’évaluateur 1 note les 20 lignes dans la grille générée. Le [modèle à 20 lignes](grille-premier-evaluateur.csv) permet aussi de préparer la notation avant de recevoir les réponses. Transmettre au second évaluateur la réponse, les citations, les points attendus et cinq lignes sans les notes du premier. Utiliser `grille-second-evaluateur.csv`. Réconcilier ensuite les verdicts en conservant les deux grilles originales. Documenter commit, configuration, quatre familles de métriques et latences dans le [rapport d’évaluation](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/blob/3cf5a3e/rag/evaluation/rapport-v1.md). La recette technique avec le vectoriseur local et les réponses simulées vérifie l’intégration et les garde-fous. Les métriques de qualité réelles restent non mesurées avant cette exécution.
 
 Utiliser l’inventaire des 34 documents dans [ce tableau](inventaire-validation-corpus.md) pour répartir la relecture et comparer les paires FR/EN.
+
+## Pipeline et contrôle des sorties
+
+```mermaid
+flowchart LR
+    S["Sources Markdown FR/EN approuvées"] --> P["Métadonnées, nettoyage, fragments et empreintes"]
+    P --> E["Embeddings"]
+    E --> V["PostgreSQL pgvector / HNSW"]
+    Q["Question Web"] --> R["Vectorisation, similarité cosinus et top-k"]
+    V --> R
+    R --> G["Seuil, génération cadrée ou refus"]
+    G --> W["Widget, citations et retour utile/inutile"]
+    W --> H["Session et rétroaction"]
+```
+
+Appliquer `python -m alembic upgrade head` dans la base dédiée et démarrer `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`. Vérifier que la deuxième ingestion conserve les empreintes et n’écrit aucun fragment. Ouvrir le widget du Web de recette, poser une question dans chaque langue, vérifier les titres cités et tester un retour utile. Les exemples de commandes utilisent une boucle locale sur le même poste.
+
+Le script écrit `retrieval-*.json`, `api-*.json` et `grille-notation-*.csv` sous `rag/evaluation/resultats/`. Conserver le SHA, le modèle, le top-k, le seuil de pertinence et le dénominateur de chaque indicateur. Pour l’exactitude, publier les effectifs correcte, partielle, incorrecte et les échecs techniques séparément. Diviser les réponses dont les citations étayent effectivement le contenu par les réponses évaluables qui doivent citer. Diviser les refus conformes par les questions qui appellent un refus. Calculer médiane et p95 sur les réponses chronométrées et indiquer l’effectif. Tracer la méthode de percentile et la liste des cinq questions relues indépendamment.
+
+Au 4 décembre 2026, `ingest --check` exécuté sur l’assemblage `d009242` confirme **34 documents, 18 370 mots, FR et EN**, au-dessus des seuils §7.1 de 25 documents et 15 000 mots. Consigner les décisions de relecture commerciale et technique et contrôler le corpus finalement approuvé après intégration de #102. L’accès OpenAI reste reporté et les résultats réels restent à mesurer.

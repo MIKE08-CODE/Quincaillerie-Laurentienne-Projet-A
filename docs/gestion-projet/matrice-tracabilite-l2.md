@@ -1,5 +1,29 @@
 # Conformité et preuves — L2
 
+## Grille A.11 par exigence
+
+La référence de code de chaque ligne est l’assemblage `d009242`. Les identifiants P01 à P08 relient chaque résultat à son SHA effectivement testé. La mise en ligne sur une révision L2 reste à établir. [Index des preuves](../livraison/L2-PREUVES.md)
+
+| ID | Critère officiel synthétisé | Priorité | Composants | Issues | PR | Tests | Preuves | Statut observé | Action restante |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A-ORD-01 | Panier persistant serveur et fusion invité à la connexion | Must | API/Web/Mobile | 70, 71, 14, 15 | 76, 91, 109, 110 | test_cart, test_cart_merge | P01 | Testé automatiquement | Rejouer la synchronisation Web/Mobile |
+| A-ORD-02 | Choix du magasin et validation de la disponibilité | Must | API/Web/Mobile | 70, 14, 15 | 76, 109, 110 | test_cart, test_checkout | P01/P03 | Validé en Web local | Vérifier les ruptures sur Mobile |
+| A-ORD-03 | Prix, promotions et taxes recalculés côté serveur | Must | API/Stripe | 73 | 106, 108 | test_pricing, test_checkout | P01/P03 | Validé en Sandbox | Rejouer sur le SHA de remise |
+| A-ORD-04 | Réservation transactionnelle et expiration à 15 min | Must | API/PostgreSQL | 72, 73 | 90, 108, 115 | test_inventory_reservations, test_checkout | P01/P02/P03 | Charge automatisée et expiration Sandbox | Contrôler l’expiration après déploiement |
+| A-ORD-05 | Paiement test confirmé par webhook signé | Must | API/Web/Stripe | 73, 14 | 106, 108, 109 | test_stripe_webhook | P03 | Validé en Sandbox Web | Recette Mobile et déploiement |
+| A-ORD-06 | Webhooks idempotents, identifiants enregistrés | Must | API/Stripe | 73 | 106 | test_stripe_webhook | P01/P03 | Validé en Sandbox | Rejouer sur le SHA de remise |
+| A-ORD-07 | Machine à états et transitions horodatées avec auteur | Must | API/clients | 75, 74 | 77, 107 | test_order_state, test_orders_pickup | P01/P04 | Testé et parcours principal observé | Valider la chronologie Mobile |
+| A-PCK-01 | Jeton signé à l’état prêt, QR Web et Mobile | Must | API/Web/Mobile | 74, 14, 15 | 107, 109, 110 | test_orders_pickup | P01/P04 | Testé et QR Web observé | Valider le QR Mobile hors ligne |
+| A-PCK-02 | Lecture QR ou numéro et nom, refus intermagasin et rejeu | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P01/P04/P07 | Jeton saisi et validé | Tester le lecteur, la voie manuelle et le refus intermagasin au Bureau |
+| A-PCK-03 | Retrait horodaté avec auteur et jeton à usage unique | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P04 | Validé manuellement en recette locale | Rejouer sur la distribution finale |
+| A-INV-01 | Stock par produit et magasin, rapproché du grand livre | Must | API/Bureau | 99 | 101, 112 | test_inventory, test_staff_inventory | P01/P03/P04 | Testé, rapprochement observé | Valider les autorisations Bureau |
+| A-INV-02 | Réception par gérant pour une liste de produits | Must | API/Bureau | 99, 19 | 101, 112 | test_staff_inventory | P01/P07 | Testé automatiquement | Valider la réception multi-produit au Bureau |
+| A-INV-05 | Préparation en magasin, checklist et statut prêt | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P01/P04 | Préparation confirmée | Rejouer sur la distribution finale |
+| A-PRV-01 | Profil, langue et préférences de communication | Must | API/Web | 68, 14 | 89, 109 | test_profile | P01 | Testé, revue requise | Confirmer le parcours de bout en bout |
+| A.8.2 | Suivi Mobile, QR et hors ligne après chargement | Obligatoire | Mobile | 15, 118 | 110, 117 | Jest | P05 | Recette partielle, anomalies ouvertes | Rejouer #118 et le parcours intégral |
+| A.9/§7 | RAG Web avec citations, feedback et mesures sur 20 questions | Obligatoire | API/Web/RAG | 94–98 | 100, 102–105 | test_chat, test_rag_pipeline, test_rag_evaluation | P06 | Testé localement, mesures bloquées | Valider le corpus et exécuter OpenAI |
+| ENF-12 | Couverture API minimale de 60 % | Obligatoire | API | 73 | 108 | pytest-cov | P01/P02 | Seuil atteint historiquement | Consigner sur le SHA de remise |
+
 Relevé de reprise du 3 décembre 2026. La L2 est en intégration. La L1 et ses preuves sont suivies dans la [matrice L1](matrice-tracabilite-l1.md).
 
 | Exigence | Code et preuve disponible | Réception restante |

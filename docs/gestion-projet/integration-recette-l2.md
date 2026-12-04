@@ -39,6 +39,22 @@ Les PR Dependabot [#80 Actions](https://github.com/MIKE08-CODE/Quincaillerie-Lau
 
 ## Livraison
 
+### Préparation de la répétition
+
+- Préparer un compte client vérifié, un commis et un gérant affectés à un magasin, ainsi qu’une affectation distincte pour le contrôle intermagasin. Distribuer les accès par canal privé. Prévoir deux commandes de recette, cinq unités pour le banc A-D1 et un bordereau de réception unique.
+- Sur le candidat isolé, lancer les migrations et l’API, puis le Web et Expo selon le [README](../../README.md). Utiliser le paquet Windows du même candidat et pointer chaque client vers l’API de recette. Vérifier le statut de l’API, le listener Stripe test et les traces expurgées avant la répétition.
+- Au Bureau, présenter le jeton au magasin incorrect, vérifier le refus, puis réaliser une cueillette autorisée et une réception. Prévoir un lecteur agissant comme clavier et documenter le mode de saisie utilisé.
+- Si un service est indisponible, présenter la preuve datée et le SHA du scénario historique correspondant, puis indiquer l’étape qui nécessite une nouvelle exécution. Pour le RAG local, annoncer le mode extractif et laisser les métriques OpenAI en attente.
+
+### Questions techniques
+
+| Question | Réponse à montrer dans le code |
+| --- | --- |
+| Pourquoi cinq clients peuvent-ils réserver les cinq dernières unités sans survente ? | Le dépôt d’inventaire verrouille les lignes et le service vérifie la quantité sous verrou. Montrer le test HTTP A-D1 et les assertions de grand livre. |
+| Comment Stripe confirme-t-il la commande et que produit une relivraison ? | La signature est vérifiée, puis l’identifiant d’événement est enregistré avec une contrainte d’unicité. Montrer la transition et le rapprochement Sandbox. |
+| Comment le Bureau bloque-t-il une commande hors magasin ? | L’API contrôle rôle et affectation, puis compare le magasin de la commande avant de valider la cueillette. |
+| D’où viennent les citations ? | La récupération pgvector sélectionne les fragments pertinents. La génération et les contrôles de réponse utilisent ces fragments et leurs titres. |
+
 Voir les [notes de version v0.2.0](notes-de-version-v0.2.0.md) à relire avant autorisation de livraison.
 
 ## Interventions du responsable

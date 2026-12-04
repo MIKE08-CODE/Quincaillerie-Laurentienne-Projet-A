@@ -125,3 +125,9 @@ comptes de démonstration sont transmis en privé au responsable du projet (cahi
 ## Suivi du livrable L2
 
 La [matrice de conformité L2](docs/gestion-projet/matrice-tracabilite-l2.md) relie les exigences aux preuves. Le [contrat OpenAPI global L2](docs/api/openapi-l2.json) est généré depuis l’API intégrée. La [procédure de recette et de fusion](docs/gestion-projet/integration-recette-l2.md) décrit les vérifications et les interventions attendues.
+
+## Dossier L2
+
+La livraison Projet A couvre le panier et le paiement Stripe test, les commandes et la cueillette, les stocks du personnel et le Conseiller Laurentien. Le dossier relie les exigences, les révisions et les résultats de recette. [Index de livraison](docs/livraison/L2-INDEX.md)
+
+Pour une répétition locale, suivre les commandes de ce README sur une révision intégrant les PR applicatives. Utiliser une base PostgreSQL de recette dédiée avec pgvector et les variables d’exemple de cette révision. La [recette Stripe](docs/deploiement/stripe-recette-l2.md) décrit le bac à sable et le [protocole RAG](rag/evaluation/relecture-et-recette.md) décrit les contrôles d’ingestion et les mesures. La vidéo de remise n’a pas encore de lien publié. Le [conducteur](docs/gestion-projet/integration-recette-l2.md#démonstration-l2-25-minutes) sert à préparer l’enregistrement.

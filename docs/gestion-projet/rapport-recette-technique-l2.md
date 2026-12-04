@@ -1,5 +1,15 @@
 # Rapport de recette technique L2
 
+## Recette sur appareil et poste Windows
+
+| Client | Révision et environnement | Réussites ou échecs observés | Vérifications restantes |
+| --- | --- | --- | --- |
+| Bureau | `a00e1e6`, Windows, API locale isolée | Premier lancement bloqué par Application Control. Un lancement interactif ultérieur a permis de confirmer les phases de connexion/MFA et de préparation avec checklist. Le démonstrateur a confirmé la validation par jeton QR et le refus du rejeu. Le relevé SQL confirme une transition, une libération et une vente. | Lecture par matériel physique, numéro et nom de famille, refus intermagasin, réception et rôles depuis le client. La commande utilisée pour le contrôle manuel est restée payée. |
+| Mobile iPhone | `d009242`, Expo Go, API isolée | Application ouverte sur l’appareil, catalogue disponible. Sélection de produit sans fiche et sélecteur FR/EN absent. [Issue #118](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/issues/118) | Vérifier la fiche, le retour, la langue persistante, la connexion, le panier, le paiement, le suivi, le QR hors ligne et la sécurité de session. |
+| Mobile Android | `d009242`, export Expo | Bundle généré. | Installer la distribution candidate et rejouer le scénario sur appareil ou émulateur autorisé. |
+
+Les fichiers Mobile et Web modifiés dans le worktree d’intégration restent préservés. Aucun résultat physique de #118 n’est attribué à ces modifications. [Index des preuves et limites](../livraison/L2-PREUVES.md)
+
 Environnement local isolé, PostgreSQL 16 et pgvector. Les vérifications Stripe automatisées simulent le prestataire. La recette de service OpenAI et le paiement Stripe en bac à sable sont des preuves distinctes.
 
 | Périmètre | Résultat |

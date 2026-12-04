@@ -1,5 +1,13 @@
 # Notes de version v0.2.0 — brouillon
 
+## Installation et exploitation
+
+Depuis le SHA approuvé, appliquer les migrations Alembic, charger les données fictives dans l’environnement de démonstration et vérifier la santé de l’API. Publier le Web par Vercel et l’API par Render selon les pipelines du dépôt. Distribuer le Bureau Windows avec l’URL de l’API configurable et joindre l’APK Android ou le lien Expo approuvé. Les URLs définitives, les empreintes des clients et le SHA seront ajoutés au moment de la validation. [Dossier de remise](../livraison/L2-INDEX.md)
+
+## Vérifications et limitations
+
+L’incrément comprend le recalcul serveur des taxes, le verrouillage du stock, l’expiration des réservations, la déduplication des événements Stripe et les contrôles de propriété et d’affectation. La confirmation Web a ensuite fait l’objet d’une régression Sandbox. Les anomalies Mobile #118, les scénarios Bureau sur matériel et les mesures RAG réelles requièrent encore des preuves. [Rapport de recette](rapport-recette-technique-l2.md)
+
 Projet A, livrable L2. Portée proposée : sessions natives, profil, panier et paiement test, commandes et cueillette, réception et stock, RAG v1 et widget. Le statut de réception se lit dans la [matrice L2](matrice-tracabilite-l2.md) et dans le rapport de cette recette. Dépendances d’exploitation : migrations Alembic, Stripe test, configuration OpenAI autorisée et corpus approuvé. Préparer les artefacts Android et Windows sur une révision approuvée. Créer l’étiquette et la release uniquement après autorisation.
 
 ## Révision à retenir et répétition officielle

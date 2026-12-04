@@ -1,4 +1,16 @@
-# Feuilles de temps — L1
+# Feuilles de temps — L1 et L2
+
+## Relevé à compléter pour les semaines 4 à 6
+
+Les lignes ci-dessous sont des emplacements de saisie. Chaque membre ajoute une ligne par activité issue de son relevé et attache l’issue ou le livrable correspondant. L’équipe reporte les données confirmées dans le wiki du dépôt.
+
+| Semaine | Date | Membre | Activité | Issue | Durée déclarée | Livrable | Observations et assistance IA | Validation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | | | | | | | | |
+| 5 | | | | | | | | |
+| 6 | | | | | | | | |
+
+## Relevé historique L1
 
 **À compléter par chaque membre de l'équipe.** Aucune heure n'est consignée dans le dépôt : les valeurs
 ne doivent pas être estimées après coup sans le préciser.

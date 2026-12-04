@@ -1,5 +1,21 @@
 # Rapports de sprint 1 à 6 — relevé factuel
 
+## Avancement cumulé des issues observées
+
+Extraction du 3 décembre 2026, 38 issues. Pour chaque date UTC, compter les valeurs `createdAt` et `closedAt` inférieures ou égales à la fin de la journée. Une case représente environ deux issues. Les dates affichées correspondent aux changements du cumul.
+
+| Date UTC | Créées (cumul) | Fermées (cumul) |
+| --- | --- | --- |
+| 19 nov. | ██████ 12 | █ 1 |
+| 20 nov. | ██████████ 20 | ███ 6 |
+| 21 nov. | ████████████ 23 | ████ 8 |
+| 26 nov. | ████████████ 23 | ███████ 13 |
+| 27 nov. | ████████████████ 31 | ███████ 14 |
+| 29 nov. | ████████████████ 31 | ████████ 16 |
+| 2 déc. | ███████████████████ 38 | ████████ 16 |
+
+Le relevé décrit le périmètre de l’extraction GitHub, avec 22 issues ouvertes et 16 fermées. L’affectation aux sprints et les estimations restent à confirmer avant tout calcul de vélocité ou de burndown.
+
 Source : extraction du dépôt et du tableau GitHub Projects le 3 décembre 2026. Les rubriques suivent le §10 du cahier des charges. Les liens sont des preuves utiles par thème. Leur regroupement ne constitue pas une affectation historique à un sprint.
 
 Le tableau contient 125 éléments; aucun ne porte de numéro de sprint exploitable (125 champs vides ou « À compléter »). 67 champs Responsable et 125 champs Heures sont également vides ou à compléter. L’extraction retourne 38 issues et 79 PR. Le journal de main contient 42 entrées datées du 2026-11-19 au 2026-11-29. Une date de commit ou de fusion n’est ni une date de cérémonie ni une durée de travail.

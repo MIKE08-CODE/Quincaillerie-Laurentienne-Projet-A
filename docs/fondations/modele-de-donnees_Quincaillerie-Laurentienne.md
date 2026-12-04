@@ -370,6 +370,15 @@ La branche #100 ajoute `rag_documents` et `document_chunks` avec suppression en 
 
 ## Modèle implémenté dans la recette L2 d009242
 
+Les modèles SQLAlchemy de ce SHA portent les contraintes suivantes. Les diagrammes initiaux ci-dessus conservent les propositions de conception.
+
+| Entité | Clé et relations dans le schéma implémenté |
+| --- | --- |
+| `carts`, `cart_items` | PK UUID. Un seul panier par utilisateur, magasin facultatif avant la commande. Clés étrangères vers panier et produit sur chaque ligne et unicité du couple, quantité de 1 à 20. |
+| `orders`, `order_items` | Commande à PK UUID avec client et magasin obligatoires. PK de ligne composée de la commande et du produit. Montants en cents cohérents, remise bornée au sous-total. Clé de checkout unique par utilisateur et identifiant Stripe unique si renseigné. |
+| `order_status_history`, `stock_movements` | Historique à PK UUID, commande obligatoire, acteur facultatif pour les événements système. L’inventaire et les écritures suivent chaque couple produit/magasin. La réservation et sa libération sont des mouvements. La cueillette associe l’empreinte unique du jeton à la commande et l’acteur à la transition. |
+| `chat_sessions`, `chat_messages` | PK UUID et relation session→messages de 1 à N. Langue FR/EN sur la session, suppression en cascade. Rétroaction nullable sur le message, horodatée lors du premier envoi. |
+
 | Relation | Implémentation et invariant |
 | --- | --- |
 | Utilisateur → panier → lignes | `carts` et `cart_items`. Le panier du client authentifié est persistant; les articles sont rattachés à son panier et aux produits du catalogue. |
