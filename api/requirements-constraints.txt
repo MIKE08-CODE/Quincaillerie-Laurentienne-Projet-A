@@ -1,0 +1,30 @@
+# Transitifs d'exécution du démarrage Linux / Python 3.11 validé par la CI de f5e8882.
+# Une contrainte ne force pas l'installation des dépendances propres à une plateforme.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+argon2-cffi-bindings==26.2.0
+cffi==2.1.1
+click==8.5.1
+deprecated==1.3.1
+dnspython==2.9.2
+h11==0.16.0
+httptools==0.9.0
+idna==3.21
+limits==5.8.0
+mako==1.4.3
+markupsafe==3.0.4
+packaging==26.4
+psycopg-binary==3.3.9
+pycparser==3.12
+pydantic==2.14.4
+pydantic-core==2.50.5
+python-dotenv==1.2.4
+pyyaml==6.0.4
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+uvloop==0.23.0
+watchfiles==1.3.0
+websockets==17.4
+wrapt==2.5.2
