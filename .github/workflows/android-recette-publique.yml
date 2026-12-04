@@ -47,14 +47,21 @@ jobs:
           directory = Path(os.environ["RUNNER_TEMP"])
           products = json.loads((directory / "catalogue.json").read_text())["items"]
           names = {product[key] for product in products for key in ("name_fr", "name_en")}
-          for _ in range(15):
+          observed = set()
+          for _ in range(12):
               try:
                   subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/catalogue.xml"],
                                  capture_output=True, timeout=45, check=True)
                   result = subprocess.run(["adb", "exec-out", "cat", "/sdcard/catalogue.xml"],
                                           capture_output=True, timeout=15, check=True)
-                  nodes = ElementTree.fromstring(result.stdout).iter("node")
-                  visible = {node.get("text") for node in nodes}
+                  nodes = list(ElementTree.fromstring(result.stdout).iter("node"))
+                  visible = {
+                      node.get(attribute, "").strip()
+                      for node in nodes
+                      if node.get("package") == "ca.quincaillerielaurentienne.mobile"
+                      for attribute in ("text", "content-desc")
+                  }
+                  observed.update(label for label in visible if label)
               except (ElementTree.ParseError, subprocess.SubprocessError):
                   time.sleep(3)
                   continue
@@ -64,6 +71,7 @@ jobs:
                   break
               time.sleep(3)
           else:
+              print(f"Libellés anonymes observés : {sorted(observed)[:12]}")
               raise SystemExit("Aucun produit du catalogue public observé dans l’interface de l’émulateur.")
           PY
       - name: Installer, lancer et vérifier le catalogue public
