@@ -41,7 +41,7 @@ jobs:
             sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
           fi
           echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
-          "$sdkmanager" --sdk_root="$sdk_root" 'platforms;android-37' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+          "$sdkmanager" --sdk_root="$sdk_root" --channel=3 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
           npm ci --no-fund
           npx --no-install expo prebuild --platform android --no-install
       - name: Compiler et vérifier l’APK de recette
