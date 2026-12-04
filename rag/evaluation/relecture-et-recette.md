@@ -6,6 +6,8 @@ Le fichier `validation-corpus.csv` inventorie les 34 documents et fige leur cont
 
 ## Exécution et grille
 
+Consigner avant l’exécution le SHA exact, le mode OpenAI, l’approbation des 34 sources et le budget autorisé. Utiliser un projet OpenAI dédié. Saisir la clé dans le gestionnaire de secrets de l’environnement ou dans une invite locale masquée. Elle doit être accessible aux seuls processus d’ingestion et d’évaluation qui en ont besoin. Conserver les exports bruts et les grilles sous un identifiant de campagne commun.
+
 Après approbation du corpus et configuration d’un accès OpenAI autorisé, utiliser une base de recette neuve avec pgvector. Renseigner en privé `OPENAI_API_KEY`, `RAG_EMBEDDING_BACKEND=openai`, les modèles `OPENAI_EMBEDDING_MODEL` et `OPENAI_CHAT_MODEL`, et `DATABASE_URL` vers la base isolée. Exécuter depuis `api/`, après démarrage de l’API et migration :
 
 ```text
@@ -47,3 +49,5 @@ Au 4 décembre 2026, `ingest --check` exécuté sur l’assemblage `d009242` con
 Sur le corpus révisé `a17f888`, `ingest --check` confirme **34 documents et 16 674 mots**, soit 17 documents par langue et un volume supérieur au seuil. Le registre de validation et les liens de l’inventaire pointent vers cette version. Le contrôle structurel confirme les cinq champs de métadonnées sur les 34 sources et la présence de toutes les sources attendues par les questions de `cb1d2bb`. La recherche de formats usuels de clés OpenAI/Stripe et d’adresses courriel ne remonte aucun candidat. La relecture ligne par ligne des renseignements personnels, du contenu technique et des politiques commerciales reste dans la grille d’approbation.
 
 Sur une base PostgreSQL jetable migrée à `e546af193527`, l’API `d009242` et le modèle local `hashing-v1-1536` ont ingéré les 34 sources de `a17f888` en 42 fragments. Le deuxième passage a trouvé 34 documents inchangés et écrit zéro fragment. `alembic check` a réussi. Le contrôle valide la structure et l’idempotence avec le modèle local.
+
+Pour la finalisation, une base distincte dédiée à l’évaluation réelle a été migrée depuis zéro jusqu’à `e546af193527` sur `3c6b0e1`. Le contrôle sans appel OpenAI a retrouvé 34 documents, 16 674 mots et les deux langues. Cette base attend l’approbation du corpus et l’autorisation de budget avant la première ingestion OpenAI.

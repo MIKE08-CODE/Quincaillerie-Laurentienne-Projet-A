@@ -1,5 +1,7 @@
 # Rapport de recette technique L2
 
+Pour l’écart intermagasins, le client Bureau donne priorité au champ QR s’il contient du texte, même lorsque le numéro et le nom sont renseignés. Dans ce cas, l’API vérifie d’abord le jeton et peut renvoyer HTTP 400 avant le contrôle du magasin. Cette branche est compatible avec le symptôme observé, dont le corps de réponse n’a pas été conservé. Le diagnostic du cas réel en lecture seule a confirmé `409 wrong_store` en mode manuel. Attribuer le HTTP 400 historique à une cause précise exige le code applicatif de sa réponse ou une reproduction avec le même parcours. En mode manuel, vérifier visuellement que le champ QR est vide.
+
 ## Clôture du candidat intégré `3c6b0e1`
 
 | Périmètre | Validation | Preuve et limites |
