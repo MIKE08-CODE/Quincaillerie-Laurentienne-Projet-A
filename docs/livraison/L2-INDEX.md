@@ -2,6 +2,8 @@
 
 ## Décision de remise
 
+La PR #120 a été fusionnée par squash sous `f5e8882e191ab9eec3359a3b25c313655b2ed6c6`. Son arbre correspond exactement à `3c6b0e1`. Le responsable du projet a autorisé une dérogation exceptionnelle pour #120 et #113 : faire passer le nombre d’approbations obligatoires de 1 à 0 pendant la seule fusion visée. Pour #120, les 25 contrôles étaient verts et le compteur a été rétabli immédiatement après le squash. Le contrôle technique effectué par l’assistant n’est pas une approbation humaine indépendante.
+
 Le candidat intégré `3c6b0e1ddc4584839104280f3cd018ca47db0e7e` de la PR #120 présente une CI verte, **870 tests API réussis, 95 % de couverture affichée et 65 contrôles physiques déclarés réussis**. Le dernier test physique intermagasins a effectivement refusé la cueillette avec un HTTP 400. La règle métier rejouée en lecture seule sur le cas réel est documentée dans le rapport. La cueillette manuelle au bon magasin, la réception multiproduit sur poste et la déconnexion sur iPhone restent à observer physiquement. [Rapport de recette actualisé](../gestion-projet/rapport-recette-technique-l2.md)
 
 La remise officielle attend la revue indépendante, la fusion approuvée, l’identification des révisions effectivement déployées et l’évaluation RAG réelle. La release `v0.2.0` est préparée sous forme de notes. [Trajectoire de fusion et démonstration](../gestion-projet/integration-recette-l2.md)
