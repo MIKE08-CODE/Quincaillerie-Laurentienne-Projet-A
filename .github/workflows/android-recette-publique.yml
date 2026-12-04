@@ -1,0 +1,78 @@
+name: android-recette-publique
+
+on:
+  push:
+    branches: [ci/73-apk-recette]
+    paths: [.github/workflows/android-recette-publique.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Télécharger et vérifier l’APK final
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47383768263 --repo "$GITHUB_REPOSITORY" \
+            --name quincaillerie-android-7ada44d-recette --dir "$RUNNER_TEMP/apk"
+          cd "$RUNNER_TEMP/apk"
+          test "$(cat SOURCE-SHA.txt)" = 7ada44d4a53dfe3afc6fc77fb6adf17be56c2aeb
+          sha256sum -c SHA256SUMS.txt
+          curl -fsS --max-time 40 \
+            'https://quincaillerie-laurentienne-api.onrender.com/api/v1/products?page=1&size=20&sort=name_asc' \
+            -o "$RUNNER_TEMP/catalogue.json"
+      - name: Détecter l’accélération disponible
+        id: accel
+        run: |
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo 'software=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'software=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Installer, lancer et vérifier le catalogue public
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-linux-hw-accel: ${{ steps.accel.outputs.software }}
+          emulator-boot-timeout: 720
+          script: |
+            adb install "$RUNNER_TEMP/apk/Quincaillerie-Mobile-7ada44d-recette.apk"
+            adb shell monkey -p ca.quincaillerielaurentienne.mobile -c android.intent.category.LAUNCHER 1
+            python - <<'PY'
+            import json
+            import os
+            from pathlib import Path
+            import subprocess
+            import time
+            from xml.etree import ElementTree
+
+            directory = Path(os.environ["RUNNER_TEMP"])
+            products = json.loads((directory / "catalogue.json").read_text())["items"]
+            names = {product[key] for product in products for key in ("name_fr", "name_en")}
+            for _ in range(15):
+                subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/catalogue.xml"],
+                               capture_output=True, timeout=20)
+                result = subprocess.run(["adb", "exec-out", "cat", "/sdcard/catalogue.xml"],
+                                        capture_output=True, timeout=10)
+                if result.returncode == 0:
+                    try:
+                        nodes = ElementTree.fromstring(result.stdout).iter("node")
+                    except ElementTree.ParseError:
+                        time.sleep(3)
+                        continue
+                    visible = {node.get("text") for node in nodes}
+                    if names & visible:
+                        print("APK 7ada44d installé et lancé. Produit visible concordant avec le catalogue public.")
+                        print(f"Produits publics affichés et reconnus : {len(names & visible)}")
+                        break
+                time.sleep(3)
+            else:
+                raise SystemExit("Aucun produit du catalogue public observé dans l’interface de l’émulateur.")
+            PY
