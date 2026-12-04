@@ -17,12 +17,16 @@ La référence de code de chaque ligne est l’assemblage `d009242`. Les identif
 | A-PCK-02 | Lecture QR ou numéro et nom, refus intermagasin et rejeu | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P01/P04/P07 | Jeton saisi et validé | Tester le lecteur, la voie manuelle et le refus intermagasin au Bureau |
 | A-PCK-03 | Retrait horodaté avec auteur et jeton à usage unique | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P04 | Validé manuellement en recette locale | Rejouer sur la distribution finale |
 | A-INV-01 | Stock par produit et magasin, rapproché du grand livre | Must | API/Bureau | 99 | 101, 112 | test_inventory, test_staff_inventory | P01/P03/P04 | Testé, rapprochement observé | Valider les autorisations Bureau |
-| A-INV-02 | Réception par gérant pour une liste de produits | Must | API/Bureau | 99, 19 | 101, 112 | test_staff_inventory | P01/P07 | Testé automatiquement | Valider la réception multi-produit au Bureau |
+| A-INV-02 | Réception par gérant pour une liste de produits | Must | API/Bureau | 99, 19 | 101, 112 | test_staff_inventory | P01/P07 | API multi-ligne testée, Bureau non conforme au bordereau multi-produit | Permettre de constituer une liste de produits au Bureau et envoyer le bordereau d’un seul appel |
 | A-INV-05 | Préparation en magasin, checklist et statut prêt | Must | API/Bureau | 74, 19 | 107, 112 | test_orders_pickup | P01/P04 | Préparation confirmée | Rejouer sur la distribution finale |
 | A-PRV-01 | Profil, langue et préférences de communication | Must | API/Web | 68, 14 | 89, 109 | test_profile | P01 | Testé, revue requise | Confirmer le parcours de bout en bout |
 | A.8.2 | Suivi Mobile, QR et hors ligne après chargement | Obligatoire | Mobile | 15, 118 | 110, 117 | Jest | P05 | Recette partielle, anomalies ouvertes | Rejouer #118 et le parcours intégral |
 | A.9/§7 | RAG Web avec citations, feedback et mesures sur 20 questions | Obligatoire | API/Web/RAG | 94–98 | 100, 102–105 | test_chat, test_rag_pipeline, test_rag_evaluation | P06 | Testé localement, mesures bloquées | Valider le corpus et exécuter OpenAI |
 | ENF-12 | Couverture API minimale de 60 % | Obligatoire | API | 73 | 108 | pytest-cov | P01/P02 | Seuil atteint historiquement | Consigner sur le SHA de remise |
+| A-D1 | Éviter la survente pour 50 acheteurs et cinq unités | Obligatoire | API/PostgreSQL | 72, 73 | 90, 108 | test_checkout | P01/P02 | Testé automatiquement | Rejouer sur le SHA de remise |
+| A-D2 | Ignorer le prix client et appliquer les taxes serveur | Obligatoire | API/Stripe | 73 | 106, 108 | test_pricing, test_checkout | P01/P03 | Testé et rapproché en Sandbox | Conserver la preuve sur le SHA de remise |
+| A-D3 | Refuser les webhooks falsifiés et traiter une seule fois | Obligatoire | API/Stripe | 73 | 106 | test_stripe_webhook | P01/P03 | Testé et rejeu Sandbox observé | Rejouer sur le SHA de remise |
+| A-D4 | Empêcher l’IDOR et l’accès intermagasin | Obligatoire | API/Bureau | 74, 99 | 101, 107 | test_orders_pickup, test_staff_inventory | P01/P04 | Refus API testés, recette Bureau partielle | Consigner le refus intermagasin sur le poste |
 
 Relevé de reprise du 3 décembre 2026. La L2 est en intégration. La L1 et ses preuves sont suivies dans la [matrice L1](matrice-tracabilite-l1.md).
 

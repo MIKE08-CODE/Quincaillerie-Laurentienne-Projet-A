@@ -16,6 +16,15 @@ Extraction du 3 décembre 2026, 38 issues. Pour chaque date UTC, compter les val
 
 Le relevé décrit le périmètre de l’extraction GitHub, avec 22 issues ouvertes et 16 fermées. L’affectation aux sprints et les estimations restent à confirmer avant tout calcul de vélocité ou de burndown.
 
+### Suivi des actions pour la rétrospective des semaines 4 à 6
+
+| Constat vérifiable | Action | État de l’action |
+| --- | --- | --- |
+| #116 et #117 ont échoué à l’audit npm de leur branche | Rejouer les audits après intégration de #93 | Proposée dans l’ordre de revue, décision d’équipe à confirmer |
+| #118 consigne deux défauts sur iPhone | Tester la fiche, le retour à la liste et la langue après redémarrage | Corrections présentes dans le worktree local, recette physique en attente |
+| Les données de sprints et les durées sont incomplètes | Compléter les champs Project et les relevés hebdomadaires auprès des membres | Proposée, responsables et validation d’équipe à confirmer |
+| L’évaluation réelle du RAG nécessite un autre évaluateur | Assigner les cinq questions et conserver les grilles indépendantes | Grilles préparées, affectation et exécution en attente |
+
 Source : extraction du dépôt et du tableau GitHub Projects le 3 décembre 2026. Les rubriques suivent le §10 du cahier des charges. Les liens sont des preuves utiles par thème. Leur regroupement ne constitue pas une affectation historique à un sprint.
 
 Le tableau contient 125 éléments; aucun ne porte de numéro de sprint exploitable (125 champs vides ou « À compléter »). 67 champs Responsable et 125 champs Heures sont également vides ou à compléter. L’extraction retourne 38 issues et 79 PR. Le journal de main contient 42 entrées datées du 2026-11-19 au 2026-11-29. Une date de commit ou de fusion n’est ni une date de cérémonie ni une durée de travail.

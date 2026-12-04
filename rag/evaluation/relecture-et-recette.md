@@ -18,9 +18,13 @@ python -m app.rag.evaluate api --base-url http://127.0.0.1:8000
 
 L’évaluateur 1 note les 20 lignes dans la grille générée. Le [modèle à 20 lignes](grille-premier-evaluateur.csv) permet aussi de préparer la notation avant de recevoir les réponses. Transmettre au second évaluateur la réponse, les citations, les points attendus et cinq lignes sans les notes du premier. Utiliser `grille-second-evaluateur.csv`. Réconcilier ensuite les verdicts en conservant les deux grilles originales. Documenter commit, configuration, quatre familles de métriques et latences dans le [rapport d’évaluation](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/blob/3cf5a3e/rag/evaluation/rapport-v1.md). La recette technique avec le vectoriseur local et les réponses simulées vérifie l’intégration et les garde-fous. Les métriques de qualité réelles restent non mesurées avant cette exécution.
 
+La grille à 20 lignes reprend les attentes de `cb1d2bb`, tête de #105 lors du relevé. Pour la compléter, rapprocher les deux exports par identifiant de question. Verser la réponse, les citations, les sources récupérées, le succès @k, le statut de refus et la latence avant la notation. Si la révision retenue modifie une question ou le corpus, synchroniser les attentes avant de lancer la campagne.
+
 Utiliser l’inventaire des 34 documents dans [ce tableau](inventaire-validation-corpus.md) pour répartir la relecture et comparer les paires FR/EN.
 
 ## Pipeline et contrôle des sorties
+
+Le candidat utilise `RAG_TOP_K=5` et `RAG_MIN_SCORE=0.25` par défaut. Le service de chat filtre les fragments selon ce seuil avant génération. Conserver ces paramètres avec les résultats et noter toute modification.
 
 ```mermaid
 flowchart LR

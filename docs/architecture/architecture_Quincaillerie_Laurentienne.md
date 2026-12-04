@@ -246,6 +246,8 @@ flowchart TB
 
 ## Transactions et RAG — L2 en intégration
 
+Les flux ci-dessous correspondent à l’assemblage local `d009242`. Les schémas et états L1 des sections précédentes décrivent leur jalon historique.
+
 ```mermaid
 flowchart LR
     W["Web Vite"] -->|HTTPS, cookie et jeton d’accès| API["API FastAPI"]
@@ -265,3 +267,29 @@ Le navigateur relaie les routes publiques et authentifiées via Vercel. Le jeton
 Le checkout relit panier, prix et promotions. Le stockage PostgreSQL réserve le stock et conserve le montant, la tentative et un instantané du panier. Seul le webhook signé confirme le paiement. Le traitement périodique libère les réservations arrivées à échéance pendant que l’API s’exécute. Le QR ne représente pas une vente tant que le serveur n’a pas validé la cueillette et enregistré la transition et le mouvement.
 
 Le RAG sépare l’ingestion du parcours conversationnel. Le corpus approuvé est fragmenté et indexé dans PostgreSQL. La génération s’appuie sur les fragments récupérés et fournit les références affichées par le widget. La mise en service et les mesures réelles restent à documenter dans la [matrice L2](../gestion-projet/matrice-tracabilite-l2.md).
+
+### Séquence de paiement et de cueillette
+
+```mermaid
+sequenceDiagram
+    participant C as Client Web ou Mobile
+    participant A as API FastAPI
+    participant D as PostgreSQL
+    participant S as Stripe Sandbox
+    participant B as Bureau
+    C->>A: Checkout et magasin choisi
+    A->>D: Relire, verrouiller et réserver
+    A->>S: Créer ou retrouver l’intention
+    A-->>C: Données de paiement de l’intention
+    C->>S: Confirmer le paiement test
+    S->>A: Webhook signé
+    A->>D: Dédupliquer et enregistrer l’état payé
+    B->>A: Session MFA puis préparer et marquer prête
+    A->>D: Historiser et enregistrer l’empreinte QR
+    C->>A: Charger le détail et le jeton de retrait
+    B->>A: Présenter le jeton au magasin
+    A->>D: Vérifier, libérer la réservation et inscrire la vente
+    A-->>B: Commande récupérée
+```
+
+Le service de réception applique le rôle et l’affectation avant de mettre à jour le stock et le grand livre. L’expiration, le paiement tardif et la relivraison d’événements sont couverts dans le [rapport de défis](../challenges.md). Les décisions existantes se trouvent dans les ADR [010](../adr/0010-session-clients-natifs.md), [011](../adr/0011-rag-pgvector-et-embeddings.md), [012](../adr/0012-paiements-stripe-mode-test.md) et [013](../adr/0013-tentative-checkout-et-expiration.md).

@@ -19,7 +19,7 @@ Le 4 décembre 2026, GitHub donnait `80e1d8c442c234a58dd79e2f01fa3787a730cae8` p
 
 ## Applications, preuves et remise
 
-- [Web public](https://quincaillerie-laurentienne-seven.vercel.app) et [santé de l’API publique](https://quincaillerie-laurentienne-api.onrender.com/health). L’association de ces URLs à un SHA L2 reste à établir.
+- Le Web et la santé de l’API ont répondu HTTP 200 le 4 décembre 2026. Le premier contrôle de l’API a expiré après 45 secondes, puis le deuxième a réussi. L’association des URLs à un SHA L2 reste à établir. [Web public](https://quincaillerie-laurentienne-seven.vercel.app), [santé de l’API](https://quincaillerie-laurentienne-api.onrender.com/health)
 - [Preuves L2](L2-PREUVES.md), [conducteur de 25 minutes](../gestion-projet/integration-recette-l2.md#démonstration-l2-25-minutes), [notes v0.2.0](../gestion-projet/notes-de-version-v0.2.0.md).
 - Bureau et Mobile. Publier les clients de la révision approuvée sur GitHub Releases et via l’APK ou le lien Expo retenu. Consigner la révision et les empreintes des distributions.
 
@@ -27,7 +27,7 @@ Le 4 décembre 2026, GitHub donnait `80e1d8c442c234a58dd79e2f01fa3787a730cae8` p
 
 - [ ] Obtenir les approbations indépendantes et les contrôles obligatoires sur les têtes des PR, puis relever le SHA de `main`.
 - [ ] Tester les migrations sur une base isolée et relancer la CI et les suites consolidées sur ce SHA. Vérifier l’OpenAPI généré.
-- [ ] Installer les clients distribuables, rejouer #118 et les parcours Mobile et Bureau restants. Confirmer les URLs et la recette Stripe autorisée.
+- [ ] Terminer la réception de bordereaux multi-produits au Bureau, installer les clients distribuables et rejouer #118 et les scénarios physiques. Confirmer le SHA des URLs et la recette Stripe autorisée.
 - [ ] Approuver le corpus, exécuter l’évaluation réelle et recueillir les deux grilles humaines.
 - [ ] Rattacher les relevés d’équipe aux sprints 4–6, compléter les durées et les actions approuvées.
 - [ ] Obtenir l’autorisation de publier `v0.2.0` et joindre les notes, les URLs et les distributions à la remise.
