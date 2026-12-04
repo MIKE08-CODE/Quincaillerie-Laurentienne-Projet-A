@@ -194,7 +194,9 @@ jobs:
 
       # Uniquement les dépendances d'exécution : prouve que la production n'a pas besoin des outils de dev.
       - name: Installation des dépendances d'exécution
-        run: python -m pip install -r requirements.txt
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
 
       - name: Générer des secrets éphémères (masqués dans les journaux)
         shell: python

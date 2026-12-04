@@ -1,6 +1,11 @@
 # Dépendances d'exécution de l'API.
-# Les versions sont figées pour que toute l'équipe (et la CI) obtienne exactement le même environnement.
+# Versions directes figées pour Render, le développement et la CI.
+-c requirements-constraints.txt
 fastapi==0.165.0
+# FastAPI 0.165 appelle _logs.get_logger avec trois arguments positionnels.
+# OpenTelemetry 1.46.0 rend les arguments après le nom utilisables uniquement par mot-clé.
+opentelemetry-api==1.45.3
+starlette==1.10.0
 uvicorn[standard]==0.54.0
 pydantic-settings==2.16.3
 sqlalchemy==2.1.9
