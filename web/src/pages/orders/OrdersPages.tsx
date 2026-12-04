@@ -222,7 +222,14 @@ export function OrderPage() {
     );
   if (state.status === "loading") return <Loading />;
   if (state.status === "error")
-    return <p role="alert">{errorText(t, state.error)}</p>;
+    return (
+      <section>
+        <p role="alert">{errorText(t, state.error)}</p>
+        <button type="button" onClick={reload}>
+          {t("cart.refreshStatus")}
+        </button>
+      </section>
+    );
   const order =
     confirmation?.kind === "confirmed" ? confirmation.order : initialOrder;
   if (!order) return null;
