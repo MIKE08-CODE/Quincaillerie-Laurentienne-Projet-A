@@ -46,6 +46,7 @@ export function CatalogPage() {
   const page = readPage(params.get("page"));
   const [key, reload] = useReload();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(true);
 
   const categories = useApi((s) => catalogApi.categories(s), []);
   const products = useApi(
@@ -121,6 +122,9 @@ export function CatalogPage() {
           >
             <div className="filters__head">
               <h2>
+                <span className="filters__icon" aria-hidden="true">
+                  <Icon name="filter" size={16} />
+                </span>
                 {t("catalog.filters")}
                 {activeCount > 0 && (
                   <span className="count-dot">{activeCount}</span>
@@ -128,31 +132,90 @@ export function CatalogPage() {
               </h2>
               <button
                 type="button"
-                className="button button--secondary button--sm"
+                className="filters__reset"
                 disabled={activeCount === 0 && sort === "newest"}
                 onClick={() => setParams(new URLSearchParams())}
               >
-                <Icon name="reset" size={15} />
+                <Icon name="reset" size={14} />
                 {t("catalog.reset")}
               </button>
             </div>
-            <div className="filters__group">
-              <div className="filters__group-head">
-                <span className="eyebrow">{t("catalog.category")}</span>
+
+            {current && (
+              <div className="filters__selection">
+                <span className="filters__label">
+                  {t("catalog.yourSelection")}
+                </span>
+                <div className="filters__selected">
+                  <span className="filters__selected-path">
+                    {path.slice(0, -1).map((node) => (
+                      <span key={node.id}>
+                        {localized(node, "name", lang)}
+                        <Icon name="chevronRight" size={12} />
+                      </span>
+                    ))}
+                    <strong>{title}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="filters__selected-remove"
+                    aria-label={t("catalog.removeFilter", { name: title })}
+                    onClick={() => update({ categorie: null })}
+                  >
+                    <Icon name="close" size={14} />
+                  </button>
+                </div>
               </div>
-              {categories.status === "success" && (
-                <CategoryTree
-                  nodes={categories.data}
-                  selected={category}
-                  onSelect={(id) => update({ categorie: id })}
-                />
+            )}
+
+            <section
+              className="filters__group"
+              aria-labelledby="filters-category"
+            >
+              <button
+                type="button"
+                id="filters-category"
+                className="filters__group-head"
+                aria-expanded={categoryOpen}
+                onClick={() => setCategoryOpen((o) => !o)}
+              >
+                <span className="filters__label">{t("catalog.category")}</span>
+                <Icon name="chevronDown" size={16} />
+              </button>
+              {categoryOpen && (
+                <div className="filters__group-body">
+                  {categories.status === "success" && (
+                    <CategoryTree
+                      nodes={categories.data}
+                      selected={category}
+                      onSelect={(id) => update({ categorie: id })}
+                    />
+                  )}
+                  {categories.status === "loading" && (
+                    <div className="skeleton" style={{ height: 220 }} />
+                  )}
+                  {categories.status === "error" && (
+                    <ErrorMessage error={categories.error} />
+                  )}
+                </div>
               )}
-              {categories.status === "loading" && (
-                <div className="skeleton" style={{ height: 160 }} />
-              )}
-              {categories.status === "error" && (
-                <ErrorMessage error={categories.error} />
-              )}
+            </section>
+
+            <div className="filters__footer">
+              <button
+                type="button"
+                className="button button--primary button--block"
+                onClick={() => {
+                  setFiltersOpen(false);
+                  document
+                    .getElementById("catalog-results")
+                    ?.scrollIntoView?.({ block: "start" });
+                }}
+              >
+                {products.status === "success"
+                  ? t("catalog.showResults", { count: products.data.total })
+                  : t("catalog.hideFilters")}
+              </button>
             </div>
           </aside>
         </div>

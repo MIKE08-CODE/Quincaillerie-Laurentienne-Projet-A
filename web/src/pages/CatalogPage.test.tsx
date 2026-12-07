@@ -51,6 +51,11 @@ describe("Catalogue (A-CAT-01)", () => {
     renderAt("/produits");
     const nav = await screen.findByRole("navigation", { name: "Catégories" });
     await userEvent.click(
+      within(nav).getByRole("button", {
+        name: "Afficher les sous-catégories de Outils",
+      }),
+    );
+    await userEvent.click(
       within(nav).getByRole("button", { name: "Perceuses" }),
     );
     await userEvent.selectOptions(
@@ -71,6 +76,64 @@ describe("Catalogue (A-CAT-01)", () => {
         "2",
       ),
     );
+  });
+
+  it("recherche une catégorie sans tenir compte des accents", async () => {
+    mockApi((url) => {
+      if (url.pathname === "/api/v1/categories") return { body: categories };
+      if (url.pathname === "/api/v1/products")
+        return { body: page([product()]) };
+      return undefined;
+    });
+    renderAt("/produits");
+    const nav = await screen.findByRole("navigation", { name: "Catégories" });
+    expect(
+      within(nav).queryByRole("button", { name: "Perceuses" }),
+    ).not.toBeInTheDocument();
+    const search = within(nav).getByRole("searchbox", {
+      name: "Rechercher une catégorie",
+    });
+    await userEvent.type(search, "PERCEUSE");
+    expect(
+      within(nav).getByRole("button", { name: "Perceuses" }),
+    ).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, "zzz");
+    expect(
+      within(nav).getByText("Aucune catégorie ne correspond."),
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre le chemin de la catégorie choisie et permet de la retirer", async () => {
+    const fetchMock = mockApi((url) => {
+      if (url.pathname === "/api/v1/categories") return { body: categories };
+      if (url.pathname === "/api/v1/products")
+        return { body: page([product()]) };
+      return undefined;
+    });
+    renderAt("/produits?categorie=c1");
+    const nav = await screen.findByRole("navigation", { name: "Catégories" });
+    expect(
+      within(nav).getByRole("button", { name: "Perceuses" }),
+    ).toHaveAttribute("aria-current", "true");
+    expect(
+      within(nav).getByRole("button", {
+        name: "Masquer les sous-catégories de Outils",
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Votre sélection")).toBeInTheDocument();
+    const filters = screen.getByRole("complementary", { name: "Filtres" });
+    await userEvent.click(
+      within(filters).getByRole("button", {
+        name: "Retirer le filtre Perceuses",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        lastCall(fetchMock, "/products")?.searchParams.get("category_id"),
+      ).toBeNull(),
+    );
+    expect(screen.queryByText("Votre sélection")).not.toBeInTheDocument();
   });
 
   it("indique l'absence de produits", async () => {
