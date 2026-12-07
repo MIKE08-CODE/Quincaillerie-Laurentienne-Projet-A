@@ -8,7 +8,8 @@
     "login": "Connexion",
     "account": "Mon compte",
     "admin": "Administration",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "skip": "Aller au contenu"
   },
   "language": {
     "switch": "English",
@@ -20,14 +21,35 @@
     "submit": "Rechercher",
     "title": "Résultats pour « {{q}} »",
     "empty": "Aucun produit ne correspond à « {{q}} ».",
-    "prompt": "Saisissez un mot pour lancer la recherche, en français ou en anglais."
+    "prompt": "Saisissez un mot pour lancer la recherche, en français ou en anglais.",
+    "eyebrow": "Recherche",
+    "emptyTitle": "Aucun résultat"
   },
   "home": {
     "title": "Tout pour vos projets, près de chez vous",
     "intro": "Consultez le catalogue et la disponibilité dans nos magasins de Saint-Jérôme, Sainte-Agathe-des-Monts et Mont-Tremblant.",
     "categories": "Parcourir par catégorie",
     "newest": "Nouveautés",
-    "seeAll": "Voir tout le catalogue"
+    "seeAll": "Voir tout le catalogue",
+    "promiseLabel": "Nos engagements",
+    "promises": {
+      "pickup": {
+        "title": "Cueillette gratuite",
+        "body": "Un code QR vous attend dès que votre commande est prête au comptoir."
+      },
+      "returns": {
+        "title": "Retour sous 30 jours",
+        "body": "Avec votre numéro de commande, remboursé sur le mode de paiement d'origine."
+      },
+      "payment": {
+        "title": "Paiement sécurisé",
+        "body": "Par carte, traité par Stripe : nous ne voyons jamais vos données de carte."
+      }
+    },
+    "newestLead": "Les derniers produits arrivés dans nos rayons.",
+    "categoriesLead": "Outils, plomberie, électricité : tout est classé comme en magasin.",
+    "subcategories_one": "{{count}} sous-catégorie",
+    "subcategories_other": "{{count}} sous-catégories"
   },
   "catalog": {
     "title": "Catalogue",
@@ -43,13 +65,26 @@
     },
     "count_one": "{{count}} produit",
     "count_other": "{{count}} produits",
-    "empty": "Aucun produit dans cette catégorie."
+    "empty": "Aucun produit dans cette catégorie.",
+    "bandTitle": "Tout pour vos projets, près de chez vous.",
+    "filters": "Filtres",
+    "showFilters": "Afficher les filtres",
+    "hideFilters": "Masquer les filtres",
+    "reset": "Tout réinitialiser",
+    "category": "Catégorie",
+    "activeFilters": "Filtre actif",
+    "removeFilter": "Retirer le filtre {{name}}",
+    "add": "Ajouter",
+    "added": "Ajouté",
+    "addLabel": "Ajouter {{name}} au panier",
+    "departments": "Rayons"
   },
   "pagination": {
     "label": "Pagination",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page {{page}} sur {{pages}}"
+    "page": "Page {{page}} sur {{pages}}",
+    "goTo": "Aller à la page {{page}}"
   },
   "product": {
     "sku": "SKU",
@@ -60,7 +95,33 @@
     "back": "Retour au catalogue",
     "notFound": "Ce produit est introuvable ou n'est plus offert.",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "breadcrumb": "Fil d'Ariane",
+    "notFoundTitle": "Produit introuvable",
+    "imageN": "Afficher l'image {{n}}",
+    "taxesExtra": "taxes en sus",
+    "stepStore": "1. Magasin de cueillette",
+    "stepQuantity": "2. Quantité",
+    "max": "max. {{max}}",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "addToCart": "Ajouter au panier · {{price}}",
+    "addMore": "Ajouter encore · {{price}}",
+    "buyNow": "Commander maintenant",
+    "inCart": "{{count}} dans votre panier · cueillette à {{store}}",
+    "inCartNoStore": "{{count}} dans votre panier",
+    "outHere": "Rupture à {{store}} : choisissez un autre magasin pour ce produit.",
+    "trust": {
+      "pickup": "Cueillette gratuite, code QR à la remise",
+      "returns": "Retour sous 30 jours avec le no de commande",
+      "payment": "Paiement sécurisé par Stripe"
+    },
+    "askTitle": "Une question sur ce produit?",
+    "askBody": "Le Conseiller Laurentien répond à partir de nos guides et cite ses sources.",
+    "askChipProduct": "Conseils d'utilisation",
+    "askChipReturns": "Politique de retour",
+    "askAbout": "Quels conseils pour bien choisir et utiliser : {{name}}?",
+    "askReturns": "Quelle est votre politique de retour?"
   },
   "status": {
     "in_stock": "En stock",
@@ -70,7 +131,8 @@
   "stores": {
     "title": "Nos magasins",
     "hours": "Heures d'ouverture",
-    "phone": "Téléphone"
+    "phone": "Téléphone",
+    "lead": "Trois magasins dans les Laurentides : la même équipe, en ligne et au comptoir."
   },
   "days": {
     "mon": "Lundi",
@@ -90,7 +152,8 @@
   },
   "notFound": {
     "title": "Page introuvable",
-    "back": "Retour à l'accueil"
+    "back": "Retour à l'accueil",
+    "body": "L'adresse est peut-être erronée, ou la page a été déplacée."
   },
   "auth": {
     "fields": {
@@ -100,7 +163,10 @@
       "password": "Mot de passe",
       "newPassword": "Nouveau mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
-      "mfaCode": "Code à 6 chiffres de votre application d'authentification"
+      "mfaCode": "Code à 6 chiffres de votre application d'authentification",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "emailPlaceholder": "nom@exemple.com"
     },
     "register": {
       "title": "Créer un compte",
@@ -110,14 +176,26 @@
       "marketing": "Je souhaite recevoir les promotions par courriel (facultatif).",
       "done": "Si l'adresse peut être utilisée, un courriel de vérification vient d'être envoyé. Ouvrez le lien qu'il contient (valide 24 heures) pour activer votre compte.",
       "privacyLink": "Lire la politique de confidentialité (ébauche à valider)",
-      "haveAccount": "J'ai déjà un compte"
+      "haveAccount": "J'ai déjà un compte",
+      "lead": "Commandez en ligne et récupérez en magasin, sans attente.",
+      "doneTitle": "Vérifiez votre courriel",
+      "doneTo": "Nous avons envoyé un lien de confirmation à {{email}}.",
+      "next1": "Ouvrez le courriel « Confirmez votre courriel » (vérifiez aussi les indésirables).",
+      "next2": "Cliquez sur le lien : il est valide 24 heures.",
+      "next3": "Revenez vous connecter pour passer votre commande.",
+      "noEmail": "Rien reçu après quelques minutes?",
+      "resend": "Renvoyer le lien"
     },
     "login": {
-      "title": "Connexion",
+      "title": "Bon retour parmi nous",
       "submit": "Se connecter",
       "verify": "Valider le code",
       "forgot": "Mot de passe oublié ?",
-      "register": "Créer un compte"
+      "register": "Créer un compte",
+      "lead": "Connectez-vous pour retrouver votre panier et vos commandes.",
+      "leadCheckout": "Connectez-vous pour payer : votre panier vous suit.",
+      "mfaTitle": "Vérification en deux étapes",
+      "mfaLead": "Entrez le code à 6 chiffres affiché dans votre application d'authentification."
     },
     "verify": {
       "title": "Vérification du courriel",
@@ -130,7 +208,9 @@
     "forgot": {
       "title": "Mot de passe oublié",
       "submit": "Recevoir un lien de réinitialisation",
-      "done": "Si un compte existe pour cette adresse, un courriel de réinitialisation vient d'être envoyé (lien valide 30 minutes)."
+      "done": "Si un compte existe pour cette adresse, un courriel de réinitialisation vient d'être envoyé (lien valide 30 minutes).",
+      "lead": "Entrez votre courriel : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "doneTo": "Si un compte existe pour {{email}}, un lien de réinitialisation vient d'y être envoyé. Il est valide 30 minutes."
     },
     "reset": {
       "title": "Nouveau mot de passe",
@@ -145,7 +225,11 @@
       "role": "Rôle",
       "logout": "Se déconnecter",
       "signedOut": "Vous n'êtes pas connecté.",
-      "mfaSetupRequired": "Votre rôle exige l'authentification multifacteur : configurez-la avant d'accéder aux fonctions du personnel."
+      "mfaSetupRequired": "Votre rôle exige l'authentification multifacteur : configurez-la avant d'accéder aux fonctions du personnel.",
+      "emailStatus": "Courriel",
+      "navLabel": "Raccourcis du compte",
+      "staffTitle": "Compte du personnel",
+      "staffBody": "Votre compte donne accès aux outils du personnel de votre magasin (application de bureau). Le profil client ne s'applique pas."
     },
     "roles": {
       "client": "Client",
@@ -168,7 +252,10 @@
       "password_too_common": "Ce mot de passe est trop courant. Choisissez-en un autre.",
       "password_too_simple": "Le mot de passe est trop répétitif. Choisissez-en un autre.",
       "password_contains_personal_info": "Le mot de passe ne doit pas contenir votre courriel, votre nom ni le nom du magasin."
-    }
+    },
+    "show": "Afficher",
+    "hide": "Masquer",
+    "backToLogin": "Retour à la connexion"
   },
   "admin": {
     "title": "Administration du catalogue",
@@ -217,7 +304,15 @@
       "not_authenticated": "Session expirée : reconnectez-vous.",
       "invalid_token": "Session expirée : reconnectez-vous.",
       "network_error": "Serveur injoignable : vérifiez la connexion et réessayez (le premier appel peut prendre jusqu'à une minute)."
-    }
+    },
+    "lead": "Produits, prix, visibilité et images du catalogue.",
+    "navLabel": "Administration",
+    "nav": {
+      "products": "Produits",
+      "shop": "Retour à la boutique"
+    },
+    "pricePreview": "Affiché : {{price}}",
+    "priceHint": "En dollars, par exemple 129,99"
   },
   "mfa": {
     "title": "Authentification multifacteur",
@@ -284,9 +379,21 @@
       "network": "Le serveur est injoignable. Vérifiez votre connexion, puis réessayez.",
       "generic": "Une erreur est survenue. Réessayez plus tard.",
       "feedback": "Votre avis n'a pas pu être enregistré."
+    },
+    "subtitle": "Répond à partir de nos guides et cite ses sources.",
+    "closePanel": "Fermer le conseiller",
+    "suggestions": {
+      "returns": "Puis-je retourner un outil ouvert?",
+      "pickup": "Comment fonctionne la cueillette?",
+      "concrete": "Quel foret pour le béton?"
     }
   },
-  "footer": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle.",
+  "footer": {
+    "about": "Trois quincailleries des Laurentides. Commandez en ligne, récupérez au comptoir de votre magasin.",
+    "shop": "Magasiner",
+    "stores": "Nos magasins",
+    "legal": "© Quincaillerie Laurentienne — projet de démonstration, aucune vente réelle."
+  },
   "orders": {
     "title": "Mes commandes",
     "detailTitle": "Commande",
@@ -318,13 +425,23 @@
     "qr": {
       "alt": "Code QR de cueillette de la commande {{number}}",
       "help": "Présentez ce code au comptoir de cueillette du magasin {{store}}.",
-      "expires": "Valable jusqu'au {{date}}, une seule fois."
+      "expires": "Valable jusqu'au {{date}}, une seule fois.",
+      "title": "Votre code de cueillette"
     },
     "errors": {
       "notFound": "Commande introuvable.",
       "network": "Le serveur est injoignable. Réessayez.",
       "generic": "Une erreur est survenue. Réessayez plus tard.",
       "qr": "Le code de cueillette n'a pas pu être affiché. Réessayez ou présentez votre numéro de commande."
+    },
+    "lead": "Suivez vos commandes et retrouvez le code QR de cueillette.",
+    "summary": "Montants",
+    "progressLabel": "Avancement de la commande",
+    "steps": {
+      "paid": "Paiement reçu",
+      "preparing": "En cours",
+      "ready_for_pickup": "Prête au comptoir",
+      "picked_up": "Remise"
     }
   },
   "profile": {
@@ -333,7 +450,8 @@
     "marketing": "Recevoir les courriels promotionnels",
     "save": "Enregistrer le profil",
     "saved": "Votre profil a été enregistré.",
-    "error": "Impossible d’enregistrer le profil."
+    "error": "Impossible d’enregistrer le profil.",
+    "unsaved": "Modifications non enregistrées"
   },
   "cart": {
     "confirmationRetrying": "La vérification du paiement a échoué. Nouvelle tentative en cours.",
@@ -357,7 +475,7 @@
     "quantity": "Quantité pour {{name}}",
     "remove": "Retirer",
     "subtotal": "Sous-total",
-    "prepare": "Calculer les taxes et préparer le paiement",
+    "prepare": "Réserver et calculer le total",
     "payment": "Paiement de test",
     "discount": "Remise",
     "gst": "TPS (5 %)",
@@ -370,6 +488,138 @@
       "no_store_selected": "Choisissez un magasin.",
       "insufficient_stock": "Quantité indisponible dans ce magasin.",
       "product_inactive": "Produit retiré du catalogue."
+    },
+    "drawerTitle": "Votre panier",
+    "drawerMeta_one": "{{count}} article · cueillette à {{store}}",
+    "drawerMeta_other": "{{count}} articles · cueillette à {{store}}",
+    "drawerMetaNoStore_one": "{{count}} article",
+    "drawerMetaNoStore_other": "{{count}} articles",
+    "close": "Fermer le panier",
+    "checkout": "Passer au paiement",
+    "viewCart": "Voir le panier complet",
+    "estimatedTotal": "Total estimé",
+    "estimateNote": "Taxes estimées. Le montant exact est calculé par nos serveurs au moment de payer.",
+    "emptyTitle": "Votre panier est vide",
+    "emptyBody": "Ajoutez des articles depuis le catalogue : ils restent ici pendant que vous magasinez.",
+    "browse": "Parcourir le catalogue",
+    "continue": "Continuer à magasiner",
+    "lead_one": "{{count}} article",
+    "lead_other": "{{count}} articles",
+    "items": "Articles du panier",
+    "summary": "Récapitulatif",
+    "limit": "Maximum de 20 unités par produit.",
+    "guestNote": "Vous vous connecterez à l'étape suivante; votre panier sera conservé."
+  },
+  "brandHome": "Quincaillerie Laurentienne — accueil",
+  "header": {
+    "store": "Magasin de cueillette",
+    "cart": "Panier",
+    "cartLabel_one": "Panier, {{count}} article",
+    "cartLabel_other": "Panier, {{count}} articles",
+    "accountMenu": "Mon compte ({{name}})",
+    "storeButton": "Magasin : {{store}}. Changer de magasin",
+    "pickupAt": "Cueillette :"
+  },
+  "hero": {
+    "eyebrow": "Depuis 1978 · Saint-Jérôme · Sainte-Agathe · Mont-Tremblant",
+    "title1": "Commandez en ligne.",
+    "title2": "Récupérez en magasin.",
+    "lead": "La disponibilité affichée est celle de votre magasin. Vous recevez un code QR dès que votre commande est prête."
+  },
+  "storeCard": {
+    "label": "Votre magasin",
+    "change": "Changer",
+    "openUntil": "Ouvert · ferme à {{time}}",
+    "closedOpens": "Fermé · ouvre à {{time}}",
+    "closedOpensDay": "Fermé · ouvre {{day}} à {{time}}",
+    "closed": "Fermé"
+  },
+  "checkout": {
+    "title": "Finaliser la commande",
+    "secure": "Paiement sécurisé",
+    "contact": "Coordonnées",
+    "edit": "Modifier",
+    "verified": "courriel vérifié",
+    "notVerified": "courriel non vérifié",
+    "changeStore": "Changer de magasin",
+    "allAvailable_one": "L'article est disponible",
+    "allAvailable_other": "Les {{count}} articles sont disponibles",
+    "someUnavailable": "Certains articles ne sont pas disponibles dans ce magasin.",
+    "stockChanged": "Le stock a changé pendant votre visite : vérifiez les articles signalés, puis réessayez.",
+    "payment": "Paiement",
+    "paymentIntro": "Le paiement par carte est traité par Stripe : nous ne voyons ni ne conservons vos données de carte. Vos articles sont réservés pendant 15 minutes.",
+    "holdNote": "Réservation de 15 minutes",
+    "reservation": "Réservation : {{time}} restantes",
+    "expired": "La réservation a expiré et les articles ont été remis en rayon.",
+    "restart": "Réserver de nouveau",
+    "cardLabel": "Carte de paiement",
+    "testMode": "Mode test Stripe : aucune vente réelle.",
+    "pay": "Payer {{total}}",
+    "marketing": "Je souhaite recevoir les promotions par courriel (facultatif)",
+    "summary_one": "Résumé · {{count}} article",
+    "summary_other": "Résumé · {{count}} articles",
+    "qty": "Qté {{count}}",
+    "pickup": "Cueillette",
+    "free": "Gratuite",
+    "signInTitle": "Connectez-vous pour payer",
+    "signInBody": "Votre panier est conservé : il sera rattaché à votre compte dès la connexion.",
+    "clientOnlyTitle": "Paiement réservé aux comptes clients",
+    "clientOnlyBody": "Les comptes du personnel ne peuvent pas passer de commande en ligne.",
+    "backToCart": "Retour au panier",
+    "pickupAt": "Cueillette à"
+  },
+  "authLayout": {
+    "title": "Votre quincaillerie, de la maison au comptoir.",
+    "intro": "Avec un compte, vous pouvez",
+    "benefits": {
+      "stock": "Voir la disponibilité de votre magasin et réserver en ligne",
+      "cart": "Retrouver le même panier sur le web et sur mobile",
+      "orders": "Suivre vos commandes et recevoir le code QR de cueillette",
+      "advisor": "Poser vos questions au Conseiller Laurentien"
+    },
+    "stores": "Saint-Jérôme · Sainte-Agathe-des-Monts · Mont-Tremblant",
+    "back": "Retour à la boutique",
+    "tabs": "Connexion ou création de compte"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "tooLong": "Ce texte est trop long.",
+    "emailTooLong": "Cette adresse est trop longue (254 caractères au maximum).",
+    "emailFormat": "Entrez une adresse courriel valide, par exemple marie.gagnon@exemple.ca.",
+    "emailDomain": "Le domaine de l'adresse semble incorrect (après le @). Vérifiez-le.",
+    "otp": "Le code comporte exactement 6 chiffres.",
+    "price": "Entrez un prix en dollars, par exemple 129,99 (deux décimales au plus).",
+    "priceMax": "Le prix ne peut pas dépasser 1 000 000 $.",
+    "imageType": "Format non accepté. Choisissez une image JPEG, PNG ou WebP.",
+    "imageSize": "Image trop lourde : 5 Mo au maximum.",
+    "imageUnreadable": "Ce fichier n'est pas une image lisible.",
+    "imageDimensions": "Image trop grande : 6000 pixels par côté au maximum.",
+    "acceptPrivacy": "Vous devez accepter la politique de confidentialité pour créer un compte.",
+    "counter": "{{used}} / {{limit}}",
+    "optional": "(facultatif)",
+    "allRequired": "Tous les champs sont obligatoires, sauf indication contraire.",
+    "rules": {
+      "title": "Règles du mot de passe",
+      "length": "Entre 12 et 128 caractères",
+      "varied": "Pas une simple répétition (ex. « aaaa… »)",
+      "personal": "Sans votre nom, votre courriel ni le nom du magasin",
+      "common": "Pas un mot de passe courant",
+      "ok": "respectée",
+      "todo": "à respecter"
     }
+  },
+  "storeChooser": {
+    "title": "Choisir mon magasin",
+    "titleLower": "de magasin",
+    "lead": "Les disponibilités et la cueillette s'adaptent au magasin choisi.",
+    "listLabel": "Magasins",
+    "current": "Votre magasin",
+    "choose": "Choisir",
+    "close": "Fermer",
+    "dismiss": "Fermer le message",
+    "allHours": "Voir les heures de tous les magasins",
+    "changed": "Magasin choisi : {{store}}. Les disponibilités sont à jour.",
+    "changedUnavailable": "Magasin choisi : {{store}}. Certains articles de votre panier n'y sont pas offerts.",
+    "seeCart": "Voir le panier"
   }
 }

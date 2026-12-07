@@ -409,7 +409,8 @@ describe("Administration du catalogue (A-ADM-01)", () => {
     await userEvent.clear(price);
     await userEvent.type(price, "abc");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(price).toHaveFocus();
+    expect(price).toHaveAccessibleDescription(/Entrez un prix en dollars/);
     expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 });

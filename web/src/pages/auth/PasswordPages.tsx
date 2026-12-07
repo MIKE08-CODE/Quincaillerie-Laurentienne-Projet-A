@@ -1,56 +1,78 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { authApi, takeTokenFromHash } from "../../api/auth";
+import { ApiError } from "../../api/client";
+import { PasswordRules, useCommonPasswords } from "../../components/Field";
+import { Icon } from "../../components/Icon";
+import {
+  isCommonPassword,
+  validateEmail,
+  validateNewPassword,
+} from "../../validation/rules";
+import { useForm } from "../../validation/useForm";
 import { AuthError } from "./AuthError";
+import { PASSWORD_CODES } from "./RegisterPage";
+import { PasswordField, TextField } from "./AuthParts";
 
 /** Demande de réinitialisation (A-AUTH-04) : même réponse que l'adresse existe ou non. */
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const [email, setEmail] = useState("");
+  const form = useForm({ email: "" }, { email: validateEmail });
   const [error, setError] = useState<unknown>(null);
-  const [done, setDone] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  const submit = form.handleSubmit(async ({ email }) => {
     setBusy(true);
     setError(null);
     try {
       await authApi.forgotPassword(email.trim());
-      setDone(true);
+      setSentTo(email.trim());
     } catch (err) {
       setError(err);
     } finally {
       setBusy(false);
     }
-  }
+  });
 
   return (
-    <section className="auth">
+    <>
       <h1>{t("auth.forgot.title")}</h1>
-      {done ? (
-        <p role="status">{t("auth.forgot.done")}</p>
+      <p className="auth-card__lead">{t("auth.forgot.lead")}</p>
+      {sentTo ? (
+        <div className="notice notice--ok auth-done" role="status">
+          <Icon name="check" />
+          <p>{t("auth.forgot.doneTo", { email: sentTo })}</p>
+        </div>
       ) : (
-        <form className="form" onSubmit={submit}>
-          <label className="field">
-            <span>{t("auth.fields.email")}</span>
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
+        <form className="form" noValidate onSubmit={submit}>
+          <TextField
+            label={t("auth.fields.email")}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            spellCheck={false}
+            autoCapitalize="none"
+            placeholder={t("auth.fields.emailPlaceholder")}
+            required
+            {...form.text("email")}
+          />
           <AuthError error={error} />
-          <button type="submit" className="button" disabled={busy}>
+          <button
+            type="submit"
+            className="button button--lg button--block"
+            disabled={busy}
+          >
             {t("auth.forgot.submit")}
           </button>
         </form>
       )}
-    </section>
+      <p className="auth-card__alt">
+        <Link to="/connexion">{t("auth.backToLogin")}</Link>
+      </p>
+    </>
   );
 }
 
@@ -58,80 +80,100 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage() {
   const { t } = useTranslation();
   const [token] = useState(() => takeTokenFromHash());
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const common = useCommonPasswords();
+  const form = useForm(
+    { password: "", confirm: "" },
+    {
+      password: (value) =>
+        validateNewPassword(
+          value,
+          {},
+          common !== null && isCommonPassword(value, common),
+        ),
+      confirm: (value, all) =>
+        !value
+          ? "validation.required"
+          : value !== all.password
+            ? "auth.reset.mismatch"
+            : null,
+    },
+  );
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const mismatch = confirm.length > 0 && password !== confirm;
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!token || mismatch) return;
+  const submit = form.handleSubmit(async ({ password }) => {
+    if (!token) return;
     setBusy(true);
     setError(null);
     try {
       await authApi.resetPassword(token, password);
-      setPassword("");
-      setConfirm("");
+      form.set("password", "");
+      form.set("confirm", "");
       setDone(true);
     } catch (err) {
-      setError(err);
+      if (err instanceof ApiError && PASSWORD_CODES.has(err.code)) {
+        form.setServerError("password", `auth.errors.${err.code}`);
+      } else {
+        setError(err);
+      }
     } finally {
       setBusy(false);
     }
-  }
+  });
 
   if (!token) {
     return (
-      <section className="auth">
+      <>
         <h1>{t("auth.reset.title")}</h1>
-        <p role="alert">{t("auth.reset.missing")}</p>
-        <Link to="/mot-de-passe-oublie">{t("auth.forgot.title")}</Link>
-      </section>
+        <div className="notice notice--error auth-done" role="alert">
+          <Icon name="alert" />
+          <p>{t("auth.reset.missing")}</p>
+        </div>
+        <p className="auth-card__alt">
+          <Link to="/mot-de-passe-oublie">{t("auth.forgot.title")}</Link>
+        </p>
+      </>
     );
   }
 
   return (
-    <section className="auth">
+    <>
       <h1>{t("auth.reset.title")}</h1>
       {done ? (
-        <p role="status">
-          {t("auth.reset.done")}{" "}
-          <Link to="/connexion">{t("auth.login.title")}</Link>
-        </p>
+        <div className="notice notice--ok auth-done" role="status">
+          <Icon name="check" />
+          <p>
+            {t("auth.reset.done")}{" "}
+            <Link to="/connexion">{t("auth.login.submit")}</Link>
+          </p>
+        </div>
       ) : (
-        <form className="form" onSubmit={submit}>
-          <label className="field">
-            <span>{t("auth.fields.newPassword")}</span>
-            <input
-              type="password"
-              autoComplete="new-password"
-              required
-              maxLength={128}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>{t("auth.fields.confirmPassword")}</span>
-            <input
-              type="password"
-              autoComplete="new-password"
-              required
-              maxLength={128}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-          </label>
-          <p className="field__hint">{t("auth.register.passwordHint")}</p>
-          {mismatch && <p role="alert">{t("auth.reset.mismatch")}</p>}
+        <form className="form" noValidate onSubmit={submit}>
+          <PasswordField
+            label={t("auth.fields.newPassword")}
+            autoComplete="new-password"
+            required
+            {...form.text("password")}
+          >
+            <PasswordRules password={form.values.password} common={common} />
+          </PasswordField>
+          <PasswordField
+            label={t("auth.fields.confirmPassword")}
+            autoComplete="new-password"
+            required
+            {...form.text("confirm")}
+          />
           <AuthError error={error} />
-          <button type="submit" className="button" disabled={busy || mismatch}>
+          <button
+            type="submit"
+            className="button button--lg button--block"
+            disabled={busy}
+          >
             {t("auth.reset.submit")}
           </button>
         </form>
       )}
-    </section>
+    </>
   );
 }

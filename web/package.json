@@ -18,6 +18,8 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
     "@stripe/react-stripe-js": "7.1.0",
     "@stripe/stripe-js": "10.5.0",
     "i18next": "27.2.7",

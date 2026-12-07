@@ -1,14 +1,20 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
 import { catalogApi, type ProductSort } from "../api/catalog";
-import { CategoryTree } from "../components/CategoryTree";
+import { CategoryTree, categoryPath } from "../components/CategoryTree";
+import { Icon } from "../components/Icon";
 import { Pagination } from "../components/Pagination";
-import { ProductGrid } from "../components/ProductCard";
-import { Empty, ErrorMessage, Loading } from "../components/StatusMessage";
+import { ProductGrid, ProductGridSkeleton } from "../components/ProductCard";
+import { Empty, ErrorMessage } from "../components/StatusMessage";
+import { CategoryTabs, StoreBand } from "../components/StoreBand";
 import { useApi } from "../hooks/useApi";
 import { useReload } from "../hooks/useReload";
 import { currentLanguage } from "../i18n";
+import { localized } from "../i18n/format";
+import { Breadcrumb } from "../components/Breadcrumb";
+import { usePageTitle } from "../routes/RouteEffects";
 
 export const PAGE_SIZE = 24;
 const SORTS: ProductSort[] = [
@@ -30,6 +36,7 @@ function readPage(value: string | null): number {
   return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
+/** Catalogue (A-CAT-01) : bande du magasin, onglets, filtres à gauche, grille paginée. */
 export function CatalogPage() {
   const { t } = useTranslation();
   const lang = currentLanguage();
@@ -38,6 +45,7 @@ export function CatalogPage() {
   const sort = readSort(params.get("tri"));
   const page = readPage(params.get("page"));
   const [key, reload] = useReload();
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = useApi((s) => catalogApi.categories(s), []);
   const products = useApi(
@@ -55,6 +63,13 @@ export function CatalogPage() {
     [page, sort, lang, category, key],
   );
 
+  const tree = categories.status === "success" ? categories.data : [];
+  const path = categoryPath(tree, category);
+  const current = path[path.length - 1];
+  const title = current ? localized(current, "name", lang) : t("catalog.title");
+  usePageTitle(current ? title : null);
+  const activeCount = category ? 1 : 0;
+
   function update(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params);
     for (const [name, value] of Object.entries(changes)) {
@@ -65,62 +80,166 @@ export function CatalogPage() {
     setParams(next);
   }
 
-  return (
-    <div className="catalog">
-      <aside className="catalog__aside">
-        {categories.status === "success" && (
-          <CategoryTree
-            nodes={categories.data}
-            selected={category}
-            onSelect={(id) => update({ categorie: id })}
-          />
-        )}
-        {categories.status === "error" && (
-          <ErrorMessage error={categories.error} />
-        )}
-      </aside>
+  function changePage(p: number) {
+    update({ page: String(p) });
+    document
+      .getElementById("catalog-results")
+      ?.scrollIntoView?.({ block: "start" });
+  }
 
-      <section className="catalog__content">
-        <div className="toolbar">
-          <h1>{t("catalog.title")}</h1>
-          <label className="toolbar__sort">
-            {t("catalog.sort")}
-            <select
-              value={sort}
-              onChange={(e) => update({ tri: e.target.value })}
-            >
-              {SORTS.map((s) => (
-                <option key={s} value={s}>
-                  {t(`catalog.sorts.${s}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+  return (
+    <>
+      <StoreBand
+        compact
+        titleAs="p"
+        eyebrow={t("hero.eyebrow")}
+        title={t("catalog.bandTitle")}
+        lead={t("hero.lead")}
+      />
+      <CategoryTabs categories={tree} selectedRoot={path[0]?.id ?? null} />
+
+      <div className="container catalog">
+        <div>
+          <button
+            type="button"
+            className="button button--secondary button--block filters__toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="catalog-filters"
+            onClick={() => setFiltersOpen((o) => !o)}
+          >
+            <Icon name="filter" />
+            {filtersOpen ? t("catalog.hideFilters") : t("catalog.showFilters")}
+            {activeCount > 0 && (
+              <span className="count-dot">{activeCount}</span>
+            )}
+          </button>
+          <aside
+            id="catalog-filters"
+            className="panel filters"
+            data-open={filtersOpen}
+            aria-label={t("catalog.filters")}
+          >
+            <div className="filters__head">
+              <h2>
+                {t("catalog.filters")}
+                {activeCount > 0 && (
+                  <span className="count-dot">{activeCount}</span>
+                )}
+              </h2>
+              <button
+                type="button"
+                className="button button--secondary button--sm"
+                disabled={activeCount === 0 && sort === "newest"}
+                onClick={() => setParams(new URLSearchParams())}
+              >
+                <Icon name="reset" size={15} />
+                {t("catalog.reset")}
+              </button>
+            </div>
+            <div className="filters__group">
+              <div className="filters__group-head">
+                <span className="eyebrow">{t("catalog.category")}</span>
+              </div>
+              {categories.status === "success" && (
+                <CategoryTree
+                  nodes={categories.data}
+                  selected={category}
+                  onSelect={(id) => update({ categorie: id })}
+                />
+              )}
+              {categories.status === "loading" && (
+                <div className="skeleton" style={{ height: 160 }} />
+              )}
+              {categories.status === "error" && (
+                <ErrorMessage error={categories.error} />
+              )}
+            </div>
+          </aside>
         </div>
 
-        {products.status === "loading" && <Loading />}
-        {products.status === "error" && (
-          <ErrorMessage error={products.error} onRetry={reload} />
-        )}
-        {products.status === "success" && (
-          <>
-            <p className="toolbar__count">
-              {t("catalog.count", { count: products.data.total })}
-            </p>
-            {products.data.items.length === 0 ? (
-              <Empty message={t("catalog.empty")} />
-            ) : (
-              <ProductGrid products={products.data.items} />
-            )}
-            <Pagination
-              page={page}
-              size={PAGE_SIZE}
-              total={products.data.total}
-              onChange={(p) => update({ page: String(p) })}
-            />
-          </>
-        )}
-      </section>
-    </div>
+        <section id="catalog-results" aria-labelledby="catalog-title">
+          <Breadcrumb
+            items={[
+              {
+                label: t("nav.catalog"),
+                to: path.length ? "/produits" : undefined,
+              },
+              ...path.map((c, i) => ({
+                label: localized(c, "name", lang),
+                to:
+                  i < path.length - 1
+                    ? `/produits?categorie=${c.id}`
+                    : undefined,
+              })),
+            ]}
+          />
+          <div className="catalog__toolbar">
+            <div>
+              <h1 id="catalog-title" className="catalog__title">
+                {title}
+              </h1>
+              {products.status === "success" && (
+                <p className="catalog__meta">
+                  {t("catalog.count", { count: products.data.total })}
+                </p>
+              )}
+            </div>
+            <label className="sort">
+              {t("catalog.sort")}
+              <select
+                className="select select--sm"
+                value={sort}
+                onChange={(e) => update({ tri: e.target.value })}
+              >
+                {SORTS.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`catalog.sorts.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {current && (
+            <div className="active-filters">
+              <span className="active-filters__label">
+                {t("catalog.activeFilters")}
+              </span>
+              <span className="chip chip--soft">
+                {title}
+                <button
+                  type="button"
+                  className="chip__remove"
+                  aria-label={t("catalog.removeFilter", { name: title })}
+                  onClick={() => update({ categorie: null })}
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              </span>
+            </div>
+          )}
+
+          {products.status === "loading" && <ProductGridSkeleton />}
+          {products.status === "error" && (
+            <ErrorMessage error={products.error} onRetry={reload} />
+          )}
+          {products.status === "success" && (
+            <>
+              {products.data.items.length === 0 ? (
+                <Empty message={t("catalog.empty")} icon="search" />
+              ) : (
+                <ProductGrid products={products.data.items} />
+              )}
+              <Pagination
+                page={page}
+                size={PAGE_SIZE}
+                total={products.data.total}
+                onChange={changePage}
+              />
+            </>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

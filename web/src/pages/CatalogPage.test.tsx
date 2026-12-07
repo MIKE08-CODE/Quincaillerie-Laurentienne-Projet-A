@@ -23,7 +23,11 @@ describe("Catalogue (A-CAT-01)", () => {
       return undefined;
     });
     renderAt("/produits");
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent("Chargement");
+    expect(
+      screen
+        .getAllByRole("status")
+        .some((el) => /Chargement/.test(el.textContent ?? "")),
+    ).toBe(true);
     expect(
       await screen.findByText("Perceuse-visseuse sans fil 18 V"),
     ).toBeInTheDocument();

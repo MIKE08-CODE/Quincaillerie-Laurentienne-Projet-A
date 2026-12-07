@@ -3,7 +3,9 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -15,10 +17,16 @@ import { guestCartSnapshot, saveGuestCart } from "../pages/cart/guestCart";
  * Session web. Le jeton d'accès (15 min) reste EN MÉMOIRE seulement : jamais dans localStorage ni
  * sessionStorage (un script injecté ne peut pas le relire après rechargement). Le jeton de
  * rafraîchissement est un cookie httpOnly géré par le navigateur et l'API (A-AUTH-02).
+ *
+ * La session est restaurée UNE seule fois au démarrage, puis partagée : deux appels simultanés à
+ * /auth/refresh avec le même cookie seraient vus par l'API comme une réutilisation de jeton
+ * (rotation) et fermeraient toutes les sessions de l'utilisateur.
  */
 interface AuthState {
   token: string | null;
   user: CurrentUser | null;
+  /** Vrai dès que la tentative de restauration de session au démarrage est terminée. */
+  ready: boolean;
   signIn: (token: string) => Promise<CurrentUser>;
   restore: () => Promise<CurrentUser | null>;
   signOut: () => Promise<void>;
@@ -34,6 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [setupToken, setSetupToken] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const restoring = useRef<Promise<CurrentUser | null> | null>(null);
 
   const signIn = useCallback(async (accessToken: string) => {
     const me = await authApi.me(accessToken);
@@ -61,18 +71,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(accessToken);
     setUser(me);
     setSetupToken(null);
+    setReady(true);
     return me;
   }, []);
 
-  /** Après un rechargement de page : nouveau jeton d'accès à partir du cookie, s'il existe. */
-  const restore = useCallback(async () => {
-    try {
-      const { access_token } = await authApi.refresh();
-      return await signIn(access_token);
-    } catch {
-      return null;
-    }
+  /** Nouveau jeton d'accès à partir du cookie, s'il existe. Un seul appel réseau par chargement. */
+  const restore = useCallback(() => {
+    restoring.current ??= authApi
+      .refresh()
+      .then(({ access_token }) => {
+        if (typeof access_token !== "string" || !access_token)
+          throw new Error("Réponse de rafraîchissement invalide");
+        return signIn(access_token);
+      })
+      .catch(() => null)
+      .finally(() => setReady(true));
+    return restoring.current;
   }, [signIn]);
+
+  useEffect(() => {
+    void restore();
+  }, [restore]);
 
   const updateProfile = useCallback(
     async (profile: ProfileInput) => {
@@ -90,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authApi.logout(token ?? undefined);
     } finally {
+      restoring.current = Promise.resolve(null);
       setToken(null);
       setUser(null);
       setSetupToken(null);
@@ -106,6 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       token,
       user,
+      ready,
       signIn,
       restore,
       signOut,
@@ -116,6 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       token,
       user,
+      ready,
       signIn,
       restore,
       signOut,
