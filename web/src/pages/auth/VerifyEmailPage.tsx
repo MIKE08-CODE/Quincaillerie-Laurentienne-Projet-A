@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { authApi, takeTokenFromHash } from "../../api/auth";
 import { AuthError } from "./AuthError";
 
+/** En cours, réussi, échoué (lien invalide ou expiré), ou lien sans jeton. */
 type State = "verifying" | "verified" | "failed" | "missing";
 
 /** Lien du courriel de vérification (A-AUTH-01) : /verifier-courriel#token=... */
@@ -36,6 +37,7 @@ export function VerifyEmailPage() {
       });
   }, []);
 
+  /** Demande un nouveau lien de vérification (réponse identique que le compte existe ou non). */
   async function resend(event: FormEvent) {
     event.preventDefault();
     try {

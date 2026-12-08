@@ -14,6 +14,8 @@ export function AccountPage() {
   const [checking, setChecking] = useState(!user);
   const tried = useRef(false);
 
+  // Après un rechargement, la session n'est plus en mémoire : on tente UNE fois de la restaurer à
+  // partir du cookie (la garde `tried` évite un second appel, p. ex. en StrictMode).
   useEffect(() => {
     if (user || tried.current) return;
     tried.current = true;

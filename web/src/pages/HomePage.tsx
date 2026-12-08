@@ -9,6 +9,11 @@ import { useReload } from "../hooks/useReload";
 import { currentLanguage } from "../i18n";
 import { localized } from "../i18n/format";
 
+/**
+ * Accueil `/` : présentation, catégories de premier niveau (liens vers le catalogue filtré) et les
+ * 8 derniers produits ajoutés. Les deux chargements partagent le même `key` : « Réessayer » relance
+ * les deux.
+ */
 export function HomePage() {
   const { t } = useTranslation();
   const lang = currentLanguage();

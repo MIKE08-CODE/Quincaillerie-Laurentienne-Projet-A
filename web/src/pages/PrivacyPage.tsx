@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
  */
 export function PrivacyPage() {
   const { t } = useTranslation();
+  // Chaque section a son titre et son texte dans les traductions (`privacy.<clé>.title` / `.body`).
   const sections = [
     "controller",
     "data",

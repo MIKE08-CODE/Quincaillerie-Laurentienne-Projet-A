@@ -15,6 +15,7 @@ import { Loading } from "../../components/StatusMessage";
 import { formatPrice } from "../../i18n/format";
 import { currentLanguage } from "../../i18n";
 
+/** Codes d'erreur de l'API traduits dans `admin.errors.<code>` (liste blanche; sinon message générique). */
 const ADMIN_ERRORS = new Set([
   "image_storage_not_configured",
   "image_storage_unavailable",
@@ -31,6 +32,7 @@ const ADMIN_ERRORS = new Set([
   "network_error",
 ]);
 
+/** Message d'erreur traduit de l'administration; n'affiche rien s'il n'y a pas d'erreur. */
 function AdminError({ error }: { error: unknown }) {
   const { t } = useTranslation();
   if (!error) return null;
@@ -66,6 +68,7 @@ function ProductEditor({
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  /** Exécute une action, affiche `done` en cas de succès puis recharge la liste (`onSaved`). */
   async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true);
     setError(null);
@@ -81,6 +84,11 @@ function ProductEditor({
     }
   }
 
+  /**
+   * Enregistre noms, prix et activation (PATCH partiel). Le prix saisi en dollars (« 12,99 » ou
+   * « 12.99 ») est converti en cents; `Math.round` corrige l'imprécision des nombres à virgule.
+   * Un prix invalide ou négatif est refusé sans appeler l'API.
+   */
   function save(event: FormEvent) {
     event.preventDefault();
     const cents = Math.round(Number(price.replace(",", ".")) * 100);
@@ -100,6 +108,7 @@ function ProductEditor({
     );
   }
 
+  /** Téléverse l'image choisie; les noms FR/EN servent de textes de remplacement. L'API vérifie le vrai type. */
   function upload(event: FormEvent) {
     event.preventDefault();
     if (!file) return;
@@ -223,6 +232,7 @@ export function AdminProductsPage() {
     void restore().finally(() => setChecking(false));
   }, [user, restore]);
 
+  /** Charge la page courante (produits actifs et désactivés); ne fait rien si l'utilisateur n'est pas admin. */
   const load = useCallback(() => {
     if (!token || user?.role !== "admin") return;
     adminApi

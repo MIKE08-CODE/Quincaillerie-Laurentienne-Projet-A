@@ -21,6 +21,10 @@ export function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
+  /**
+   * Envoie l'inscription. Bloqué tant que la politique de confidentialité n'est pas acceptée;
+   * la langue courante du site devient la langue des courriels.
+   */
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!accept) return;
@@ -51,6 +55,10 @@ export function RegisterPage() {
     );
   }
 
+  /**
+   * Fabrique un champ du formulaire (étiquette traduite `auth.fields.<name>`, valeur liée à `form`).
+   * `autoComplete` aide les navigateurs et les gestionnaires de mots de passe.
+   */
   const field = (
     name: keyof typeof form,
     type = "text",

@@ -34,34 +34,70 @@ export function buildUrl(
  */
 export const API_TIMEOUT_MS = 60_000;
 
-/** GET JSON avec délai maximal : une API injoignable donne une erreur claire au lieu d'attendre. */
-export async function getJson<T>(
+export interface RequestOptions {
+  method?: string;
+  params?: Record<string, QueryValue>;
+  body?: unknown;
+  token?: string | null;
+  idempotencyKey?: string;
+  timeoutMs?: number;
+}
+
+/** Requête JSON avec délai maximal : une API injoignable donne une erreur claire au lieu d'attendre. */
+export async function request<T>(
   path: string,
-  params: Record<string, QueryValue> = {},
-  timeoutMs = API_TIMEOUT_MS,
+  {
+    method = "GET",
+    params = {},
+    body,
+    token,
+    idempotencyKey,
+    timeoutMs = API_TIMEOUT_MS,
+  }: RequestOptions = {},
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {
-      headers: { Accept: "application/json" },
+      method,
+      headers,
       signal: controller.signal,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "network_error", "API injoignable");
   } finally {
     clearTimeout(timer);
   }
+  if (response.status === 204) return undefined as T;
+  let payload: unknown = null;
+  try {
+    payload = await response.json();
+  } catch {
+    // corps non JSON
+  }
   if (!response.ok) {
-    let code = `http_${response.status}`;
-    try {
-      const body = (await response.json()) as { detail?: { code?: string } };
-      code = body.detail?.code ?? code;
-    } catch {
-      // corps non JSON
-    }
+    const code =
+      (payload as { detail?: { code?: string } } | null)?.detail?.code ??
+      `http_${response.status}`;
     throw new ApiError(response.status, code, code);
   }
-  return (await response.json()) as T;
+  return payload as T;
+}
+
+export function getJson<T>(
+  path: string,
+  params: Record<string, QueryValue> = {},
+  timeoutMs = API_TIMEOUT_MS,
+): Promise<T> {
+  return request<T>(path, { params, timeoutMs });
+}
+
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, { method: "POST", body });
 }
