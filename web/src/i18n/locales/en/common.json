@@ -309,10 +309,94 @@
     "navLabel": "Administration",
     "nav": {
       "products": "Products",
-      "shop": "Back to the store"
+      "shop": "Back to the store",
+      "dashboard": "Dashboard",
+      "catalog": "Categories and brands",
+      "promotions": "Promotions",
+      "users": "Users and roles",
+      "audit": "Audit log",
+      "knowledge": "Knowledge base",
+      "soon": "Soon"
     },
     "pricePreview": "Shown as: {{price}}",
-    "priceHint": "In dollars, for example 129.99"
+    "priceHint": "In dollars, for example 129.99",
+    "dashboard": {
+      "title": "Dashboard",
+      "all": "All",
+      "allStores": "All stores",
+      "storeFilter": "Store shown",
+      "periodLabel": "Period",
+      "period": {
+        "7": "Last 7 days",
+        "28": "Last 4 weeks"
+      },
+      "periodOption": {
+        "7": "7 days",
+        "28": "4 weeks"
+      },
+      "kpi": {
+        "sales": "Sales",
+        "orders": "Orders",
+        "basket": "Average basket",
+        "lowStock": "Items below threshold",
+        "vsPrevious": "{{delta}} vs previous period",
+        "outOfStock_one": "{{count}} out of stock",
+        "outOfStock_other": "{{count}} out of stock",
+        "noneOut": "Nothing out of stock",
+        "unavailable": "Unavailable right now",
+        "noPrevious": "No sales in the previous period"
+      },
+      "sales": {
+        "titleDaily": "Sales by day and store",
+        "titleWeekly": "Sales by week and store",
+        "legend": "Stores",
+        "view": "View",
+        "chart": "Chart",
+        "table": "Table",
+        "chartLabel": "Grouped columns of sales by period and store. Exact amounts are in the Table view.",
+        "tableCaption": "Sales by period and store",
+        "period": "Period",
+        "total": "Total",
+        "net": "Net sales, before taxes",
+        "none": "No sales in this period."
+      },
+      "orders": {
+        "title": "Orders by status",
+        "toHandle": "To handle",
+        "paid": "Paid, to prepare",
+        "preparing": "Being prepared",
+        "ready_for_pickup": "Ready at the counter",
+        "picked_up": "Picked up",
+        "cancelled": "Cancelled or refunded",
+        "expired": "Expired without payment",
+        "over": {
+          "7": "Created in the last 7 days",
+          "28": "Created in the last 4 weeks"
+        }
+      },
+      "top": {
+        "title": "Top products",
+        "all": "View all",
+        "product": "Product",
+        "units": "Units",
+        "sales": "Sales",
+        "none": "No sales in this period."
+      },
+      "risk": {
+        "title": "Running low",
+        "sub": "Below the reorder threshold",
+        "export": "Export CSV",
+        "none": "All stock is above its thresholds.",
+        "out": "Out of stock",
+        "level": "{{available}} / threshold {{threshold}}",
+        "more_one": "+ {{count}} more item in the export",
+        "more_other": "+ {{count}} more items in the export"
+      },
+      "retry": "Try again",
+      "loadError": "The data could not be loaded.",
+      "refresh": "Refresh",
+      "updatedAt": "updated at {{time}}"
+    }
   },
   "mfa": {
     "title": "Multi-factor authentication",

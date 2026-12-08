@@ -309,10 +309,94 @@
     "navLabel": "Administration",
     "nav": {
       "products": "Produits",
-      "shop": "Retour à la boutique"
+      "shop": "Retour à la boutique",
+      "dashboard": "Tableau de bord",
+      "catalog": "Catégories et marques",
+      "promotions": "Promotions",
+      "users": "Utilisateurs et rôles",
+      "audit": "Journal d'audit",
+      "knowledge": "Base de connaissances",
+      "soon": "Bientôt"
     },
     "pricePreview": "Affiché : {{price}}",
-    "priceHint": "En dollars, par exemple 129,99"
+    "priceHint": "En dollars, par exemple 129,99",
+    "dashboard": {
+      "title": "Tableau de bord",
+      "all": "Tous",
+      "allStores": "Tous les magasins",
+      "storeFilter": "Magasin affiché",
+      "periodLabel": "Période",
+      "period": {
+        "7": "7 derniers jours",
+        "28": "4 dernières semaines"
+      },
+      "periodOption": {
+        "7": "7 jours",
+        "28": "4 semaines"
+      },
+      "kpi": {
+        "sales": "Ventes",
+        "orders": "Commandes",
+        "basket": "Panier moyen",
+        "lowStock": "Articles sous le seuil",
+        "vsPrevious": "{{delta}} vs période précédente",
+        "outOfStock_one": "dont {{count}} en rupture",
+        "outOfStock_other": "dont {{count}} en rupture",
+        "noneOut": "Aucune rupture",
+        "unavailable": "Indisponible pour le moment",
+        "noPrevious": "Aucune vente sur la période précédente"
+      },
+      "sales": {
+        "titleDaily": "Ventes par jour et par magasin",
+        "titleWeekly": "Ventes par semaine et par magasin",
+        "legend": "Magasins",
+        "view": "Affichage",
+        "chart": "Graphique",
+        "table": "Tableau",
+        "chartLabel": "Colonnes groupées des ventes par période et par magasin. Les montants exacts sont dans la vue Tableau.",
+        "tableCaption": "Ventes par période et par magasin",
+        "period": "Période",
+        "total": "Total",
+        "net": "Ventes nettes, hors taxes",
+        "none": "Aucune vente sur cette période."
+      },
+      "orders": {
+        "title": "Commandes par statut",
+        "toHandle": "À traiter",
+        "paid": "Payées, à préparer",
+        "preparing": "En préparation",
+        "ready_for_pickup": "Prêtes au comptoir",
+        "picked_up": "Récupérées",
+        "cancelled": "Annulées ou remboursées",
+        "expired": "Expirées sans paiement",
+        "over": {
+          "7": "Créées ces 7 derniers jours",
+          "28": "Créées ces 4 dernières semaines"
+        }
+      },
+      "top": {
+        "title": "Meilleurs produits",
+        "all": "Tout voir",
+        "product": "Produit",
+        "units": "Unités",
+        "sales": "Ventes",
+        "none": "Aucune vente sur cette période."
+      },
+      "risk": {
+        "title": "Rupture imminente",
+        "sub": "Sous le seuil de réapprovisionnement",
+        "export": "Exporter CSV",
+        "none": "Tout le stock est au-dessus des seuils.",
+        "out": "Rupture",
+        "level": "{{available}} / seuil {{threshold}}",
+        "more_one": "+ {{count}} autre article dans l'export",
+        "more_other": "+ {{count}} autres articles dans l'export"
+      },
+      "retry": "Réessayer",
+      "loadError": "Les données n'ont pas pu être chargées.",
+      "refresh": "Actualiser",
+      "updatedAt": "à jour à {{time}}"
+    }
   },
   "mfa": {
     "title": "Authentification multifacteur",
