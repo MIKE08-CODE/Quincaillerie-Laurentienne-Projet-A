@@ -12,7 +12,10 @@ namespace QuincaillerieLaurentienne.Desktop.ViewModels;
 /// </summary>
 public sealed partial class ProductListViewModel(ICatalogApiClient api, string apiBaseUrl) : ObservableObject
 {
-    public const int PageSize = 25;
+    public const int PageSize = 10;
+
+    public const string ListView = "list";
+    public const string GridView = "grid";
 
     public ObservableCollection<ProductSummary> Products { get; } = [];
 
@@ -34,14 +37,19 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
     [ObservableProperty]
     private string searchText = string.Empty;
 
+    /// <summary>Présentation choisie par le gérant : <see cref="ListView"/> ou <see cref="GridView"/> (cartes).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsListView), nameof(IsGridView))]
+    private string viewMode = ListView;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextPageCommand), nameof(PreviousPageCommand))]
-    [NotifyPropertyChangedFor(nameof(PageText))]
+    [NotifyPropertyChangedFor(nameof(PageText), nameof(RangeText))]
     private int currentPage = 1;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextPageCommand))]
-    [NotifyPropertyChangedFor(nameof(PageText))]
+    [NotifyPropertyChangedFor(nameof(PageText), nameof(RangeText))]
     private int total;
 
     public bool IsNotLoading => !IsLoading;
@@ -51,6 +59,15 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
     public int PageCount => Math.Max(1, (int)Math.Ceiling(Total / (double)PageSize));
 
     public string PageText => $"Page {CurrentPage} sur {PageCount}";
+
+    /// <summary>Produits affichés, par exemple « 11–20 sur 23 ».</summary>
+    public string RangeText => Total == 0
+        ? "Aucun produit"
+        : $"{(CurrentPage - 1) * PageSize + 1}–{Math.Min(CurrentPage * PageSize, Total)} sur {Total}";
+
+    public bool IsListView => ViewMode != GridView;
+
+    public bool IsGridView => ViewMode == GridView;
 
     /// <summary>Recherche active (texte non vide) : sinon, liste complète triée par nom.</summary>
     private string ActiveQuery => SearchText.Trim();

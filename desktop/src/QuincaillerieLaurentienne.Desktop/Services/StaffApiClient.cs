@@ -98,9 +98,9 @@ public sealed class StaffApiClient(HttpClient http)
     public Task<StaffStore[]> StoresAsync() => SendAsync<StaffStore[]>(HttpMethod.Get, "stores");
     public Task<Page<StaffOrder>> OrdersAsync(Guid storeId) =>
         ProtectedAsync<Page<StaffOrder>>(HttpMethod.Get, $"staff/orders?store_id={storeId}&size=50");
-    public Task<Page<StaffStock>> StockAsync(Guid storeId, string search, string? status = null, int size = 50) =>
+    public Task<Page<StaffStock>> StockAsync(Guid storeId, string search, string? status = null, int size = 50, int page = 1) =>
         ProtectedAsync<Page<StaffStock>>(HttpMethod.Get,
-            $"staff/inventory?store_id={storeId}&size={size}" +
+            $"staff/inventory?store_id={storeId}&size={size}" + (page > 1 ? $"&page={page}" : "") +
             (search.Length == 0 ? "" : $"&q={Uri.EscapeDataString(search)}") +
             // Le paramètre de l'API se nomme « status » (alias de stock_status côté FastAPI).
             (status is null ? "" : $"&status={Uri.EscapeDataString(status)}"));

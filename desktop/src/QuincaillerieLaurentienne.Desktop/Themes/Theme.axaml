@@ -442,6 +442,36 @@
         <Setter Property="IsVisible" Value="True"/>
     </Style>
 
+    <!-- Cartes sélectionnables (vue en grille) -->
+    <Style Selector="ListBox.tiles">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0,0,14,14"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="Tile" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:pointerover /template/ Border#Tile">
+        <Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/>
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:selected /template/ Border#Tile">
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Background" Value="{StaticResource SelectedRowBrush}"/>
+    </Style>
+
     <!-- En-tête de tableau -->
     <Style Selector="Grid.tablehead TextBlock">
         <Setter Property="FontSize" Value="12"/>

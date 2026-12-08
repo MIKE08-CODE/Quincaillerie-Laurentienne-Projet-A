@@ -276,6 +276,41 @@ public sealed class StaffDashboardTests
     }
 
     [Fact]
+    public async Task Stock_is_paged_ten_at_a_time_and_can_be_shown_as_cards()
+    {
+        var assigned = Guid.NewGuid();
+        var handler = new StaffHandler(assigned, Guid.NewGuid())
+        {
+            InventoryJson = """{"items":[],"page":1,"size":10,"total":23}""",
+        };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://api.example.invalid/api/v1/") };
+        var viewModel = new StaffDashboardViewModel(new StaffApiClient(http)) { Email = "commis@example.invalid" };
+        await viewModel.LoginAsync(Guid.NewGuid().ToString());
+        viewModel.MfaCode = "123456";
+        await viewModel.VerifyCommand.ExecuteAsync(null);
+
+        Assert.Contains(handler.ProtectedCalls, uri => uri.Contains("/staff/inventory?") && uri.Contains("&size=10"));
+        Assert.Equal(3, viewModel.StockPageCount);
+        Assert.Equal("1–10 sur 23", viewModel.StockRangeText);
+        Assert.False(viewModel.PreviousStockPageCommand.CanExecute(null));
+
+        handler.ProtectedCalls.Clear();
+        await viewModel.NextStockPageCommand.ExecuteAsync(null);
+        Assert.Equal(2, viewModel.StockPage);
+        Assert.Contains(handler.ProtectedCalls, uri => uri.Contains("&page=2"));
+        Assert.Equal("11–20 sur 23", viewModel.StockRangeText);
+
+        // Une nouvelle recherche repart de la première page.
+        await viewModel.SearchStockCommand.ExecuteAsync(null);
+        Assert.Equal(1, viewModel.StockPage);
+
+        Assert.True(viewModel.IsStockList);
+        viewModel.StockViewMode = ProductListViewModel.GridView;
+        Assert.True(viewModel.IsStockGrid);
+        Assert.False(viewModel.IsStockList);
+    }
+
+    [Fact]
     public void Pickup_code_reads_the_order_but_rejects_garbage()
     {
         var orderId = Guid.NewGuid();
@@ -305,6 +340,7 @@ public sealed class StaffDashboardTests
         public string? EnableAuthorization { get; private set; }
         public string? EnableBody { get; private set; }
         public string OrdersJson { get; init; } = """{"items":[],"page":1,"size":50,"total":0}""";
+        public string InventoryJson { get; init; } = """{"items":[],"page":1,"size":10,"total":0}""";
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
@@ -340,7 +376,7 @@ public sealed class StaffDashboardTests
                 "/api/v1/auth/me" => $$"""{"id":"{{Guid.NewGuid()}}","role":"{{role}}","store_ids":["{{assigned}}"]}""",
                 "/api/v1/stores" => $$"""[{"id":"{{assigned}}","name":"A"},{"id":"{{other}}","name":"B"}]""",
                 "/api/v1/staff/orders" => OrdersJson,
-                "/api/v1/staff/inventory" => """{"items":[],"page":1,"size":50,"total":0}""",
+                "/api/v1/staff/inventory" => InventoryJson,
                 "/api/v1/staff/pickups/validate" => "{}",
                 "/api/v1/staff/inventory/receive" => "{}",
                 _ when path.EndsWith("/ready") => $$"""{"id":"{{Guid.NewGuid()}}","number":"QL-TEST","status":"ready_for_pickup","customer":"Client","items":[]}""",

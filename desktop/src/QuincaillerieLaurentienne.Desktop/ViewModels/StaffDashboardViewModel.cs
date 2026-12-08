@@ -77,6 +77,10 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     [ObservableProperty] private string stockFilter = "all";
     [ObservableProperty] private IReadOnlyList<StaffStock> stock = [];
     [ObservableProperty] private int stockTotal;
+    [ObservableProperty] private int stockPage = 1;
+
+    /// <summary>Présentation des stocks : « list » (tableau) ou « grid » (cartes), comme les produits de l'administration.</summary>
+    [ObservableProperty] private string stockViewMode = ProductListViewModel.ListView;
     [ObservableProperty] private StaffStock? selectedStock;
     [ObservableProperty] private string quantity = "";
     [ObservableProperty] private string receiptReference = "";
@@ -141,10 +145,24 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     public string StockSummary => StockTotal switch
     {
         0 => "Aucun produit",
-        var total when total > Stock.Count => $"{Stock.Count} produits affichés sur {total} · précisez la recherche",
         1 => "1 produit",
         var total => $"{total} produits"
     };
+
+    /// <summary>Stocks par pages de 10, comme la liste des produits de l'administration.</summary>
+    public const int StockPageSize = 10;
+
+    public int StockPageCount => Math.Max(1, (int)Math.Ceiling(StockTotal / (double)StockPageSize));
+
+    public string StockPageText => $"Page {StockPage} sur {StockPageCount}";
+
+    public string StockRangeText => StockTotal == 0
+        ? "Aucun produit"
+        : $"{(StockPage - 1) * StockPageSize + 1}–{Math.Min(StockPage * StockPageSize, StockTotal)} sur {StockTotal}";
+
+    public bool IsStockList => StockViewMode != ProductListViewModel.GridView;
+
+    public bool IsStockGrid => StockViewMode == ProductListViewModel.GridView;
 
     public bool HasMultipleStores => Stores.Length > 1;
 
@@ -275,6 +293,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
         Orders = [];
         Stock = [];
         StockTotal = 0;
+        StockPage = 1;
         LowStockCount = 0;
         SelectedOrder = null;
         SelectedStock = null;
@@ -297,7 +316,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
         if (SelectedStore is not { } store)
             throw new ApiException(422, "store_required", "Choisissez un magasin autorisé.");
         var orders = await api.OrdersAsync(store.Id);
-        var stock = await api.StockAsync(store.Id, Search.Trim(), StockStatusFilter);
+        var stock = await api.StockAsync(store.Id, Search.Trim(), StockStatusFilter, StockPageSize, StockPage);
         var low = await api.StockAsync(store.Id, "", "low_stock", size: 1);
         if (SelectedStore?.Id != store.Id)
             return;
@@ -499,6 +518,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
 
     partial void OnStockFilterChanged(string value)
     {
+        StockPage = 1;
         if (SignedIn && SelectedStore is not null)
             _ = ExecuteAsync(RefreshStockAsync);
     }
@@ -511,10 +531,52 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
         OnPropertyChanged(nameof(HasStock));
     }
 
-    partial void OnStockTotalChanged(int value) => OnPropertyChanged(nameof(StockSummary));
+    partial void OnStockTotalChanged(int value)
+    {
+        OnPropertyChanged(nameof(StockSummary));
+        NotifyStockPaging();
+    }
+
+    partial void OnStockPageChanged(int value) => NotifyStockPaging();
+
+    partial void OnStockViewModeChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsStockList));
+        OnPropertyChanged(nameof(IsStockGrid));
+    }
+
+    private void NotifyStockPaging()
+    {
+        OnPropertyChanged(nameof(StockPageCount));
+        OnPropertyChanged(nameof(StockPageText));
+        OnPropertyChanged(nameof(StockRangeText));
+        NextStockPageCommand.NotifyCanExecuteChanged();
+        PreviousStockPageCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand]
-    private Task SearchStockAsync() => ExecuteAsync(RefreshStockAsync);
+    private Task SearchStockAsync()
+    {
+        StockPage = 1;
+        return ExecuteAsync(RefreshStockAsync);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoNextStockPage))]
+    private Task NextStockPageAsync() => GoToStockPageAsync(StockPage + 1);
+
+    [RelayCommand(CanExecute = nameof(CanGoPreviousStockPage))]
+    private Task PreviousStockPageAsync() => GoToStockPageAsync(StockPage - 1);
+
+    private bool CanGoNextStockPage() => StockPage < StockPageCount;
+
+    private bool CanGoPreviousStockPage() => StockPage > 1;
+
+    private Task GoToStockPageAsync(int page)
+    {
+        StockPage = Math.Clamp(page, 1, StockPageCount);
+        SelectedStock = null;
+        return ExecuteAsync(RefreshStockAsync);
+    }
 
     [RelayCommand]
     private void ShowLowStock()
@@ -527,7 +589,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     {
         if (SelectedStore is not { } store)
             return;
-        var stock = await api.StockAsync(store.Id, Search.Trim(), StockStatusFilter);
+        var stock = await api.StockAsync(store.Id, Search.Trim(), StockStatusFilter, StockPageSize, StockPage);
         if (SelectedStore?.Id != store.Id)
             return;
         Stock = stock.Items;

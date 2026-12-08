@@ -7,7 +7,31 @@
              x:DataType="vm:StaffDashboardViewModel">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <TextBox x:Name="SearchInput" DockPanel.Dock="Right" Width="380" Text="{Binding Search}" MaxLength="100"
+            <!-- Présentation : liste (tableau) ou grille (cartes) -->
+            <Border DockPanel.Dock="Right" Classes="card" Padding="4" Margin="12,0,0,0" VerticalAlignment="Center">
+                <UniformGrid Columns="2" AutomationProperties.Name="Affichage des stocks">
+                    <RadioButton Classes="segment" GroupName="StockViewMode" ToolTip.Tip="Afficher en liste"
+                                 AutomationProperties.Name="Liste"
+                                 IsChecked="{Binding StockViewMode, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=list}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Path Data="M3,5 H17 M3,10 H17 M3,15 H17" Stroke="{Binding $parent[RadioButton].Foreground}" StrokeThickness="1.8"
+                                  StrokeLineCap="Round" Width="14" Height="12" Stretch="Uniform" VerticalAlignment="Center"/>
+                            <TextBlock Text="Liste" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Classes="segment" GroupName="StockViewMode" ToolTip.Tip="Afficher en grille"
+                                 AutomationProperties.Name="Grille"
+                                 IsChecked="{Binding StockViewMode, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=grid}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Path Data="M2,2 H8 V8 H2 Z M12,2 H18 V8 H12 Z M2,12 H8 V18 H2 Z M12,12 H18 V18 H12 Z"
+                                  Stroke="{Binding $parent[RadioButton].Foreground}" StrokeThickness="1.6" StrokeJoin="Round"
+                                  Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+                            <TextBlock Text="Grille" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+            </Border>
+            <TextBox x:Name="SearchInput" DockPanel.Dock="Right" Width="340" Text="{Binding Search}" MaxLength="100"
                      PlaceholderText="Nom ou SKU, puis Entrée" AutomationProperties.Name="Rechercher par nom ou SKU" KeyDown="OnSearchKey">
                 <TextBox.InnerLeftContent>
                     <Path Data="M11,4 a7,7 0 1 0 0.01,0 M16,16 L20,20" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.8"
@@ -29,7 +53,20 @@
                          IsChecked="{Binding StockFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=out_of_stock}"/>
         </StackPanel>
 
-        <Border Classes="card" ClipToBounds="True">
+        <!-- Pagination : 10 produits par page -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button Classes="secondary" Content="Précédente" Command="{Binding PreviousStockPageCommand}"/>
+                <Button Classes="secondary" Content="Suivante" Command="{Binding NextStockPageCommand}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                <TextBlock Text="{Binding StockRangeText}" Classes="small" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding StockPageText}" Classes="small" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Panel>
+        <Border Classes="card" ClipToBounds="True" IsVisible="{Binding IsStockList}">
             <DockPanel>
                 <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
                     <Grid Classes="tablehead" Height="40" Margin="16,0" ColumnDefinitions="150,*,90,90,100,80,130">
@@ -70,5 +107,61 @@
                 </Panel>
             </DockPanel>
         </Border>
+
+        <!-- Vue en grille : une carte par produit, l'état et le disponible en évidence -->
+        <Panel IsVisible="{Binding IsStockGrid}">
+            <ListBox Classes="tiles" ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Stocks du magasin">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="5"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:StaffStock">
+                        <StackPanel Margin="16,14,16,16" Spacing="4">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Classes="pill"
+                                        Classes.ok="{Binding StatusTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=ok}"
+                                        Classes.warn="{Binding StatusTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=warn}"
+                                        Classes.danger="{Binding StatusTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=danger}">
+                                    <TextBlock Text="{Binding StatusDisplay}"/>
+                                </Border>
+                                <TextBlock Text="{Binding Sku}" Classes="mono" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding NameFr}" FontWeight="Medium" TextWrapping="Wrap" MaxLines="2"
+                                       TextTrimming="CharacterEllipsis" Height="38" Margin="0,6,0,0" ToolTip.Tip="{Binding NameFr}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+                                <TextBlock Text="{Binding Available}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Bottom"/>
+                                <TextBlock Text="disponibles" Classes="small" Foreground="{StaticResource MutedBrush}"
+                                           VerticalAlignment="Bottom" Margin="0,0,0,5"/>
+                            </StackPanel>
+                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,10,0,0">
+                                <UniformGrid Columns="3">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="En main" Classes="small" Foreground="{StaticResource MutedBrush}"/>
+                                        <TextBlock Text="{Binding OnHand}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="Réservé" Classes="small" Foreground="{StaticResource MutedBrush}"/>
+                                        <TextBlock Text="{Binding Reserved}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="Seuil" Classes="small" Foreground="{StaticResource MutedBrush}"/>
+                                        <TextBlock Text="{Binding ReorderThreshold}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" IsVisible="{Binding !HasStock}">
+                <TextBlock Text="Aucun produit trouvé" Classes="h2" HorizontalAlignment="Center"/>
+                <TextBlock Text="Essayez un autre nom ou SKU, ou retirez le filtre." Classes="small"/>
+            </StackPanel>
+        </Panel>
+        </Panel>
     </DockPanel>
 </UserControl>
