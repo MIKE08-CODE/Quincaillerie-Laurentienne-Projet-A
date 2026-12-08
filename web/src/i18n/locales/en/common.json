@@ -316,7 +316,9 @@
   },
   "mfa": {
     "title": "Multi-factor authentication",
-    "intro": "Your role requires a one-time code. Add the key below to an authenticator app (manual entry), then enter the 6-digit code it shows.",
+    "intro": "Your role requires a one-time code. Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator…), then enter the 6-digit code it shows.",
+    "qrAlt": "Multi-factor authentication setup QR code",
+    "qrHelp": "Can't scan? Enter the key below in the app instead.",
     "secret": "Key to enter",
     "uri": "Setup address (otpauth)",
     "enable": "Enable",

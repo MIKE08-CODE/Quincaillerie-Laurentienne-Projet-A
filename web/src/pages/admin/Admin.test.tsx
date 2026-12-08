@@ -124,6 +124,10 @@ describe("MFA du personnel (A-AUTH-06)", () => {
     expect(await screen.findByTestId("mfa-secret")).toHaveTextContent(
       "JBSWY3DPEHPK3PXP",
     );
+    const qr = await screen.findByRole("img", {
+      name: "Code QR de configuration de l'authentification multifacteur",
+    });
+    expect(qr.getAttribute("src")).toMatch(/^data:image\/png;base64,/);
     expect(
       calls.find((c) => c.path.endsWith("/mfa/setup"))?.headers.Authorization,
     ).toBe("Bearer jeton-limite");

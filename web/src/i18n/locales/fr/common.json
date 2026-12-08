@@ -316,7 +316,9 @@
   },
   "mfa": {
     "title": "Authentification multifacteur",
-    "intro": "Votre rôle exige un code à usage unique. Ajoutez la clé ci-dessous dans une application d'authentification (saisie manuelle), puis entrez le code à 6 chiffres affiché.",
+    "intro": "Votre rôle exige un code à usage unique. Scannez le code QR avec une application d'authentification (Google Authenticator, Microsoft Authenticator…), puis entrez le code à 6 chiffres affiché.",
+    "qrAlt": "Code QR de configuration de l'authentification multifacteur",
+    "qrHelp": "Impossible de scanner? Saisissez plutôt la clé ci-dessous dans l'application.",
     "secret": "Clé à saisir",
     "uri": "Adresse de configuration (otpauth)",
     "enable": "Activer",

@@ -2007,3 +2007,25 @@
     display: none;
   }
 }
+
+/* ---------- Code QR de configuration MFA ---------- */
+.mfa-qr {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.mfa-qr img {
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.mfa-qr figcaption {
+  font-size: 0.875rem;
+  color: var(--muted);
+}

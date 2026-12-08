@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -23,6 +24,7 @@ export function MfaSetupPage() {
     otpauth_uri: string;
   } | null>(null);
   const form = useForm({ code: "" }, { code: validateOtp });
+  const [qr, setQr] = useState<{ uri: string; image: string } | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const started = useRef(false); // une seule demande de clé, même en StrictMode
@@ -32,6 +34,27 @@ export function MfaSetupPage() {
     started.current = true;
     adminApi.mfaSetup(setupToken).then(setSecret).catch(setError);
   }, [setupToken]);
+
+  // Code QR de l'adresse otpauth, généré dans le navigateur : la clé ne quitte jamais la page.
+  const otpauthUri = secret?.otpauth_uri;
+  useEffect(() => {
+    if (!otpauthUri) return;
+    let active = true;
+    QRCode.toDataURL(otpauthUri, {
+      errorCorrectionLevel: "M",
+      margin: 2,
+      width: 240,
+    })
+      .then((image) => {
+        if (active) setQr({ uri: otpauthUri, image });
+      })
+      .catch(() => undefined); // sans code QR, la saisie manuelle de la clé reste possible
+    return () => {
+      active = false;
+    };
+  }, [otpauthUri]);
+  // L'image n'est affichée que pour la clé courante (jamais celle d'une clé précédente).
+  const qrImage = secret && qr?.uri === secret.otpauth_uri ? qr.image : null;
 
   const submit = form.handleSubmit(async ({ code }) => {
     if (!setupToken) return;
@@ -66,6 +89,12 @@ export function MfaSetupPage() {
       <h1>{t("mfa.title")}</h1>
       <p className="auth-card__lead">{t("mfa.intro")}</p>
       {!secret && !error && <Loading />}
+      {secret && qrImage && (
+        <figure className="mfa-qr">
+          <img src={qrImage} alt={t("mfa.qrAlt")} width={200} height={200} />
+          <figcaption>{t("mfa.qrHelp")}</figcaption>
+        </figure>
+      )}
       {secret && (
         <dl className="secret-box">
           <div>
