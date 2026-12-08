@@ -18,6 +18,7 @@ export function LoginPage() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
+  /** Exécute une action en gérant l'indicateur `busy` et l'affichage de l'erreur. */
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(null);
@@ -30,6 +31,10 @@ export function LoginPage() {
     }
   }
 
+  /**
+   * Étape 1 : courriel et mot de passe. Trois suites possibles selon la réponse :
+   * défi MFA (formulaire du code), personnel sans MFA (page de configuration), ou session ouverte.
+   */
   function submitPassword(event: FormEvent) {
     event.preventDefault();
     void run(async () => {
@@ -50,6 +55,7 @@ export function LoginPage() {
     });
   }
 
+  /** Étape 2 (compte avec MFA) : envoie le jeton de défi et le code à 6 chiffres, puis ouvre la session. */
   function submitCode(event: FormEvent) {
     event.preventDefault();
     if (!mfaToken) return;

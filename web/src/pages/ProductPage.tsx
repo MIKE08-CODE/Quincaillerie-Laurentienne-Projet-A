@@ -12,17 +12,26 @@ import { formatPrice, localized } from "../i18n/format";
 
 import { AddToCart } from "./cart/CartPage";
 
+/** Valeur d'une caractéristique en texte : booléen → Oui/Non, liste → « a, b, c », sinon tel quel. */
 function specValue(value: unknown, yes: string, no: string): string {
   if (typeof value === "boolean") return value ? yes : no;
   if (Array.isArray(value)) return value.join(", ");
   return String(value);
 }
 
+/** Nom lisible d'une caractéristique : `tension_v` → « Tension v ». */
 function specLabel(key: string): string {
   const text = key.replace(/_/g, " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/**
+ * Fiche produit `/produits/:id` (A-CAT-02) : image, marque, nom, prix, SKU, description,
+ * disponibilité par magasin et caractéristiques techniques, dans la langue courante.
+ *
+ * Une erreur 404 (produit inconnu ou désactivé) ou 422 (identifiant mal formé) affiche
+ * « Produit introuvable »; toute autre erreur propose « Réessayer ».
+ */
 export function ProductPage() {
   const { t } = useTranslation();
   const lang = currentLanguage();

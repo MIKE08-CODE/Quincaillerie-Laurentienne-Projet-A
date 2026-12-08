@@ -57,12 +57,14 @@ export function ForgotPasswordPage() {
 /** Lien du courriel de réinitialisation : /reinitialiser-mot-de-passe#token=... (30 minutes, usage unique). */
 export function ResetPasswordPage() {
   const { t } = useTranslation();
+  // Jeton lu dans le fragment `#token=` à la création de l'état, donc une seule fois.
   const [token] = useState(() => takeTokenFromHash());
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Recalculé à chaque rendu : vrai dès que la confirmation diffère du mot de passe.
   const mismatch = confirm.length > 0 && password !== confirm;
 
   async function submit(event: FormEvent) {

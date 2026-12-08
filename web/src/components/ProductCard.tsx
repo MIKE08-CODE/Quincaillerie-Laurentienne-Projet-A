@@ -6,6 +6,16 @@ import { currentLanguage } from "../i18n";
 import { formatPrice, localized } from "../i18n/format";
 import { ProductImage } from "./ProductImage";
 
+/**
+ * Carte d'un produit dans une grille : image, marque, nom, prix et SKU.
+ *
+ * Toute la carte est un lien vers la fiche `/produits/:id`. Le nom est affiché dans la langue
+ * courante (repli sur le français) et le prix, reçu en cents, est formaté en dollars canadiens.
+ * L'image a un texte de remplacement vide : le nom est juste en dessous, un lecteur d'écran ne le
+ * lit donc pas deux fois.
+ *
+ * @param product Résumé du produit, tel que renvoyé par `GET /products` ou `GET /search`.
+ */
 export function ProductCard({ product }: { product: ProductSummary }) {
   const { t } = useTranslation();
   const lang = currentLanguage();
@@ -37,6 +47,14 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   );
 }
 
+/**
+ * Grille de cartes produits (2 colonnes sur mobile, automatique à partir de 720 px).
+ *
+ * `aria-live="polite"` : quand les résultats changent (filtre, tri, page), les lecteurs d'écran
+ * l'annoncent sans interrompre l'utilisateur.
+ *
+ * @param products Produits de la page courante.
+ */
 export function ProductGrid({ products }: { products: ProductSummary[] }) {
   return (
     <ul className="grid" aria-live="polite">

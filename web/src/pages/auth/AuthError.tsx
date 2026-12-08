@@ -2,6 +2,10 @@ import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../api/client";
 
+/**
+ * Codes d'erreur de l'API qui ont une traduction dédiée (`auth.errors.<code>`). Liste blanche :
+ * tout autre code affiche le message générique, jamais un texte technique imprévu.
+ */
 const KNOWN = new Set([
   "invalid_credentials",
   "account_locked",

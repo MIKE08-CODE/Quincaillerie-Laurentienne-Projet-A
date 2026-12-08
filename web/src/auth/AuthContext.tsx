@@ -28,13 +28,24 @@ interface AuthState {
   startMfaSetup: (limitedToken: string) => void;
 }
 
+// `null` par défaut : useAuth() détecte ainsi un appel fait hors de <AuthProvider>.
 const AuthContext = createContext<AuthState | null>(null);
 
+/**
+ * Fournit la session à toute l'application (placé autour des routes dans AppRoutes.tsx).
+ *
+ * Les fonctions sont stabilisées par `useCallback` et l'objet partagé par `useMemo` : les pages ne
+ * sont re-rendues que lorsqu'une valeur de la session change réellement.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [setupToken, setSetupToken] = useState<string | null>(null);
 
+  /**
+   * Ouvre la session : lit le profil (`GET /auth/me`) avec le jeton, puis enregistre jeton et
+   * utilisateur. Si `/me` échoue, rien n'est enregistré (on ne garde jamais un jeton invalide).
+   */
   const signIn = useCallback(async (accessToken: string) => {
     const me = await authApi.me(accessToken);
     const guest = guestCartSnapshot();
@@ -86,6 +97,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [token, user],
   );
 
+  /**
+   * Ferme la session : l'API révoque le cookie de rafraîchissement, puis l'état local est vidé
+   * dans le `finally`, même si l'API est injoignable.
+   */
   const signOut = useCallback(async () => {
     try {
       await authApi.logout(token ?? undefined);
@@ -96,6 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token]);
 
+  /**
+   * Personnel sans MFA : garde seulement le jeton limité reçu à la connexion. On n'appelle pas
+   * `/auth/me` avec ce jeton, l'API le refuserait (403 `mfa_required`).
+   */
   const startMfaSetup = useCallback((limitedToken: string) => {
     setToken(null);
     setUser(null);
@@ -127,6 +146,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/**
+ * Accès à la session depuis n'importe quel composant.
+ *
+ * @throws Error si le composant n'est pas placé dans <AuthProvider> (erreur visible tout de suite
+ *         plutôt qu'un bug silencieux).
+ */
 export function useAuth(): AuthState {
   const context = useContext(AuthContext);
   if (!context)

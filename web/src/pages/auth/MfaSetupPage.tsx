@@ -29,6 +29,7 @@ export function MfaSetupPage() {
     adminApi.mfaSetup(setupToken).then(setSecret).catch(setError);
   }, [setupToken]);
 
+  /** Active la MFA avec le premier code, puis ouvre une session complète avec le jeton reçu. */
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!setupToken) return;

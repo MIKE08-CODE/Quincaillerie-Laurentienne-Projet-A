@@ -10,7 +10,9 @@ import { useApi } from "../hooks/useApi";
 import { useReload } from "../hooks/useReload";
 import { currentLanguage } from "../i18n";
 
+/** Produits par page dans le catalogue; réutilisé par SearchPage. */
 export const PAGE_SIZE = 24;
+/** Tris proposés : sert à la fois à valider `?tri=` et à remplir le menu déroulant. */
 const SORTS: ProductSort[] = [
   "newest",
   "price_asc",
@@ -19,17 +21,27 @@ const SORTS: ProductSort[] = [
   "name_desc",
 ];
 
+/** Valeur de `?tri=` si elle est connue, sinon « nouveautés » (une URL modifiée à la main reste valide). */
 function readSort(value: string | null): ProductSort {
   return SORTS.includes(value as ProductSort)
     ? (value as ProductSort)
     : "newest";
 }
 
+/** Valeur de `?page=` si c'est un entier >= 1, sinon 1 (protège contre `?page=abc` ou `-3`). */
 function readPage(value: string | null): number {
   const page = Number(value);
   return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
+/**
+ * Catalogue `/produits?categorie=&tri=&page=` (A-CAT-01) : catégories à gauche, produits paginés.
+ *
+ * Le filtre, le tri et la page sont gardés dans l'URL, pas dans un état React : le lien peut être
+ * partagé, le bouton Précédent du navigateur fonctionne et un rechargement conserve la vue.
+ * Les produits sont rechargés quand la page, le tri, la langue (tri par nom) ou la catégorie change,
+ * ou quand l'utilisateur clique sur « Réessayer » (`key`).
+ */
 export function CatalogPage() {
   const { t } = useTranslation();
   const lang = currentLanguage();
@@ -55,6 +67,10 @@ export function CatalogPage() {
     [page, sort, lang, category, key],
   );
 
+  /**
+   * Met à jour les paramètres de l'URL : `null` retire un paramètre, une chaîne le remplace.
+   * Changer de filtre ou de tri ramène à la page 1.
+   */
   function update(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params);
     for (const [name, value] of Object.entries(changes)) {

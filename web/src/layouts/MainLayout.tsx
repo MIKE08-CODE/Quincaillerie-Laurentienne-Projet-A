@@ -5,12 +5,23 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ChatWidget } from "../components/ChatWidget";
 
+/**
+ * Gabarit commun à toutes les pages : en-tête (marque, langue, recherche, menu), contenu et pied.
+ *
+ * C'est la route parente de AppRoutes.tsx : la page courante s'affiche à la place de `<Outlet />`.
+ * Le lien « Administration » n'apparaît que pour un administrateur; c'est de l'ergonomie, pas une
+ * sécurité : l'API refuse elle-même les appels non autorisés.
+ */
 export function MainLayout() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [query, setQuery] = useState("");
 
+  /**
+   * Envoi de la recherche : empêche le rechargement de la page, ignore un texte vide, puis va à
+   * `/recherche?q=…` (le texte est encodé pour l'URL).
+   */
   function submit(event: FormEvent) {
     event.preventDefault();
     const q = query.trim();

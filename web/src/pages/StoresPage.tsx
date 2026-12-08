@@ -5,8 +5,13 @@ import { ErrorMessage, Loading } from "../components/StatusMessage";
 import { useApi } from "../hooks/useApi";
 import { useReload } from "../hooks/useReload";
 
+/** Ordre d'affichage des jours : l'ordre des clés de `opening_hours` (JSON) n'est pas garanti. */
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
+/**
+ * Magasins `/magasins` : nom, adresse, téléphone cliquable (`tel:`) et heures d'ouverture.
+ * Les jours sans horaire sont masqués.
+ */
 export function StoresPage() {
   const { t } = useTranslation();
   const [key, reload] = useReload();
