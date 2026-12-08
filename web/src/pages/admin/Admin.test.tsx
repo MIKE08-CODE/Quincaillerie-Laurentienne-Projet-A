@@ -124,6 +124,10 @@ describe("MFA du personnel (A-AUTH-06)", () => {
     expect(await screen.findByTestId("mfa-secret")).toHaveTextContent(
       "JBSWY3DPEHPK3PXP",
     );
+    const qr = await screen.findByRole("img", {
+      name: "Code QR de configuration de l'authentification multifacteur",
+    });
+    expect(qr.getAttribute("src")).toMatch(/^data:image\/png;base64,/);
     expect(
       calls.find((c) => c.path.endsWith("/mfa/setup"))?.headers.Authorization,
     ).toBe("Bearer jeton-limite");
@@ -183,7 +187,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
     mockApi({
       "POST /api/v1/auth/refresh": error(401, "invalid_refresh_token"),
     });
-    const { unmount } = renderAt("/admin");
+    const { unmount } = renderAt("/admin/produits");
     expect(
       await screen.findByText(/Connectez-vous avec un compte administrateur/),
     ).toBeInTheDocument();
@@ -194,7 +198,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
       },
       "GET /api/v1/auth/me": { body: { ...admin, role: "client" } },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "réservée aux administrateurs",
     );
@@ -207,7 +211,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         body: { ...product, price_cents: 10950, is_active: false },
       },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     expect(await screen.findByText("Perceuse 18 V")).toBeInTheDocument();
     expect(
       screen.getByText("1 produits (actifs et désactivés)"),
@@ -231,6 +235,60 @@ describe("Administration du catalogue (A-ADM-01)", () => {
     expect(patch?.headers.Authorization).toBe("Bearer jeton-admin");
   });
 
+  it("affiche 10 produits par page et pagine", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({
+      ...product,
+      id: `p${i + 11}`,
+      sku: `SKU-${i + 11}`,
+      name_fr: `Produit ${i + 11}`,
+    }));
+    const calls = mockApi({
+      ...signedInAdmin,
+      "GET /api/v1/admin/products": (call) => ({
+        body: {
+          items: call.search.includes("page=2") ? many : [product],
+          page: call.search.includes("page=2") ? 2 : 1,
+          size: 10,
+          total: 23,
+        },
+      }),
+    });
+    renderAt("/admin/produits");
+    expect(await screen.findByText("1–10 sur 23")).toBeInTheDocument();
+    expect(
+      calls.find((c) => c.path === "/api/v1/admin/products")?.search,
+    ).toContain("size=10");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aller à la page 2" }),
+    );
+    expect(await screen.findByText("Produit 11")).toBeInTheDocument();
+    expect(screen.getByText("11–20 sur 23")).toBeInTheDocument();
+  });
+
+  it("bascule entre liste et grille et retient le choix", async () => {
+    localStorage.removeItem("ql.admin.productsView");
+    mockApi(signedInAdmin);
+    const { unmount } = renderAt("/admin/produits");
+    await screen.findByText("Perceuse 18 V");
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Grille/ }));
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Perceuse 18 V" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Grille/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    unmount();
+    mockApi(signedInAdmin);
+    renderAt("/admin/produits");
+    expect(
+      await screen.findByRole("heading", { name: "Perceuse 18 V" }),
+    ).toBeInTheDocument();
+    localStorage.removeItem("ql.admin.productsView");
+  });
+
   it("téléverse une image avec son type et le jeton, puis la retire", async () => {
     const calls = mockApi({
       ...signedInAdmin,
@@ -246,7 +304,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
       },
       "DELETE /api/v1/admin/products/p1/images/i1": { status: 204 },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -283,7 +341,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         "image_storage_not_configured",
       ),
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -325,7 +383,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         },
       },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -348,7 +406,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
           : real(input, init),
       ),
     );
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -376,7 +434,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         return new Response("Internal Server Error", { status: 500 });
       }),
     );
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -401,7 +459,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
 
   it("refuse un prix invalide sans appeler l'API", async () => {
     const calls = mockApi(signedInAdmin);
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -409,7 +467,8 @@ describe("Administration du catalogue (A-ADM-01)", () => {
     await userEvent.clear(price);
     await userEvent.type(price, "abc");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(price).toHaveFocus();
+    expect(price).toHaveAccessibleDescription(/Entrez un prix en dollars/);
     expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 });

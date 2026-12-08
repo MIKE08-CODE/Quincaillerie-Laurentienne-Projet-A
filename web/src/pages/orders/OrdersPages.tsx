@@ -7,8 +7,7 @@
  * - Le jeton n'est ni journalisé ni stocké par la page.
  */
 import QRCode from "qrcode";
-import { useOrderConfirmation } from "./useOrderConfirmation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
@@ -21,34 +20,39 @@ import {
   type OrderStatus,
 } from "../../api/orders";
 import { useAuth } from "../../auth/AuthContext";
-import { Loading } from "../../components/StatusMessage";
+import { Icon } from "../../components/Icon";
+import { Empty, Loading } from "../../components/StatusMessage";
+import { useApi } from "../../hooks/useApi";
+import { useReload } from "../../hooks/useReload";
 import { formatPrice } from "../../i18n/format";
+import { useOrderConfirmation } from "./useOrderConfirmation";
+import { Breadcrumb } from "../../components/Breadcrumb";
+import { usePageTitle } from "../../routes/RouteEffects";
 
 const lang = (language: string): "fr" | "en" =>
   language.startsWith("en") ? "en" : "fr";
-import { useApi } from "../../hooks/useApi";
-import { useReload } from "../../hooks/useReload";
 
-/** Restaure la session à partir du cookie au premier affichage (même principe que « Mon compte »). */
-function useSession(): { token: string | null; checking: boolean } {
-  const { token, user, restore } = useAuth();
-  const [checking, setChecking] = useState(!user);
-  const tried = useRef(false);
-  useEffect(() => {
-    if (user || tried.current) return;
-    tried.current = true;
-    void restore().finally(() => setChecking(false));
-  }, [user, restore]);
-  return { token, checking: checking && !user };
-}
+/** Étapes visibles du suivi (A-ORD-07); les statuts finaux négatifs n'ont pas de barre. */
+const PROGRESS: OrderStatus[] = [
+  "paid",
+  "preparing",
+  "ready_for_pickup",
+  "picked_up",
+];
 
-function SignedOut() {
+function SignedOut({ title }: { title: string }) {
   const { t } = useTranslation();
   return (
-    <p>
-      {t("orders.signedOut")}{" "}
-      <Link to="/connexion">{t("auth.login.title")}</Link>
-    </p>
+    <div className="container page narrow">
+      <h1>{title}</h1>
+      <div className="section-gap">
+        <Empty icon="box" message={t("orders.signedOut")}>
+          <Link to="/connexion?retour=/commandes" className="button">
+            {t("auth.login.submit")}
+          </Link>
+        </Empty>
+      </div>
+    </div>
   );
 }
 
@@ -69,84 +73,93 @@ function errorText(t: (k: string) => string, error: ApiError): string {
 
 export function OrdersPage() {
   const { t, i18n } = useTranslation();
-  const { token, checking } = useSession();
+  const { token, ready } = useAuth();
   const [page, setPage] = useState(1);
   const state = useApi(
     () => (token ? listOrders(token, page) : Promise.resolve(null)),
     [token, page],
   );
 
-  if (checking) return <Loading />;
-  if (!token)
+  if (!ready)
     return (
-      <section>
-        <h1>{t("orders.title")}</h1>
-        <SignedOut />
-      </section>
+      <div className="container page">
+        <Loading />
+      </div>
     );
+  if (!token) return <SignedOut title={t("orders.title")} />;
   return (
-    <section className="orders">
-      <h1>{t("orders.title")}</h1>
+    <div className="container page">
+      <Breadcrumb items={[{ label: t("orders.title") }]} />
+      <div className="page-head">
+        <div>
+          <h1>{t("orders.title")}</h1>
+          <p>{t("orders.lead")}</p>
+        </div>
+      </div>
       {state.status === "loading" && <Loading />}
       {state.status === "error" && (
-        <p role="alert">{errorText(t, state.error)}</p>
+        <div className="notice notice--error" role="alert">
+          <Icon name="alert" />
+          <p>{errorText(t, state.error)}</p>
+        </div>
       )}
       {state.status === "success" &&
         state.data &&
-        state.data.items.length === 0 && <p>{t("orders.empty")}</p>}
+        state.data.items.length === 0 && (
+          <Empty icon="box" message={t("orders.empty")}>
+            <Link to="/produits" className="button">
+              {t("cart.browse")}
+            </Link>
+          </Empty>
+        )}
       {state.status === "success" &&
         state.data &&
         state.data.items.length > 0 && (
-          <table className="admin__table">
-            <thead>
-              <tr>
-                <th>{t("orders.number")}</th>
-                <th>{t("orders.date")}</th>
-                <th>{t("orders.store")}</th>
-                <th>{t("orders.total")}</th>
-                <th>{t("orders.statusLabel")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.data.items.map((o) => (
-                <tr key={o.id}>
-                  <td>
-                    <Link to={`/commandes/${o.id}`}>{o.number}</Link>
-                  </td>
-                  <td>
-                    {new Date(o.created_at).toLocaleDateString(i18n.language)}
-                  </td>
-                  <td>{o.store_name}</td>
-                  <td>{formatPrice(o.total_cents, lang(i18n.language))}</td>
-                  <td>
-                    <StatusBadge status={o.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="order-list">
+            {state.data.items.map((o) => (
+              <li key={o.id} className="order-row">
+                <Link to={`/commandes/${o.id}`} className="order-row__number">
+                  {o.number}
+                </Link>
+                <span className="order-row__cell">
+                  {new Date(o.created_at).toLocaleDateString(i18n.language, {
+                    dateStyle: "medium",
+                  })}
+                </span>
+                <span className="order-row__cell">{o.store_name}</span>
+                <span className="order-row__total">
+                  {formatPrice(o.total_cents, lang(i18n.language))}
+                </span>
+                <StatusBadge status={o.status} />
+              </li>
+            ))}
+          </ul>
         )}
       {state.status === "success" &&
         state.data &&
         state.data.total > state.data.size && (
-          <nav aria-label={t("orders.title")}>
+          <nav className="pagination" aria-label={t("orders.title")}>
             <button
               type="button"
+              className="button button--secondary button--sm"
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
+              <Icon name="chevronLeft" size={16} />
               {t("cart.previous")}
-            </button>{" "}
+            </button>
             <button
               type="button"
+              className="button button--secondary button--sm"
               disabled={page * state.data.size >= state.data.total}
               onClick={() => setPage(page + 1)}
             >
               {t("cart.next")}
+              <Icon name="chevronRight" size={16} />
             </button>
           </nav>
         )}
-    </section>
+    </div>
   );
 }
 
@@ -173,14 +186,20 @@ function PickupQrPanel({
   );
   if (state.status === "loading") return <Loading />;
   if (state.status === "error")
-    return <p role="alert">{t("orders.errors.qr")}</p>;
+    return (
+      <div className="notice notice--error" role="alert">
+        <Icon name="alert" />
+        <p>{t("orders.errors.qr")}</p>
+      </div>
+    );
   return (
-    <figure className="pickup-qr">
+    <figure className="qr-card">
+      <h2>{t("orders.qr.title")}</h2>
       <img
         src={state.data.image}
         alt={t("orders.qr.alt", { number: order.number })}
-        width={280}
-        height={280}
+        width={240}
+        height={240}
       />
       <figcaption>
         {t("orders.qr.help", { store: order.store_name })}{" "}
@@ -195,7 +214,7 @@ function PickupQrPanel({
 export function OrderPage() {
   const { t, i18n } = useTranslation();
   const { id = "" } = useParams();
-  const { token, checking } = useSession();
+  const { token, ready } = useAuth();
   const [version, reload] = useReload();
   const state = useApi(
     (signal) =>
@@ -210,92 +229,193 @@ export function OrderPage() {
   );
   const initialOrder = state.status === "success" ? state.data : null;
   const confirmation = useOrderConfirmation(token, initialOrder);
+  usePageTitle(
+    initialOrder
+      ? t("orders.detailHeading", { number: initialOrder.number })
+      : null,
+  );
   const price = (cents: number) => formatPrice(cents, lang(i18n.language));
 
-  if (checking) return <Loading />;
-  if (!token)
+  if (!ready)
     return (
-      <section>
-        <h1>{t("orders.detailTitle")}</h1>
-        <SignedOut />
-      </section>
+      <div className="container page">
+        <Loading />
+      </div>
     );
-  if (state.status === "loading") return <Loading />;
+  if (!token) return <SignedOut title={t("orders.detailTitle")} />;
+  if (state.status === "loading")
+    return (
+      <div className="container page">
+        <Loading />
+      </div>
+    );
   if (state.status === "error")
     return (
-      <section>
-        <p role="alert">{errorText(t, state.error)}</p>
-        <button type="button" onClick={reload}>
-          {t("cart.refreshStatus")}
-        </button>
-      </section>
+      <div className="container page narrow">
+        <div className="notice notice--error" role="alert">
+          <Icon name="alert" />
+          <div className="notice__body">
+            <p>{errorText(t, state.error)}</p>
+            <button
+              type="button"
+              className="button button--secondary button--sm"
+              onClick={reload}
+            >
+              {t("cart.refreshStatus")}
+            </button>
+          </div>
+        </div>
+      </div>
     );
   const order =
     confirmation?.kind === "confirmed" ? confirmation.order : initialOrder;
   if (!order) return null;
+  const reached = PROGRESS.indexOf(order.status);
+  const showProgress = order.status === "pending_payment" || reached >= 0;
+
   return (
-    <section className="orders">
-      <p>
-        <Link to="/commandes">{t("orders.back")}</Link>
-      </p>
-      <h1>{t("orders.detailHeading", { number: order.number })}</h1>
-      <p>
-        <StatusBadge status={order.status} /> · {order.store_name}
-      </p>
-      {order.status === "pending_payment" && (
-        <p role="status">
-          {t(
-            confirmation?.kind === "timed_out"
-              ? "cart.confirmationTimedOut"
-              : confirmation?.kind === "stopped"
-                ? "cart.confirmationStopped"
-                : confirmation?.kind === "retrying"
-                  ? "cart.confirmationRetrying"
-                  : "cart.awaitingConfirmation",
+    <div className="container page">
+      <Breadcrumb
+        items={[
+          { label: t("orders.title"), to: "/commandes" },
+          { label: order.number },
+        ]}
+      />
+      <div className="page-head">
+        <div>
+          <h1>{t("orders.detailHeading", { number: order.number })}</h1>
+          <p>
+            {new Date(order.created_at).toLocaleString(i18n.language, {
+              dateStyle: "long",
+              timeStyle: "short",
+            })}{" "}
+            · {order.store_name}
+          </p>
+        </div>
+        <StatusBadge status={order.status} />
+      </div>
+
+      <div className="order">
+        <div className="checkout__steps">
+          <section
+            className="panel panel--pad"
+            aria-labelledby="order-progress"
+          >
+            <div className="panel__head">
+              <h2 id="order-progress">{t("orders.timeline")}</h2>
+              <button
+                type="button"
+                className="button button--secondary button--sm"
+                onClick={reload}
+              >
+                <Icon name="reset" size={15} />
+                {t("cart.refreshStatus")}
+              </button>
+            </div>
+            {order.status === "pending_payment" && (
+              <div className="notice notice--warn" role="status">
+                <Icon name="clock" />
+                <p>
+                  {t(
+                    confirmation?.kind === "timed_out"
+                      ? "cart.confirmationTimedOut"
+                      : confirmation?.kind === "stopped"
+                        ? "cart.confirmationStopped"
+                        : confirmation?.kind === "retrying"
+                          ? "cart.confirmationRetrying"
+                          : "cart.awaitingConfirmation",
+                  )}
+                </p>
+              </div>
+            )}
+            {showProgress && (
+              <ol className="progress" aria-label={t("orders.progressLabel")}>
+                {PROGRESS.map((step, i) => (
+                  <li
+                    key={step}
+                    className={reached >= i ? "is-done" : undefined}
+                  >
+                    {t(`orders.steps.${step}`)}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <ol className="timeline section-gap">
+              {order.history.map((event) => (
+                <li key={`${event.status}-${event.at}`}>
+                  <span>{t(`orders.status.${event.status}`)}</span>
+                  <time dateTime={event.at}>
+                    {new Date(event.at).toLocaleString(i18n.language, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="panel panel--pad" aria-labelledby="order-items">
+            <h2 id="order-items" className="summary-title">
+              {t("orders.items")}
+            </h2>
+            <ul className="plain-list">
+              {order.items.map((item) => (
+                <li key={item.product_id} className="summary__item">
+                  <span className="thumb" aria-hidden="true">
+                    <Icon name="wrench" size={20} strokeWidth={1.5} />
+                  </span>
+                  <span>
+                    <Link
+                      to={`/produits/${item.product_id}`}
+                      className="cart-line__name"
+                    >
+                      {item.quantity} × {item.name}
+                    </Link>
+                    <small>{price(item.unit_price_cents)} / u.</small>
+                  </span>
+                  <strong>{price(item.line_total_cents)}</strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="checkout__steps summary-sticky">
+          {order.status === "ready_for_pickup" && (
+            <PickupQrPanel token={token} order={order} />
           )}
-        </p>
-      )}
-      <button type="button" onClick={reload}>
-        {t("cart.refreshStatus")}
-      </button>
-      {order.status === "ready_for_pickup" && (
-        <PickupQrPanel token={token} order={order} />
-      )}
-      <h2>{t("orders.items")}</h2>
-      <ul className="order-items">
-        {order.items.map((item) => (
-          <li key={item.product_id}>
-            {item.quantity} × {item.name} — {price(item.line_total_cents)}
-          </li>
-        ))}
-      </ul>
-      <dl className="specs">
-        <dt>{t("orders.subtotal")}</dt>
-        <dd>{price(order.subtotal_cents)}</dd>
-        {order.discount_cents > 0 && (
-          <>
-            <dt>{t("orders.discount")}</dt>
-            <dd>−{price(order.discount_cents)}</dd>
-          </>
-        )}
-        <dt>{t("orders.gst")}</dt>
-        <dd>{price(order.gst_cents)}</dd>
-        <dt>{t("orders.qst")}</dt>
-        <dd>{price(order.qst_cents)}</dd>
-        <dt>{t("orders.total")}</dt>
-        <dd>
-          <strong>{price(order.total_cents)}</strong>
-        </dd>
-      </dl>
-      <h2>{t("orders.timeline")}</h2>
-      <ol className="order-timeline">
-        {order.history.map((event) => (
-          <li key={`${event.status}-${event.at}`}>
-            <StatusBadge status={event.status} /> —{" "}
-            {new Date(event.at).toLocaleString(i18n.language)}
-          </li>
-        ))}
-      </ol>
-    </section>
+          <aside className="panel panel--pad" aria-labelledby="order-total">
+            <h2 id="order-total" className="summary-title">
+              {t("orders.summary")}
+            </h2>
+            <dl className="totals">
+              <div>
+                <dt>{t("orders.subtotal")}</dt>
+                <dd>{price(order.subtotal_cents)}</dd>
+              </div>
+              {order.discount_cents > 0 && (
+                <div>
+                  <dt>{t("orders.discount")}</dt>
+                  <dd>−{price(order.discount_cents)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>{t("orders.gst")}</dt>
+                <dd>{price(order.gst_cents)}</dd>
+              </div>
+              <div>
+                <dt>{t("orders.qst")}</dt>
+                <dd>{price(order.qst_cents)}</dd>
+              </div>
+              <div className="totals__total">
+                <dt>{t("orders.total")}</dt>
+                <dd>{price(order.total_cents)}</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </div>
   );
 }

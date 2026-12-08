@@ -1,24 +1,35 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { authApi, isMfaChallenge } from "../../api/auth";
 import { useAuth } from "../../auth/AuthContext";
+import {
+  validateEmail,
+  validateOtp,
+  validateRequired,
+} from "../../validation/rules";
+import { useForm } from "../../validation/useForm";
 import { AuthError } from "./AuthError";
+import { AuthTabs, PasswordField, safeReturn, TextField } from "./AuthParts";
 
 /** Connexion (A-AUTH-02), avec la deuxième étape MFA pour le personnel (A-AUTH-06). */
 export function LoginPage() {
   const { t } = useTranslation();
   const { signIn, startMfaSetup } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [params] = useSearchParams();
+  const destination = safeReturn(params.get("retour"));
+  const login = useForm(
+    { email: "", password: "" },
+    { email: validateEmail, password: validateRequired },
+  );
+  const mfa = useForm({ code: "" }, { code: validateOtp });
   const [mfaToken, setMfaToken] = useState<string | null>(null);
-  const [code, setCode] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>): Promise<void> {
     setBusy(true);
     setError(null);
     try {
@@ -30,11 +41,14 @@ export function LoginPage() {
     }
   }
 
-  function submitPassword(event: FormEvent) {
-    event.preventDefault();
-    void run(async () => {
+  function finish() {
+    navigate(destination ?? "/compte");
+  }
+
+  const submitPassword = login.handleSubmit(({ email, password }) =>
+    run(async () => {
       const result = await authApi.login(email.trim(), password);
-      setPassword(""); // ne pas garder le mot de passe en mémoire plus que nécessaire
+      login.set("password", ""); // ne pas garder le mot de passe en mémoire plus que nécessaire
       if (isMfaChallenge(result)) {
         setMfaToken(result.mfa_token);
         return;
@@ -46,80 +60,95 @@ export function LoginPage() {
         return;
       }
       await signIn(result.access_token);
-      navigate("/compte");
-    });
-  }
+      finish();
+    }),
+  );
 
-  function submitCode(event: FormEvent) {
-    event.preventDefault();
-    if (!mfaToken) return;
-    void run(async () => {
-      const result = await authApi.verifyMfa(mfaToken, code);
-      await signIn(result.access_token);
-      navigate("/compte");
-    });
-  }
+  const submitCode = mfa.handleSubmit(({ code }) =>
+    mfaToken
+      ? run(async () => {
+          const result = await authApi.verifyMfa(mfaToken, code);
+          await signIn(result.access_token);
+          finish();
+        })
+      : undefined,
+  );
 
-  return (
-    <section className="auth">
-      <h1>{t("auth.login.title")}</h1>
-      {mfaToken ? (
-        <form className="form" onSubmit={submitCode}>
-          <label className="field">
-            <span>{t("auth.fields.mfaCode")}</span>
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="\d{6}"
-              maxLength={6}
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            />
-          </label>
+  if (mfaToken) {
+    return (
+      <>
+        <h1>{t("auth.login.mfaTitle")}</h1>
+        <p className="auth-card__lead">{t("auth.login.mfaLead")}</p>
+        <form className="form" noValidate onSubmit={submitCode}>
+          <TextField
+            label={t("auth.fields.mfaCode")}
+            className="input otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
+            required
+            autoFocus
+            {...mfa.text("code")}
+            onChange={(e) =>
+              mfa.set("code", e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+          />
           <AuthError error={error} />
           <button
             type="submit"
-            className="button"
-            disabled={busy || code.length !== 6}
+            className="button button--lg button--block"
+            disabled={busy}
           >
             {t("auth.login.verify")}
           </button>
         </form>
-      ) : (
-        <form className="form" onSubmit={submitPassword}>
-          <label className="field">
-            <span>{t("auth.fields.email")}</span>
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>{t("auth.fields.password")}</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={128}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          <AuthError error={error} />
-          <button type="submit" className="button" disabled={busy}>
-            {t("auth.login.submit")}
-          </button>
-        </form>
-      )}
-      <p>
-        <Link to="/mot-de-passe-oublie">{t("auth.login.forgot")}</Link>
-        {" · "}
-        <Link to="/inscription">{t("auth.login.register")}</Link>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h1>{t("auth.login.title")}</h1>
+      <p className="auth-card__lead">
+        {destination === "/paiement"
+          ? t("auth.login.leadCheckout")
+          : t("auth.login.lead")}
       </p>
-    </section>
+      <AuthTabs />
+      <form className="form" noValidate onSubmit={submitPassword}>
+        <TextField
+          label={t("auth.fields.email")}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          spellCheck={false}
+          autoCapitalize="none"
+          placeholder={t("auth.fields.emailPlaceholder")}
+          required
+          {...login.text("email")}
+        />
+        <PasswordField
+          label={t("auth.fields.password")}
+          aside={
+            <Link to="/mot-de-passe-oublie">{t("auth.login.forgot")}</Link>
+          }
+          autoComplete="current-password"
+          required
+          {...login.text("password")}
+        />
+        <AuthError error={error} />
+        <button
+          type="submit"
+          className="button button--lg button--block"
+          disabled={busy}
+        >
+          {busy && (
+            <span className="spinner spinner--light" aria-hidden="true" />
+          )}
+          {t("auth.login.submit")}
+        </button>
+      </form>
+    </>
   );
 }

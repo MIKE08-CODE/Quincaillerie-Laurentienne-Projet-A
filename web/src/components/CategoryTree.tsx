@@ -15,10 +15,10 @@ export function CategoryTree({
 }) {
   const { t } = useTranslation();
   return (
-    <nav className="categories" aria-label={t("catalog.categories")}>
+    <nav className="tree" aria-label={t("catalog.categories")}>
       <button
         type="button"
-        className={`categories__item${selected === null ? " is-active" : ""}`}
+        className={`tree__item${selected === null ? " is-active" : ""}`}
         aria-current={selected === null ? "true" : undefined}
         onClick={() => onSelect(null)}
       >
@@ -45,7 +45,7 @@ function Branch({
         <li key={node.id}>
           <button
             type="button"
-            className={`categories__item${selected === node.id ? " is-active" : ""}`}
+            className={`tree__item${selected === node.id ? " is-active" : ""}`}
             aria-current={selected === node.id ? "true" : undefined}
             onClick={() => onSelect(node.id)}
           >
@@ -62,4 +62,18 @@ function Branch({
       ))}
     </ul>
   );
+}
+
+/** Chemin de la racine jusqu'à la catégorie `id` (fil d'Ariane), ou [] si elle est introuvable. */
+export function categoryPath(
+  nodes: CategoryNode[],
+  id: string | null | undefined,
+): CategoryNode[] {
+  if (!id) return [];
+  for (const node of nodes) {
+    if (node.id === id) return [node];
+    const below = categoryPath(node.children, id);
+    if (below.length > 0) return [node, ...below];
+  }
+  return [];
 }
