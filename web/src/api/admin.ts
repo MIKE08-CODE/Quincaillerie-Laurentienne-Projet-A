@@ -30,9 +30,15 @@ export type ProductPatch = Partial<
   Pick<AdminProduct, "name_fr" | "name_en" | "price_cents" | "is_active">
 >;
 
+/** Produits par page dans l'administration. */
+export const PRODUCTS_PER_PAGE = 10;
+
 export const adminApi = {
   products: (token: string, page: number) =>
-    getJsonAuth<AdminPage>("/admin/products", token, { page, size: 20 }),
+    getJsonAuth<AdminPage>("/admin/products", token, {
+      page,
+      size: PRODUCTS_PER_PAGE,
+    }),
   update: (token: string, id: string, patch: ProductPatch) =>
     sendJson<AdminProduct>(`/admin/products/${id}`, patch, {
       method: "PATCH",

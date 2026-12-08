@@ -1578,3 +1578,28 @@
     animation: none;
   }
 }
+
+/* Action d'édition dans une liste : visible sans crier, plus franche au survol. */
+.button--edit {
+  --btn-bg: var(--green-50);
+  --btn-fg: var(--green-900);
+  --btn-border: var(--green-300);
+}
+
+.button--edit:hover {
+  --btn-bg: var(--green-900);
+  --btn-fg: #fff;
+  --btn-border: var(--green-900);
+}
+
+/* Action destructive secondaire : rouge, sans fond tant qu'on ne la survole pas. */
+.button--danger-ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--danger);
+  font-weight: 500;
+}
+
+.button--danger-ghost:hover {
+  --btn-bg: var(--danger-bg);
+  --btn-fg: var(--danger);
+}

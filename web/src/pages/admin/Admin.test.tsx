@@ -235,6 +235,60 @@ describe("Administration du catalogue (A-ADM-01)", () => {
     expect(patch?.headers.Authorization).toBe("Bearer jeton-admin");
   });
 
+  it("affiche 10 produits par page et pagine", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({
+      ...product,
+      id: `p${i + 11}`,
+      sku: `SKU-${i + 11}`,
+      name_fr: `Produit ${i + 11}`,
+    }));
+    const calls = mockApi({
+      ...signedInAdmin,
+      "GET /api/v1/admin/products": (call) => ({
+        body: {
+          items: call.search.includes("page=2") ? many : [product],
+          page: call.search.includes("page=2") ? 2 : 1,
+          size: 10,
+          total: 23,
+        },
+      }),
+    });
+    renderAt("/admin/produits");
+    expect(await screen.findByText("1–10 sur 23")).toBeInTheDocument();
+    expect(
+      calls.find((c) => c.path === "/api/v1/admin/products")?.search,
+    ).toContain("size=10");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aller à la page 2" }),
+    );
+    expect(await screen.findByText("Produit 11")).toBeInTheDocument();
+    expect(screen.getByText("11–20 sur 23")).toBeInTheDocument();
+  });
+
+  it("bascule entre liste et grille et retient le choix", async () => {
+    localStorage.removeItem("ql.admin.productsView");
+    mockApi(signedInAdmin);
+    const { unmount } = renderAt("/admin/produits");
+    await screen.findByText("Perceuse 18 V");
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Grille/ }));
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Perceuse 18 V" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Grille/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    unmount();
+    mockApi(signedInAdmin);
+    renderAt("/admin/produits");
+    expect(
+      await screen.findByRole("heading", { name: "Perceuse 18 V" }),
+    ).toBeInTheDocument();
+    localStorage.removeItem("ql.admin.productsView");
+  });
+
   it("téléverse une image avec son type et le jeton, puis la retire", async () => {
     const calls = mockApi({
       ...signedInAdmin,

@@ -280,7 +280,8 @@
       "name": "Produit",
       "price": "Prix",
       "status": "État",
-      "actions": "Actions"
+      "actions": "Actions",
+      "image": "Image"
     },
     "fields": {
       "nameFr": "Nom (français)",
@@ -396,7 +397,14 @@
       "loadError": "Les données n'ont pas pu être chargées.",
       "refresh": "Actualiser",
       "updatedAt": "à jour à {{time}}"
-    }
+    },
+    "view": {
+      "label": "Affichage des produits",
+      "list": "Liste",
+      "grid": "Grille"
+    },
+    "range": "{{first}}–{{last}} sur {{total}}",
+    "editShort": "Modifier"
   },
   "mfa": {
     "title": "Authentification multifacteur",

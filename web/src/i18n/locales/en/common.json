@@ -280,7 +280,8 @@
       "name": "Product",
       "price": "Price",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "image": "Image"
     },
     "fields": {
       "nameFr": "Name (French)",
@@ -396,7 +397,14 @@
       "loadError": "The data could not be loaded.",
       "refresh": "Refresh",
       "updatedAt": "updated at {{time}}"
-    }
+    },
+    "view": {
+      "label": "Product display",
+      "list": "List",
+      "grid": "Grid"
+    },
+    "range": "{{first}}–{{last}} of {{total}}",
+    "editShort": "Edit"
   },
   "mfa": {
     "title": "Multi-factor authentication",
