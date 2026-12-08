@@ -187,7 +187,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
     mockApi({
       "POST /api/v1/auth/refresh": error(401, "invalid_refresh_token"),
     });
-    const { unmount } = renderAt("/admin");
+    const { unmount } = renderAt("/admin/produits");
     expect(
       await screen.findByText(/Connectez-vous avec un compte administrateur/),
     ).toBeInTheDocument();
@@ -198,7 +198,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
       },
       "GET /api/v1/auth/me": { body: { ...admin, role: "client" } },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "réservée aux administrateurs",
     );
@@ -211,7 +211,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         body: { ...product, price_cents: 10950, is_active: false },
       },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     expect(await screen.findByText("Perceuse 18 V")).toBeInTheDocument();
     expect(
       screen.getByText("1 produits (actifs et désactivés)"),
@@ -250,7 +250,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
       },
       "DELETE /api/v1/admin/products/p1/images/i1": { status: 204 },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -287,7 +287,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         "image_storage_not_configured",
       ),
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -329,7 +329,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         },
       },
     });
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -352,7 +352,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
           : real(input, init),
       ),
     );
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -380,7 +380,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
         return new Response("Internal Server Error", { status: 500 });
       }),
     );
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
@@ -405,7 +405,7 @@ describe("Administration du catalogue (A-ADM-01)", () => {
 
   it("refuse un prix invalide sans appeler l'API", async () => {
     const calls = mockApi(signedInAdmin);
-    renderAt("/admin");
+    renderAt("/admin/produits");
     await userEvent.click(
       await screen.findByRole("button", { name: "Modifier PERC-18V" }),
     );
