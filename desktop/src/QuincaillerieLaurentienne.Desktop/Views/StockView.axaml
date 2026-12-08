@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:QuincaillerieLaurentienne.Desktop.ViewModels"
+             xmlns:models="using:QuincaillerieLaurentienne.Desktop.Models"
+             xmlns:conv="using:QuincaillerieLaurentienne.Desktop.Converters"
+             x:Class="QuincaillerieLaurentienne.Desktop.Views.StockView"
+             x:DataType="vm:StaffDashboardViewModel">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBox x:Name="SearchInput" DockPanel.Dock="Right" Width="380" Text="{Binding Search}" MaxLength="100"
+                     PlaceholderText="Nom ou SKU, puis Entrée" AutomationProperties.Name="Rechercher par nom ou SKU" KeyDown="OnSearchKey">
+                <TextBox.InnerLeftContent>
+                    <Path Data="M11,4 a7,7 0 1 0 0.01,0 M16,16 L20,20" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.8"
+                          StrokeLineCap="Round" Width="16" Height="16" Stretch="Uniform" Margin="14,0,2,0"/>
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <StackPanel VerticalAlignment="Center" Spacing="4">
+                <TextBlock Text="Stocks du magasin" Classes="h1"/>
+                <TextBlock Text="{Binding StockSummary}" Classes="caption"/>
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14" AutomationProperties.Name="Filtrer par état du stock">
+            <RadioButton Classes="chip" GroupName="StockFilter" Content="Tous"
+                         IsChecked="{Binding StockFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=all}"/>
+            <RadioButton Classes="chip" GroupName="StockFilter" Content="Stock faible"
+                         IsChecked="{Binding StockFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=low_stock}"/>
+            <RadioButton Classes="chip" GroupName="StockFilter" Content="Rupture"
+                         IsChecked="{Binding StockFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=out_of_stock}"/>
+        </StackPanel>
+
+        <Border Classes="card" ClipToBounds="True">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                    <Grid Classes="tablehead" Height="40" Margin="16,0" ColumnDefinitions="150,*,90,90,100,80,130">
+                        <TextBlock Text="SKU"/>
+                        <TextBlock Grid.Column="1" Text="Produit"/>
+                        <TextBlock Grid.Column="2" Text="En main"/>
+                        <TextBlock Grid.Column="3" Text="Réservé"/>
+                        <TextBlock Grid.Column="4" Text="Disponible"/>
+                        <TextBlock Grid.Column="5" Text="Seuil"/>
+                        <TextBlock Grid.Column="6" Text="État"/>
+                    </Grid>
+                </Border>
+                <Panel>
+                    <ListBox Classes="rows" ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}" AutomationProperties.Name="Stocks du magasin">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:StaffStock">
+                                <Grid Height="52" Margin="16,0" ColumnDefinitions="150,*,90,90,100,80,130">
+                                    <TextBlock Text="{Binding Sku}" Classes="mono" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding NameFr}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding OnHand}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Reserved}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Available}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding ReorderThreshold}" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+                                    <Border Grid.Column="6" Classes="pill"
+                                            Classes.ok="{Binding StatusTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=ok}"
+                                            Classes.warn="{Binding StatusTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=warn}"
+                                            Classes.danger="{Binding StatusTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=danger}">
+                                        <TextBlock Text="{Binding StatusDisplay}"/>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" IsVisible="{Binding !HasStock}">
+                        <TextBlock Text="Aucun produit trouvé" Classes="h2" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Essayez un autre nom ou SKU, ou retirez le filtre." Classes="small"/>
+                    </StackPanel>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

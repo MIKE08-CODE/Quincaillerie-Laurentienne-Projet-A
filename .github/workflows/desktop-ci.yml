@@ -1,8 +1,8 @@
-# Intégration continue de l'application de bureau C# .NET 8 WPF (cahier des charges §6.2).
+# Intégration continue de l'application de bureau C# .NET 8 Avalonia (cahier des charges §6.2, ADR-014).
 #
 # Étapes : restauration → build Release (avertissements traités comme des erreurs) → tests xUnit
 # (hors catégorie Integration, qui exige une API réelle) → audit des paquets NuGet vulnérables.
-# WPF ne se compile que sous Windows : runner windows-latest.
+# Avalonia est multiplateforme ; le runner Windows vérifie la cible de distribution principale.
 
 name: desktop-ci
 

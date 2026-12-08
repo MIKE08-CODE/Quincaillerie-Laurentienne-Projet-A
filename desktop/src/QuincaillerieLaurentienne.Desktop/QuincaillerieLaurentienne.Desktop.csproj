@@ -1,19 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- Avalonia (ADR-014) : la même application sous Windows, macOS et Linux, en .NET 8 (cahier §3). -->
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- S'exécute aussi sur un runtime .NET plus récent si .NET 8 n'est pas installé. -->
+    <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>0.1.0</Version>
-    <AssemblyTitle>Quincaillerie Laurentienne — Bureau</AssemblyTitle>
+    <!-- Liaisons compilées : une liaison XAML fautive est une erreur de compilation, pas un écran vide. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon />
+    <Version>0.2.0</Version>
+    <AssemblyTitle>Quincaillerie Laurentienne — Poste du personnel</AssemblyTitle>
     <Product>Quincaillerie Laurentienne</Product>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="FlashCap" Version="1.14.0" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Police Geist (SIL OFL 1.1, voir Resources/Fonts/OFL.txt), intégrée à l'exécutable. -->
+    <AvaloniaResource Include="Resources\Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QuincaillerieLaurentienne.Desktop.Views.Logo"
+             Width="18" Height="18">
+    <!-- Symbole de la maquette (maquette/logo/ql-symbole-vert.svg), en blanc sur le cadre vert. -->
+    <Viewbox>
+        <Canvas Width="64" Height="64">
+            <Path Data="M8,8 h11 v37 h37 v11 H8 z" Fill="White"/>
+            <Path Data="M24,41 L37,17 L51,41 z" Fill="White"/>
+            <Path Data="M31,29.5 l3,2.5 l3,-4 l3,4 l3,-2.5" Stroke="#1E4D3B" StrokeThickness="2.4" StrokeLineCap="Round" StrokeJoin="Round"/>
+        </Canvas>
+    </Viewbox>
+</UserControl>

@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:QuincaillerieLaurentienne.Desktop.ViewModels"
+             xmlns:models="using:QuincaillerieLaurentienne.Desktop.Models"
+             xmlns:conv="using:QuincaillerieLaurentienne.Desktop.Converters"
+             x:Class="QuincaillerieLaurentienne.Desktop.Views.OrdersView"
+             x:DataType="vm:StaffDashboardViewModel">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Indicateurs du magasin : chacun mène à l'écran où l'on agit dessus -->
+        <UniformGrid Columns="4" Margin="-6,0,-6,16">
+            <Button Classes="kpi" Margin="6,0" Command="{Binding ShowSectionCommand}" CommandParameter="orders"
+                    AutomationProperties.Name="Commandes à préparer">
+                <StackPanel>
+                    <TextBlock Text="À préparer" Classes="caption"/>
+                    <TextBlock Text="{Binding ToPrepareCount}" Classes="kpi"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="kpi" Margin="6,0" Command="{Binding ShowSectionCommand}" CommandParameter="pickup"
+                    AutomationProperties.Name="Commandes prêtes à récupérer">
+                <StackPanel>
+                    <TextBlock Text="Prêtes à récupérer" Classes="caption"/>
+                    <TextBlock Text="{Binding ReadyCount}" Classes="kpi"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="kpi" Margin="6,0" Command="{Binding ShowSectionCommand}" CommandParameter="pickup"
+                    AutomationProperties.Name="Commandes non récupérées depuis plus de 7 jours">
+                <StackPanel>
+                    <TextBlock Text="Non récupérées &gt; 7 jours" Classes="caption"/>
+                    <TextBlock Text="{Binding StaleCount}" Classes="kpi"
+                               Classes.danger="{Binding StaleCount, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=!0}"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="kpi" Margin="6,0" Command="{Binding ShowLowStockCommand}"
+                    AutomationProperties.Name="Produits en stock faible">
+                <StackPanel>
+                    <TextBlock Text="Stock faible (magasin)" Classes="caption"/>
+                    <TextBlock Text="{Binding LowStockCount}" Classes="kpi"
+                               Classes.warn="{Binding LowStockCount, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=!0}"/>
+                </StackPanel>
+            </Button>
+        </UniformGrid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="5*,16,9*">
+            <!-- Liste des commandes par étape -->
+            <Border Classes="card" MinWidth="300" MaxWidth="400" ClipToBounds="True">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="6" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                        <UniformGrid Columns="3" AutomationProperties.Name="Étape des commandes">
+                            <RadioButton Classes="segment" GroupName="OrderStep"
+                                         IsChecked="{Binding OrderFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=paid}">
+                                <TextBlock Text="{Binding ToPrepareCount, StringFormat='À préparer · {0}'}"/>
+                            </RadioButton>
+                            <RadioButton Classes="segment" GroupName="OrderStep"
+                                         IsChecked="{Binding OrderFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=preparing}">
+                                <TextBlock Text="{Binding PreparingCount, StringFormat='En cours · {0}'}"/>
+                            </RadioButton>
+                            <RadioButton Classes="segment" GroupName="OrderStep"
+                                         IsChecked="{Binding OrderFilter, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=ready_for_pickup}">
+                                <TextBlock Text="{Binding ReadyCount, StringFormat='Prêtes · {0}'}"/>
+                            </RadioButton>
+                        </UniformGrid>
+                    </Border>
+
+                    <Panel>
+                        <ListBox Classes="rows" ItemsSource="{Binding VisibleOrders}" SelectedItem="{Binding SelectedOrder}"
+                                 AutomationProperties.Name="Commandes">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:StaffOrder">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Number}" Classes="mono" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Customer}" Classes="caption"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="4">
+                                            <TextBlock Text="{Binding TimeDisplay}" Classes="caption" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{Binding ItemsDisplay}" Classes="caption" Foreground="{StaticResource InkBrush}" HorizontalAlignment="Right"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24" Spacing="6" IsVisible="{Binding !HasVisibleOrders}">
+                            <TextBlock Text="Rien à faire ici" Classes="h2" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding EmptyOrdersText}" Classes="small" TextAlignment="Center" MaxWidth="240"/>
+                        </StackPanel>
+                    </Panel>
+                </DockPanel>
+            </Border>
+
+            <!-- Commande ouverte -->
+            <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+                <Panel>
+                    <DockPanel IsVisible="{Binding SelectedOrder, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Border DockPanel.Dock="Top" Padding="22,20" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Classes="pill ok" Padding="12,5">
+                                    <TextBlock Text="{Binding PreparationProgress}" FontWeight="SemiBold"/>
+                                </Border>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="{Binding SelectedOrder.Number, FallbackValue=''}" Classes="mono" FontSize="19" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding SelectedOrder.Summary, FallbackValue=''}" Classes="caption"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Border DockPanel.Dock="Bottom" Padding="22,16" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                                    <Button Classes="secondary" Content="Imprimer le bon (Ctrl+P)" Click="OnPrint"/>
+                                    <Button Classes="primary" MinWidth="240" Content="Commencer la préparation"
+                                            Command="{Binding PrepareCommand}" IsVisible="{Binding CanStartPreparation}"/>
+                                    <Button Classes="primary" MinWidth="240" Content="{Binding ReadyLabel}" Command="{Binding ReadyCommand}"
+                                            IsEnabled="{Binding RemainingLines, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=0}"
+                                            IsVisible="{Binding CanMarkReady}"/>
+                                </StackPanel>
+                                <Panel VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <TextBlock Classes="small" IsVisible="{Binding CanStartPreparation}"
+                                               Text="Commencez la préparation pour cocher les articles au fil du prélèvement."/>
+                                    <TextBlock Classes="small" IsVisible="{Binding IsAwaitingCustomer}"
+                                               Text="Le client a reçu son avis. La remise se fait au comptoir (F2)."/>
+                                </Panel>
+                            </DockPanel>
+                        </Border>
+
+                        <DockPanel Margin="22,6,22,0">
+                            <Grid DockPanel.Dock="Top" Classes="tablehead" Height="38" ColumnDefinitions="44,*,68" Margin="8,0">
+                                <TextBlock Grid.Column="1" Text="Article"/>
+                                <TextBlock Grid.Column="2" Text="Qté" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <ScrollViewer>
+                                <ItemsControl ItemsSource="{Binding PreparationLines}" AutomationProperties.Name="Articles à prélever">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PreparationLine">
+                                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" MinHeight="54"
+                                                    Padding="8,0" Classes.next="{Binding IsNext}">
+                                                <Border.Styles>
+                                                    <Style Selector="Border.next">
+                                                        <Setter Property="Background" Value="{StaticResource NextRowBrush}"/>
+                                                    </Style>
+                                                    <Style Selector="Border.next TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </Style>
+                                                </Border.Styles>
+                                                <Grid ColumnDefinitions="*,68">
+                                                    <CheckBox Classes="check" IsChecked="{Binding IsPrepared}" VerticalAlignment="Center"
+                                                              IsEnabled="{ReflectionBinding $parent[ItemsControl].DataContext.CanCheckPreparation}"
+                                                              AutomationProperties.Name="{Binding Name, StringFormat='Prélevé : {0}'}">
+                                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="Medium"
+                                                                   Classes.done="{Binding IsPrepared}">
+                                                            <TextBlock.Styles>
+                                                                <Style Selector="TextBlock.done">
+                                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                                                    <Setter Property="FontWeight" Value="Normal"/>
+                                                                </Style>
+                                                            </TextBlock.Styles>
+                                                        </TextBlock>
+                                                    </CheckBox>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Quantity}" FontWeight="SemiBold" FontSize="14"
+                                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </DockPanel>
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6"
+                                IsVisible="{Binding SelectedOrder, Converter={x:Static ObjectConverters.IsNull}}">
+                        <TextBlock Text="Aucune commande ouverte" Classes="h2" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Choisissez une commande dans la liste pour voir ses articles." Classes="small" TextAlignment="Center"/>
+                    </StackPanel>
+                </Panel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

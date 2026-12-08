@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:QuincaillerieLaurentienne.Desktop.ViewModels"
+             xmlns:models="using:QuincaillerieLaurentienne.Desktop.Models"
+             x:Class="QuincaillerieLaurentienne.Desktop.Views.ReceiveView"
+             x:DataType="vm:StaffDashboardViewModel">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="Réception de marchandises" Classes="h1"/>
+            <TextBlock Text="Cherchez le produit, saisissez la quantité reçue, puis enregistrez le bordereau." Classes="caption"/>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,16,380">
+            <!-- Choix du produit -->
+            <Border Classes="card" ClipToBounds="True">
+                <DockPanel>
+                    <TextBox DockPanel.Dock="Top" Margin="16,16,16,12" Text="{Binding Search}" MaxLength="100"
+                             PlaceholderText="Nom ou SKU, puis Entrée" AutomationProperties.Name="Rechercher le produit reçu" KeyDown="OnSearchKey">
+                        <TextBox.InnerLeftContent>
+                            <Path Data="M11,4 a7,7 0 1 0 0.01,0 M16,16 L20,20" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.8"
+                                  StrokeLineCap="Round" Width="16" Height="16" Stretch="Uniform" Margin="14,0,2,0"/>
+                        </TextBox.InnerLeftContent>
+                    </TextBox>
+
+                    <!-- Quantité pour le produit choisi -->
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,14"
+                            Background="{StaticResource PanelBrush}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="primary" Content="Ajouter au bordereau" VerticalAlignment="Bottom"
+                                    Command="{Binding AddReceiptLineCommand}"
+                                    IsEnabled="{Binding SelectedStock, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <TextBox x:Name="QuantityInput" DockPanel.Dock="Right" Width="110" Margin="0,0,10,0" Text="{Binding Quantity}"
+                                     MaxLength="5" PlaceholderText="Qté" HorizontalContentAlignment="Right"
+                                     AutomationProperties.Name="Quantité reçue" KeyDown="OnQuantityKey"/>
+                            <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                                <TextBlock Text="Produit choisi" Classes="caption"/>
+                                <TextBlock Text="{Binding SelectedStock.NameFr, FallbackValue='Sélectionnez une ligne ci-dessus'}"
+                                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,1">
+                        <Grid Classes="tablehead" Height="38" Margin="16,0" ColumnDefinitions="150,*,90">
+                            <TextBlock Text="SKU"/>
+                            <TextBlock Grid.Column="1" Text="Produit"/>
+                            <TextBlock Grid.Column="2" Text="En main"/>
+                        </Grid>
+                    </Border>
+                    <Panel>
+                        <ListBox Classes="rows" ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}"
+                                 AutomationProperties.Name="Produits" SelectionChanged="OnProductPicked">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:StaffStock">
+                                    <Grid Height="48" Margin="16,0" ColumnDefinitions="150,*,90">
+                                        <TextBlock Text="{Binding Sku}" Classes="mono" FontSize="12.5" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding NameFr}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding OnHand}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="Aucun produit trouvé. Essayez un autre nom ou SKU." Classes="small"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasStock}"/>
+                    </Panel>
+                </DockPanel>
+            </Border>
+
+            <!-- Bordereau en cours -->
+            <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Bordereau" Classes="h2" Margin="18,18,18,8"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="18,12,18,18" Spacing="12">
+                        <StackPanel>
+                            <TextBlock Text="Référence du bordereau (facultative)" Classes="label"/>
+                            <TextBox Text="{Binding ReceiptReference}" MaxLength="64" PlaceholderText="ex. BL-20418"
+                                     AutomationProperties.Name="Référence du bordereau"/>
+                        </StackPanel>
+                        <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{Binding ReceiptUnits, StringFormat='Enregistrer la réception · {0} unité(s)'}"
+                                Command="{Binding ReceiveCommand}" IsEnabled="{Binding HasReceiptLines}"/>
+                    </StackPanel>
+                    <Panel>
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding ReceiptLines}" Margin="18,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:StaffReceiptLine">
+                                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Classes="quiet" Content="Retirer" Foreground="{StaticResource DangerBrush}"
+                                                        Command="{ReflectionBinding $parent[ItemsControl].DataContext.RemoveReceiptLineCommand}"
+                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Retirer {0}'}"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Quantity, StringFormat='× {0}'}" FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" Margin="10,0"/>
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Sku}" Classes="mono caption"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="Aucun produit ajouté pour l’instant." Classes="small" Margin="18,4" VerticalAlignment="Top"
+                                   IsVisible="{Binding !HasReceiptLines}"/>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>
