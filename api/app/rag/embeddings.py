@@ -107,7 +107,10 @@ class OpenAIEmbedder:
             logger.warning("rag.embeddings fournisseur injoignable")
             raise EmbeddingError("Le fournisseur d'embeddings est injoignable.") from None
         try:
-            data = sorted(payload["data"], key=lambda item: item["index"])
+            # Certains fournisseurs compatibles (Gemini) omettent `index` quand il vaut 0 :
+            # la position dans la réponse sert alors d'index.
+            items = list(enumerate(payload["data"]))
+            data = [item for _, item in sorted(items, key=lambda pair: int(pair[1].get("index", pair[0])))]
             vectors = [[float(x) for x in item["embedding"]] for item in data]
         except (KeyError, TypeError, ValueError):
             raise EmbeddingError("Réponse du fournisseur d'embeddings invalide.") from None
