@@ -1,3 +1,4 @@
+import type { Language } from "../i18n";
 import { getJson } from "./client";
 
 export interface Page<T> {
@@ -26,7 +27,13 @@ export interface ProductSummary {
   category_id: string | null;
 }
 
-export const PAGE_SIZE = 20;
+export type StockStatus = "in_stock" | "low_stock" | "out_of_stock";
+
+export interface StoreAvailability {
+  store_id: string;
+  store_name: string;
+  status: StockStatus;
+}
 
 export interface ProductDetail extends ProductSummary {
   description_fr: string | null;
@@ -38,22 +45,78 @@ export interface ProductDetail extends ProductSummary {
     alt_fr: string | null;
     alt_en: string | null;
   }[];
-  availability: {
-    store_id: string;
-    store_name: string;
-    status: "in_stock" | "low_stock" | "out_of_stock";
-  }[];
+  availability: StoreAvailability[];
 }
 
+export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export interface Store {
+  id: string;
+  name: string;
+  address: string;
+  phone: string | null;
+  /** Heures par jour, p. ex. `{ mon: ["08:00", "21:00"] }`; jour absent ou vide : fermé. */
+  opening_hours: Partial<Record<DayKey, string[] | null>>;
+}
+
+export type ProductSort =
+  "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
+export const SORTS: ProductSort[] = [
+  "newest",
+  "price_asc",
+  "price_desc",
+  "name_asc",
+  "name_desc",
+];
+
+export const PAGE_SIZE = 20;
+
 export const catalogApi = {
-  product: (id: string) =>
-    getJson<ProductDetail>(`/products/${encodeURIComponent(id)}`),
   categories: () => getJson<CategoryNode[]>("/categories"),
-  products: (page: number, categoryId?: string | null) =>
+  stores: () => getJson<Store[]>("/stores"),
+  products: ({
+    page = 1,
+    categoryId,
+    sort = "newest",
+    lang = "fr",
+    size = PAGE_SIZE,
+  }: {
+    page?: number;
+    categoryId?: string | null;
+    sort?: ProductSort;
+    lang?: Language;
+    size?: number;
+  } = {}) =>
     getJson<Page<ProductSummary>>("/products", {
       page,
-      size: PAGE_SIZE,
-      sort: "name_asc",
+      size,
+      sort,
+      lang,
       category_id: categoryId ?? undefined,
     }),
+  search: (q: string, page = 1) =>
+    getJson<Page<ProductSummary>>("/search", {
+      q: q.trim(),
+      page,
+      size: PAGE_SIZE,
+    }),
+  product: (id: string) =>
+    getJson<ProductDetail>(`/products/${encodeURIComponent(id)}`),
+  availability: (id: string) =>
+    getJson<StoreAvailability[]>(
+      `/products/${encodeURIComponent(id)}/availability`,
+    ),
 };
+
+const DAYS: DayKey[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+/** Heures d'ouverture du jour, ou `null` si le magasin est fermé. */
+export function hoursToday(
+  store: Store,
+  now = new Date(),
+): [string, string] | null {
+  const hours = store.opening_hours[DAYS[now.getDay()] as DayKey];
+  return hours && hours.length >= 2
+    ? [hours[0] as string, hours[1] as string]
+    : null;
+}
