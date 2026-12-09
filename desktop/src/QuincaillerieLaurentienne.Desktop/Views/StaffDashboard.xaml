@@ -3,13 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible"/>
-        <Style TargetType="Button">
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Margin" Value="4"/>
-            <Setter Property="Padding" Value="8,4"/>
         </Style>
-        <Style TargetType="TextBox">
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="Margin" Value="4"/>
-            <Setter Property="Padding" Value="4"/>
         </Style>
     </UserControl.Resources>
     <DockPanel Margin="14">
@@ -28,11 +26,11 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <TextBlock Text="Connexion du personnel" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="Connexion du personnel" Style="{StaticResource PageTitle}" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <TextBox Width="240" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="Courriel du personnel" MaxLength="254"/>
-                        <PasswordBox x:Name="StaffPassword" Width="180" Margin="4" Padding="4"
+                        <PasswordBox x:Name="StaffPassword" Width="180" Margin="4"
                                      AutomationProperties.Name="Mot de passe"/>
                         <Button Content="Se connecter" Click="OnLogin"/>
                     </WrapPanel>
@@ -50,7 +48,7 @@
                         <Button Content="Actualiser le tableau de bord" Command="{Binding ReloadCommand}"/>
                         <Button Content="Se déconnecter" Command="{Binding LogoutCommand}"/>
                     </WrapPanel>
-                    <TextBlock Text="Commandes à préparer ou à cueillir" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                    <TextBlock Text="Commandes à préparer ou à cueillir" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
                     <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}"
                               Height="140" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                         <DataGrid.Columns>
@@ -75,7 +73,7 @@
                         <Button Content="Commencer la préparation" Command="{Binding PrepareCommand}"/>
                         <Button Content="Marquer prête" Command="{Binding ReadyCommand}"/>
                     </WrapPanel>
-                    <TextBlock Text="Valider une cueillette" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                    <TextBlock Text="Valider une cueillette" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
                     <WrapPanel>
                         <Label Content="Lecture QR" Target="{Binding ElementName=PickupTokenInput}"/>
                         <TextBox x:Name="PickupTokenInput" Width="200" MaxLength="512" Text="{Binding PickupToken, UpdateSourceTrigger=PropertyChanged}"
@@ -92,7 +90,7 @@
                                  AutomationProperties.Name="Nom de famille" ToolTip="Nom de famille"/>
                         <Button Content="Valider la cueillette" Command="{Binding PickupCommand}"/>
                     </WrapPanel>
-                    <TextBlock Text="Stocks et réception" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                    <TextBlock Text="Stocks et réception" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
                     <WrapPanel>
                         <TextBox Width="240" MaxLength="100" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="Recherche par nom ou SKU" ToolTip="Nom ou SKU"/>
