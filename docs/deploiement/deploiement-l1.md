@@ -1,5 +1,7 @@
 # Déploiement L1
 
+Voir aussi le [guide d’exploitation et de CI L1](exploitation-l1.md).
+
 **État au 2026-11-22 : déployé** sur des offres gratuites, sans carte bancaire. Aucun secret n'est
 versionné : ils sont saisis dans les tableaux de bord des hébergeurs. Chaque étape marquée 🔐 exige une
 action du responsable du projet dans l'interface de l'hébergeur.
