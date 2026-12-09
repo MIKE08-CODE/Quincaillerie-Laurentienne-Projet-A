@@ -49,6 +49,8 @@
     ],
     "setupFiles": [
       "./jest.setup.js"
+    "setupFilesAfterEnv": [
+      "./jest.preload.js"
     ]
   }
 }
