@@ -53,7 +53,12 @@ export function ProductListScreen({
       const id = ++requestId.current; // une réponse tardive ne remplace jamais une plus récente
       if (!append) setStatus("loading");
       try {
-        const result = await catalogApi.products(nextPage, categoryId);
+        // Tri par nom conservé pour cet écran : `catalogApi.products` trie par nouveauté par défaut.
+        const result = await catalogApi.products({
+          page: nextPage,
+          categoryId,
+          sort: "name_asc",
+        });
         if (id !== requestId.current) return;
         setProducts((current) =>
           append ? [...current, ...result.items] : result.items,
