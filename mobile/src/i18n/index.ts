@@ -12,8 +12,8 @@ export function messages(lang: Language): Messages {
 }
 
 /**
- * @deprecated Ancienne API des écrans actuels (`CustomerApp`, `ProductListScreen`). Retirée à l'étape 5
- * de #156, avec ces écrans. Les nouveaux écrans utilisent `messages()`.
+ * @deprecated Ancienne API des écrans actuels (`ProductListScreen`, `ProductDetailScreen`). Retirée à
+ * l'étape 5 de #156, avec ces écrans. Les nouveaux écrans utilisent `messages()`.
  */
 const texts = {
   fr: {
