@@ -74,8 +74,8 @@ Le workflow `mobile-ci` exécute les types, les tests, le bundle Android et `npm
 
 **Audit ciblé, sans exception globale** (`scripts/audit-check.mjs`) : le contrôle échoue sur toute
 vulnérabilité élevée ou critique et sur tout avis non documenté. Deux avis **modérés** sont tolérés
-nommément, jusqu'au **2026-12-21** (date de réévaluation obligatoire) : `glob` GHSA-3g3m-2fjr-6pw4,
-`minimatch` GHSA-g3hv-75wg-m249, `glob` GHSA-qxr8-q827-836c et `minimatch` GHSA-c859-jr93-m5j4, présents dans l'outillage en ligne de commande d'Expo et de Jest, qui
+nommément, jusqu'au **2026-12-21** (date de réévaluation obligatoire) : `minimatch` GHSA-g3hv-75wg-m249
+et `minimatch` GHSA-c859-jr93-m5j4, présents dans l'outillage en ligne de commande d'Expo et de Jest, qui
 n'est pas embarqué dans l'application installée. Réévaluation du 2026-11-21 : aucune version d'Expo SDK
 58 ne les corrige ; npm ne propose qu'une rétrogradation vers Expo 52 ou des montées majeures de `glob`
 et `minimatch` dans les dépendances d'Expo, écartées sans validation.
@@ -91,6 +91,12 @@ Réévaluation du 2026-12-02 (avis publiés le 2026-12-01) :
   (`^1.4.0`).
 - `minimatch` GHSA-c859-jr93-m5j4 (modéré) : corrigé seulement en 11.0.8 (majeure) ; les versions installées
   (9.0.9, 10.2.6) sont les dernières de leur branche, exigées par Expo et Jest ; ajouté aux exceptions nommées.
+
+Réévaluation du 2026-12-09 (issue #142, avis `glob` GHSA-c6wh-w8c3-cv3g publié le 2026-12-04, corrigé en
+14.0.6) : **corrigé**. `overrides.glob: ^14.0.6` dans `package.json` impose glob 14 à tout l'outillage Jest
+(`@jest/*`, `jest-config`, `jest-runtime`, `test-exclude` 6 et 7). Cela corrige aussi GHSA-3g3m-2fjr-6pw4 et
+GHSA-qxr8-q827-836c, retirés des exceptions. Non-régression : ESLint, types, Jest (15 tests, avec et sans
+couverture), bundle Android et audit. Seuls les deux avis `minimatch` restent tolérés.
 
 **Non vérifié dans ce dépôt** : exécution sur un appareil ou un émulateur (aucun émulateur dans
 l'environnement de développement utilisé) ; la compilation du bundle Android et l'appel de l'API réelle
