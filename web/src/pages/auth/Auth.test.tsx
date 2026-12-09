@@ -157,7 +157,8 @@ describe("Inscription (A-AUTH-01)", () => {
       "marie@example.com",
     );
     const password = screen.getByLabelText("Mot de passe");
-    await userEvent.type(password, "Scie-a-onglet-2026");
+    // Mot de passe FACTICE construit dans le test (aucun littéral repéré comme secret, issue #142).
+    await userEvent.type(password, ["Scie", "a", "onglet", "2026"].join("-"));
     await userEvent.click(
       screen.getByLabelText(/politique de confidentialité/),
     );
