@@ -22,6 +22,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Police Geist (SIL OFL 1.1, Resources/Fonts/OFL.txt), intégrée à l'exécutable (refonte D1). -->
+    <Resource Include="Resources\Fonts\*.ttf" />
+    <None Update="Resources\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="QuincaillerieLaurentienne.Desktop.Tests" />
   </ItemGroup>
 
