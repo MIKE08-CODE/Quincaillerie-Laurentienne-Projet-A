@@ -32,7 +32,7 @@ appliquées par l'API. Détails : [`docs/architecture/`](docs/architecture/) (C4
 |---|---|
 | API | FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, PyJWT, Argon2id, slowapi |
 | Base de données | PostgreSQL 16 + pgvector ; recherche plein texte FR/EN avec `unaccent` |
-| Web | React 18, Vite 8, TypeScript, React Router 7, i18next ; Vitest (Node.js 22.13 ou plus) |
+| Web | React 18, Vite 8, TypeScript, React Router 7, i18next ; Vitest (Node.js 22 LTS, 22.22.2 ou plus) |
 | Mobile | React Native 0.88, Expo SDK 58 ; Jest (`jest-expo`) |
 | Bureau | .NET 8, WPF, MVVM (CommunityToolkit.Mvvm) ; xUnit |
 | CI/CD | GitHub Actions (`api-ci`, `web-ci`, `mobile-ci`, `desktop-ci`, `security`), Dependabot, CodeQL, Gitleaks |
@@ -45,7 +45,7 @@ appliquées par l'API. Détails : [`docs/architecture/`](docs/architecture/) (C4
 |---|---|
 | Python | 3.11 ou plus |
 | PostgreSQL | 16, avec l'extension `unaccent` (incluse) ; image Docker conseillée : `pgvector/pgvector:pg16` |
-| Node.js | 22.13 ou plus pour les outils Web |
+| Node.js | 22 LTS (22.22.2 ou plus, avant 23) pour les outils Web, exigé par jsdom 31 et Vitest |
 | .NET SDK | 8 (bureau, Windows uniquement) |
 
 ### Variables d'environnement

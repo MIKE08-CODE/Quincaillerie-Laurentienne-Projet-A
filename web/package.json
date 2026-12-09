@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Application web bilingue de Quincaillerie Laurentienne (catalogue L1).",
   "engines": {
-    "node": "^22.13.0 || >=24"
+    "node": "^22.22.2"
   },
   "scripts": {
     "dev": "vite",
