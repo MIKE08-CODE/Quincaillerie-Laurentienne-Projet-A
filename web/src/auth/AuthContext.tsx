@@ -75,17 +75,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return me;
   }, []);
 
-  /** Nouveau jeton d'accès à partir du cookie, s'il existe. Un seul appel réseau par chargement. */
+  /**
+   * Nouveau jeton d'accès à partir du cookie, s'il existe (#147).
+   * Un seul /auth/refresh à la fois : deux appels simultanés présenteraient le même cookie, et l'API
+   * (rotation des jetons) traiterait le second comme une réutilisation et révoquerait les sessions.
+   * La promesse partagée est libérée une fois réglée : une restauration ultérieure reste possible.
+   */
   const restore = useCallback(() => {
-    restoring.current ??= authApi
-      .refresh()
-      .then(({ access_token }) => {
+    restoring.current ??= (async () => {
+      try {
+        const { access_token } = await authApi.refresh();
         if (typeof access_token !== "string" || !access_token)
           throw new Error("Réponse de rafraîchissement invalide");
-        return signIn(access_token);
-      })
-      .catch(() => null)
-      .finally(() => setReady(true));
+        return await signIn(access_token);
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      restoring.current = null;
+      setReady(true);
+    });
     return restoring.current;
   }, [signIn]);
 
