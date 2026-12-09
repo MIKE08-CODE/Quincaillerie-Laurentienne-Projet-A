@@ -582,6 +582,7 @@ Des filtres supplémentaires sur `GET /products` (fourchette de prix, marque, di
 | 1.1 | 2026-11-21 | Clarification des statuts, sécurité, pagination, erreurs, traçabilité et validation OpenAPI ; routes et choix de base conservés |
 | 1.2 | 2026-11-21 | Extension du contrat aux domaines L2/L3 : méthodes, schémas, erreurs, règles métier, exemples et traçabilité ; sans présumer de leur implémentation |
 | 1.3 | 2026-11-21 | Conformité à l'OpenAPI réellement généré (§18) : routes implémentées et prévues, écarts consignés ; `PATCH` (DEC-03) et CRUD catégories/marques (DEC-04) tranchés |
+| 1.4 | 2026-12-09 | Comportements L2 vérifiés sur v0.2.0 (`8022830`) : rôles, entrées, codes et limites de débit, d'après le code et l'OpenAPI L2 (issue #144) |
 
 **Validation finale conditionnelle :** (1) confirmer les exigences et décisions ouvertes, (2) comparer le contrat au schéma FastAPI généré, (3) rattacher tests et preuves CI, (4) faire approuver la version par le responsable du projet. L'absence de ces preuves n'empêche pas la revue documentaire, mais interdit de déclarer le contrat techniquement vérifié.
 
@@ -948,3 +949,25 @@ Conserver le contrat historique, y compris les routes envisagées. Les chemins e
 | `POST /chat/messages` et `POST /chat/feedback` | Question et rétroaction, avec citations ou refus selon le contexte. Débit limité. |
 
 Le [rapport de recette](../gestion-projet/rapport-recette-technique-l2.md) relie les routes aux résultats de test et aux interventions restantes.
+
+### Comportements L2 vérifiés sur la livraison v0.2.0 (`8022830`)
+
+Ces comportements ont été relevés dans le code de `api/app/` et dans la [spécification OpenAPI L2](../api/openapi-l2.json) le 9 décembre 2026 (issue #144). Ils reprennent les précisions des PR #88, #89, #91, #101, #103, #106, #107 et #108, dont le code est intégré par #120. Les sections 10 et 15 restent la cible historique. En cas d'écart, ce tableau et l'OpenAPI font foi.
+
+| Route | Accès | Entrée | Succès | Erreurs | Règles vérifiées |
+| --- | --- | --- | --- | --- | --- |
+| `POST /auth/login` | Public, 10/min par IP | `LoginRequest` : `email`, `password`, `client` facultatif | 200 `TokenOut` | 401, 422, 423, 429 | `client: "native"` : jeton de rafraîchissement dans le corps, aucun cookie. Web : cookie httpOnly. Session limitée du personnel sans MFA : pas de jeton de rafraîchissement ([ADR-010](../adr/0010-session-clients-natifs.md), en attente d'approbation). |
+| `POST /auth/refresh`, `POST /auth/logout` | Cookie (web) ou `refresh_token` dans le corps (natif). Refresh : 30/min. | Cookie ou `{"refresh_token"}` | 200 `TokenOut` / 204 | 401, 422, 429 | Un cookie n'est jamais converti en jeton dans le corps. |
+| `PATCH /auth/me` | Connecté | `ProfileUpdate` : `first_name`, `last_name`, `language`, `marketing_opt_in` | 200 | 401, 403, 422 | Modification partielle (DEC-03). Tout autre champ (courriel, rôle, mot de passe) : 422. |
+| `POST /cart/merge` | Client | `CartMergeIn` : `items` (0 à 50, chaque produit une fois), `store_id` facultatif | 200 `CartOut` + `ignored_items` | 401, 403, 404, 422 | Quantité = maximum des deux paniers, plafonnée à 20, ce qui rend la fusion idempotente. Produit inconnu ou désactivé : ignoré et listé (`product_not_found`, `product_inactive`). `store_id` appliqué seulement si le panier n'a pas de magasin. Magasin inconnu : 404, sans rien fusionner. Une seule transaction, sous verrou du panier. |
+| `POST /checkout` | Client, 10/min | Aucun corps. En-tête `Idempotency-Key` facultatif. | 201 `CheckoutOut` | 401, 403, 409, 422, 429, 503 | Prix, promotions et taxes recalculés au serveur. Réservation tout ou rien (409 si un article manque). Expiration après 15 min. Commandes échues traitées toutes les 30 s. 503 si les paiements ne sont pas activés. |
+| `POST /webhooks/stripe` | Stripe (signature) | Corps brut + `Stripe-Signature` | 200 | 400, 413, 503 | Signature vérifiée sur le corps brut. Événement enregistré une seule fois. Paiement tardif d'une commande expirée : remboursement idempotent. |
+| `GET /orders`, `GET /orders/{order_id}` | Client propriétaire | `page`, `size` | 200 | 401, 403, 404, 422 | Commande d'un autre client : 404 `order_not_found`, comme une commande inexistante (A-D4). |
+| `GET /orders/{order_id}/pickup-qr` | Client propriétaire | — | 200 `PickupQrOut` | 404, 409 | Seulement au statut `ready_for_pickup` (sinon 409 `order_not_ready`). Jeton signé, valable 7 jours, utilisable une fois, au magasin de la commande. |
+| `GET /staff/orders` | Commis, gérant ou administrateur, MFA requise | `store_id`, `status`, `page`, `size` | 200 | 401, 403, 404, 422 | Magasin dans les affectations du membre du personnel, relues à chaque requête. Sinon : 403 `store_access_denied`. |
+| `POST /staff/orders/{order_id}/prepare`, `…/ready` | Commis, gérant ou administrateur | — | 200 | 403, 404, 409 | `paid` → `preparing` → `ready_for_pickup`. Toute autre transition : 409. |
+| `POST /staff/pickups/validate` | Commis, gérant ou administrateur, 30/min | `PickupValidationIn` | 200 | 403, 404, 409, 422, 429 | QR signé ou numéro + nom. Autre magasin : 409 `wrong_store`. Déjà récupérée : 409 `already_picked_up`. Usage unique sous verrou. |
+| `GET /staff/inventory` | Personnel du magasin ou administrateur | `store_id`, `q`, `status`, `page`, `size` | 200 | 401, 403, 404, 422 | Périmètre du magasin (A-D4). |
+| `POST /staff/inventory/receive` | **Gérant ou administrateur** | `InventoryReceiveIn` : `store_id`, `lines`, `reference` | 201 | 401, 403, 404, 409, 422 | Le §10.1 indiquait « commis ou gérant ». A-INV-02 (« le gérant saisit ») prévaut. Réception et mouvements écrits de façon atomique. |
+| `POST /chat/messages` | Public, 10/min par IP | `ChatMessageIn` : `message`, `session_id`, `language` | 200 `ChatMessageOut` | 422, 429, 503 | 503 `rag_unavailable` tant que l'agent n'est pas activé. Courriels, téléphones et numéros de carte masqués avant enregistrement. |
+| `POST /chat/feedback` | Public, 30/min | `ChatFeedbackIn` : `message_id`, `helpful` | **204** | 404, 409, 422, 429 | Une seule rétroaction par message (409 `feedback_already_given`). Aucun commentaire libre. |
