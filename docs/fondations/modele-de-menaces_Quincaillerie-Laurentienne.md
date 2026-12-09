@@ -249,3 +249,39 @@ identifiants, hôte valide ; aucun fichier téléversé).
 | 1.0 | Document initial : FT1–FT4, 19 menaces, 13 mesures | Source |
 | 1.1 | Diagrammes Mermaid, précisions, cotation, plan de tests et limites | À valider |
 | 1.2 | État réel des mesures au L1 (§8) et frontière de l'administration du catalogue | À valider |
+
+
+## STRIDE — Flux introduits en L2
+
+| Risque | Frontière de confiance | Mesure et preuve à rattacher |
+|---|---|---|
+| Usurpation du client ou de Stripe | App → API et Stripe → webhook | Session côté serveur, courriel vérifié pour payer, contrôle de rôle, signature et fenêtre temporelle. Tests #88 et #106. |
+| Altération des prix et du stock | App → checkout → PostgreSQL | Prix et promotions relus en base, montants entiers, réservations sous verrou. Tests A-D1, A-D2 et A-D6 dans #108. |
+| Répudiation d’une cueillette | Personnel → API → transaction | Historique horodaté et acteur, mouvement de stock associé à la commande. Tests de concurrence #107. |
+| Divulgation ou élévation de privilège | Client A → commande B ou personnel → autre magasin | Propriété de l’objet, rôle et affectation contrôlés par l’API. Stockage sécurisé natif, aucun secret de carte dans l’application. Tests A-D4. |
+| Déni de service ou rejeu | Checkout, webhook, chat | Limitation de débit, clés d’idempotence, expiration et verrouillage, taille bornée des entrées. |
+| Injection via contenu RAG ou fuite de données | Corpus → récupération → modèle → widget | Corpus approuvé, aucune donnée personnelle dans les sources, fragments traités comme données, refus hors sujet, citations vérifiées. Évaluation réelle à produire sur le jeu de 20 questions. |
+
+Distinguer l’heure effective du paiement et l’heure de livraison du webhook. Un paiement tardif est remboursé par le traitement idempotent. Vérifier les journaux expurgés et les preuves des tests sur le commit intégré avant réception.
+
+## Contrôles et risques résiduels du RAG v1
+
+| STRIDE | Frontière et menace | Mesure de recette | Preuve et reste |
+| --- | --- | --- | --- |
+| S / T | Navigateur → API → fournisseur. Texte utilisateur ou source qui s’attribue un rôle ou injecte des instructions. | Entrées et contexte délimités, règles de portée et de refus, citations limitées aux fragments retenus. | Tests chat et widget hors ligne. Rejouer les questions adverses avec le service réel. |
+| I | Chat, journaux et fournisseurs. Divulgation de renseignements dans une question, un journal, une citation ou une réponse. | Corpus fictif sans données de clients, question masquée, contrôles de publication du corpus et secrets privés. | Relecture humaine avant ingestion; compléter finalités, conservation et prestataires. |
+| D | API de chat et appels externes. Abus de débit ou indisponibilité du prestataire. | Débit limité, traitement des erreurs et refus lorsque le contexte est insuffisant. | Tests isolés; évaluation réelle des statuts et latences lorsque l’accès est fourni. |
+| R | Évaluation. Confusion entre résultats hors ligne, mesures réelles et verdicts humains. | Journal des statuts, scores, citations et latences, grilles nommées indépendantes. | Conserver les sorties réelles avec la révision et l’identité des évaluateurs. |
+
+La recette Stripe Sandbox a vérifié la signature, le rejeu d’un événement réel, la réservation et sa libération, les paiements tardifs et la cueillette. La preuve est rattachée à la révision référencée dans le [rapport L2](../gestion-projet/rapport-recette-technique-l2.md).
+
+### Suivi des frontières L2
+
+| Actif et frontière | Menace et impact | Atténuation | Exigence et preuve | Risque résiduel et statut |
+| --- | --- | --- | --- | --- |
+| Session, client → API | Vol de jeton et usurpation du client ou du personnel | Rotation, stockage adapté au client, contrôle des rôles et MFA du personnel | A.8, ENF-02/04, tests natifs et MFA | Rejouer renouvellement et déconnexion sur les distributions. Testé au niveau API. |
+| Commandes, client → API → magasin | Accès à une commande tierce ou présentation intermagasin du QR | Propriétaire, magasin, état prêt, jeton signé et usage unique | A-PCK-01–03, A-D4, P01/P04 | Recette lecteur et refus intermagasin à terminer au Bureau. |
+| Stock, API → base | Concurrence, écriture de réception hors affectation | Verrous transactionnels, expiration, autorisation et grand livre | RA-A-01/02, A-INV-01/02, P01–P04 | Déploiement et réception physique à confirmer. |
+| Événement, Stripe → API | Événement falsifié ou répété, fausse confirmation ou double mouvement | Signature, unicité de l’identifiant et contrôle de la transaction | A-ORD-05/06, P03 | Recette en bac à sable disponible. Associer les paramètres au déploiement autorisé. |
+| Corpus et requêtes, dépôt → API → OpenAI | Instruction injectée, fuite de données ou citation infondée | Sources contrôlées, masquage, séparation du contexte et refus | A.9, §7, P06 | Tests locaux disponibles. Validation des documents et mesure réelle en attente. |
+| Secrets et dépendances, CI → hébergeurs | Fuite d’un secret ou dépendance compromise | Variables privées, Gitleaks, CodeQL, Dependabot et audits | §6, P08, PR #93 | Contrôles de branche à relancer après intégration. |

@@ -11,3 +11,8 @@
 | `requirements/` | Exigences (le cahier des charges n'est pas versionné) |
 | `security/` | Politiques, modèle de menaces, revues |
 | `meetings/` | Comptes rendus de réunions (`AAAA-MM-JJ-sujet.md`) |
+
+
+## Suivi L2 en cours
+
+Le [dossier de livraison L2](livraison/L2-INDEX.md) relie les six artéfacts, le registre des preuves, le scénario de démonstration et la checklist de validation.

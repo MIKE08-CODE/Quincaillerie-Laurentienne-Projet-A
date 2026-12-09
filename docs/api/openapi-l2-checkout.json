@@ -1,0 +1,293 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Quincaillerie Laurentienne - contrat checkout L2",
+    "version": "0.2.0-draft",
+    "description": "Export FastAPI des routes de paiement de la PR #108, commit 83e4c41."
+  },
+  "paths": {
+    "/api/v1/webhooks/stripe": {
+      "post": {
+        "tags": [
+          "paiements"
+        ],
+        "summary": "Webhook Stripe (mode test)",
+        "description": "Réservé à Stripe : confirme les paiements. Le navigateur du client ne confirme jamais un paiement.",
+        "operationId": "stripe_webhook_api_v1_webhooks_stripe_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Stripe Webhook Api V1 Webhooks Stripe Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Signature absente ou invalide (`invalid_signature`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corps trop volumineux.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Paiements non configurés ou Stripe injoignable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/checkout": {
+      "post": {
+        "tags": [
+          "paiements"
+        ],
+        "summary": "Payer le panier (réservation du stock + intention de paiement)",
+        "description": "Recalcule les prix et les taxes, réserve le stock pendant **15 minutes** et crée le paiement.\n\nStock insuffisant pour un seul article → 409, et rien n'est réservé. Le client paie ensuite avec le\n`client_secret`; sans paiement dans les 15 minutes, la commande expire et le stock est libéré.",
+        "operationId": "checkout_api_v1_checkout_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton absent ou invalide.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Courriel non vérifié (`email_not_verified`) ou personnel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stock insuffisant dans le magasin (`insufficient_stock`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Panier vide, magasin non choisi ou produit retiré.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de tentatives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Paiements non activés ou Stripe indisponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "description": "Format de TOUTES les erreurs de l'API. Les erreurs 422 ajoutent une liste `errors`\n(champ fautif + raison), sans jamais recopier la valeur envoyée."
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Code stable, à traduire côté client (FR/EN).",
+            "examples": [
+              "invalid_credentials"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message par défaut, en français."
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "CheckoutOut": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Store Id"
+          },
+          "store_name": {
+            "type": "string",
+            "title": "Store Name"
+          },
+          "subtotal_cents": {
+            "type": "integer",
+            "title": "Subtotal Cents"
+          },
+          "discount_cents": {
+            "type": "integer",
+            "title": "Discount Cents"
+          },
+          "gst_cents": {
+            "type": "integer",
+            "title": "Gst Cents",
+            "description": "TPS 5 %, arrondie au cent (RA-A-03)."
+          },
+          "qst_cents": {
+            "type": "integer",
+            "title": "Qst Cents",
+            "description": "TVQ 9,975 %, arrondie au cent (RA-A-03)."
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "client_secret": {
+            "type": "string",
+            "title": "Client Secret",
+            "description": "Secret du PaymentIntent, à passer à Stripe.js ou à la PaymentSheet."
+          },
+          "publishable_key": {
+            "type": "string",
+            "title": "Publishable Key",
+            "description": "Clé publique Stripe de TEST (pk_test_…)."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "Fin de la réservation du stock (15 minutes)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "number",
+          "store_id",
+          "store_name",
+          "subtotal_cents",
+          "discount_cents",
+          "gst_cents",
+          "qst_cents",
+          "total_cents",
+          "client_secret",
+          "publishable_key",
+          "expires_at"
+        ],
+        "title": "CheckoutOut"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Jeton d'accès reçu de `/api/v1/auth/login` (coller la valeur seule, sans « Bearer »).",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

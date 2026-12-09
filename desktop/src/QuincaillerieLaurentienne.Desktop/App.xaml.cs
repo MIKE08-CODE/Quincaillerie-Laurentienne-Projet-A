@@ -1,4 +1,4 @@
-﻿using System.Net.Http;
+using System.Net.Http;
 using System.Windows;
 using QuincaillerieLaurentienne.Desktop.Services;
 using QuincaillerieLaurentienne.Desktop.ViewModels;
@@ -19,7 +19,7 @@ public partial class App : Application
             var settings = SettingsLoader.Load();
             http = CatalogApiClient.CreateHttpClient(settings);
             var viewModel = new ProductListViewModel(new CatalogApiClient(http), settings.BaseUrl);
-            new MainWindow(viewModel).Show();
+            new MainWindow(viewModel, new StaffDashboardViewModel(new StaffApiClient(http))).Show();
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Text.Json.JsonException)
         {

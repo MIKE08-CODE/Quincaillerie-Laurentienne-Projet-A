@@ -933,3 +933,18 @@ Source : `GET /openapi.json` de l'API exécutée au commit `852486c` (branche `f
 Toutes les routes du §10 (panier, checkout, webhooks Stripe, commandes, cueillette, stocks du personnel,
 profil, agent conversationnel, administration des utilisateurs, promotions, rapports, audit, vie
 privée) restent **prévues** ; aucune n'est présente dans l'OpenAPI généré.
+
+## État de l’assemblage L2 d009242
+
+Conserver le contrat historique, y compris les routes envisagées. Les chemins et schémas effectivement exportés depuis l’assemblage isolé sont dans la [spécification OpenAPI L2](../api/openapi-l2.json). Les limites et autorisations des routes planifiées restent à vérifier sur la tête GitHub de livraison.
+
+| Route | Comportement observé dans l’assemblage |
+| --- | --- |
+| `POST /auth/login`, `/auth/refresh` et `/auth/logout` | Le web utilise le cookie de rafraîchissement; le client natif utilise le jeton prévu dans le corps. Voir [ADR-010](../adr/0010-session-clients-natifs.md). |
+| `POST /cart/merge` | Fusion du panier invité après connexion. |
+| `POST /checkout` | Montants en cents, prix et taxes calculés côté serveur, réservation et intention Stripe test. L’en-tête `Idempotency-Key` identifie la tentative. |
+| `POST /webhooks/stripe` | Signature du corps brut vérifiée, événement enregistré de façon idempotente. Réponse `received` et `outcome`. |
+| `GET /orders/{order_id}/pickup-qr` | QR du propriétaire au statut prêt. Validation par le personnel selon l’affectation du magasin. |
+| `POST /chat/messages` et `POST /chat/feedback` | Question et rétroaction, avec citations ou refus selon le contexte. Débit limité. |
+
+Le [rapport de recette](../gestion-projet/rapport-recette-technique-l2.md) relie les routes aux résultats de test et aux interventions restantes.

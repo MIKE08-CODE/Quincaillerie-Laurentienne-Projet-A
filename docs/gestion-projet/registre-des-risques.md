@@ -44,3 +44,18 @@ probabilité × impact. **Responsables : à confirmer par l'équipe** (MIKE08-CO
 | R3 | Accumulation de PR non fusionnées | #28 à #41 fusionnées par squash, contrôles vérifiés | Historique de `main` |
 | R7 | `unaccent` indisponible sur Neon | Migrations appliquées ; recherche sans accents vérifiée en production | HTTP : `equerre` = `équerre` = 5 |
 | R8 | IP du client falsifiable derrière les relais | `CLIENT_IP_HEADER=cf-connecting-ip` ; falsification sans effet, `CF-Connecting-IP` inventé rejeté par Cloudflare | PR #35 ; vérification du 2026-11-21 |
+## Suivi L2 au 4 décembre 2026
+
+Cotations de travail à confirmer, sur trois niveaux. La criticité est le produit de la probabilité et de l’impact.
+
+| ID | Risque | P | I | Criticité | Mesure | Responsable | Statut et risque résiduel |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| L2-R01 | Survente ou stock réservé après expiration | 2 | 3 | 6 | Verrous, rapprochement et charge sur PostgreSQL | À désigner | Atténué localement, vérifier le traitement périodique déployé |
+| L2-R02 | Paiement mal rapproché ou webhook rejoué | 2 | 3 | 6 | Signature, déduplication et recette Sandbox | À désigner | Atténué sur l’échantillon, contrôle après déploiement |
+| L2-R03 | Accès intermagasin et rejouabilité du QR | 2 | 3 | 6 | Tests API et recette Bureau ciblée | À désigner | Refus automatisés, preuve physique à compléter |
+| L2-R04 | Anomalies Mobile et absence de recette du paquet final | 3 | 3 | 9 | Brancher #118 et rejouer sur iPhone et Android | À désigner | Ouvert |
+| L2-R05 | Exécution Bureau bloquée ou parcours incomplet | 2 | 3 | 6 | Poste autorisé, matrice des scénarios et distribution vérifiée | À désigner | Cueillette par jeton observée, scénarios restants ouverts |
+| L2-R06 | Dépendances npm et CI des piles clientes | 3 | 2 | 6 | Intégrer #93 puis relancer #116/#117 | À désigner | Audits de branche en échec au relevé |
+| L2-R07 | OpenAI et disponibilité des services externes | 3 | 3 | 9 | Accès autorisé, répétition et relevé des sorties | À désigner | Évaluation réelle bloquée |
+| L2-R08 | Corpus incohérent ou données sensibles dans les sources | 2 | 3 | 6 | Relecture individuelle, empreintes et contrôles §7 | À désigner | Approbation attendue |
+| L2-R09 | Retard de revues, déploiement et documentation décalée | 3 | 3 | 9 | Ordre des PR, revue indépendante et mise à jour du dossier sur SHA final | À désigner | Ouvert |

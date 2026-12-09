@@ -14,7 +14,16 @@ Choix de sécurité :
 import uuid
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, SecretStr, StringConstraints
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    EmailStr,
+    Field,
+    SecretStr,
+    StringConstraints,
+    model_validator,
+)
 
 from app.models import UserRole
 
@@ -71,9 +80,24 @@ class RegisterRequest(_Input):
     )
 
 
+# Type de client qui ouvre la session (DEC-02 : session des clients natifs).
+# - "web" (défaut) : jeton de rafraîchissement dans le cookie httpOnly `ql_refresh`, jamais dans le JSON;
+# - "native" (mobile, bureau) : ces applications ne gèrent pas les cookies de façon fiable; le jeton est
+#   renvoyé dans le corps JSON et doit être gardé dans le stockage sécurisé de l'appareil
+#   (Keychain/Keystore via expo-secure-store sur le mobile). Aucun cookie n'est alors posé.
+ClientKind = Annotated[
+    Literal["web", "native"],
+    Field(
+        description="`web` (défaut) : jeton de rafraîchissement en cookie httpOnly. `native` (mobile, "
+        "bureau) : jeton de rafraîchissement renvoyé dans le corps (`refresh_token`), sans cookie.",
+    ),
+]
+
+
 class LoginRequest(_Input):
     email: Email
     password: Password = Field(description="Mot de passe du compte.")
+    client: ClientKind = "web"
 
 
 class EmailRequest(_Input):
@@ -95,6 +119,9 @@ class MfaCodeRequest(_Input):
         description="Code à 6 chiffres affiché par l'application d'authentification.",
         examples=["123456"],
     )
+    # Hérité par MfaVerifyRequest : le personnel qui se connecte depuis le bureau (client natif)
+    # reçoit lui aussi son jeton de rafraîchissement dans le corps (/mfa/enable et /mfa/verify).
+    client: ClientKind = "web"
 
 
 class MfaVerifyRequest(MfaCodeRequest):
@@ -105,12 +132,33 @@ class MfaVerifyRequest(MfaCodeRequest):
     )
 
 
+class RefreshRequest(_Input):
+    """Corps de `/auth/refresh` et `/auth/logout` pour un client natif (DEC-02).
+
+    Le web n'envoie PAS de corps : son jeton voyage dans le cookie. Un corps présent signifie
+    « client natif » : la réponse contiendra alors le nouveau jeton dans le JSON, sans cookie.
+    """
+
+    refresh_token: str = Field(
+        min_length=1,
+        max_length=256,  # un jeton opaque fait 43 caractères : borne anti-abus
+        description="Jeton de rafraîchissement reçu à la connexion (champ `refresh_token`).",
+    )
+
+
 # ---------------------------------------------------------------------------
 # Sorties
 # ---------------------------------------------------------------------------
 class TokenResponse(BaseModel):
-    """Session ouverte. Le jeton de rafraîchissement n'est PAS ici : il voyage seulement dans le
-    cookie httpOnly `ql_refresh`, illisible par JavaScript."""
+    """Session ouverte.
+
+    - Web : le jeton de rafraîchissement n'est PAS dans cette réponse; il voyage seulement dans le
+      cookie httpOnly `ql_refresh`, illisible par JavaScript. Les champs `refresh_token` et
+      `refresh_expires_in` valent None et sont retirés du JSON (`response_model_exclude_none` sur
+      les routes) : la clé n'apparaît donc pas du tout.
+    - Client natif (`client: "native"`, ou jeton envoyé dans le corps de `/refresh`) : le jeton est
+      dans `refresh_token`, et aucun cookie n'est posé.
+    """
 
     access_token: str = Field(
         description="Jeton d'accès (JWT) à envoyer dans l'en-tête `Authorization: Bearer <jeton>`."
@@ -121,6 +169,16 @@ class TokenResponse(BaseModel):
         default=False,
         description="`true` pour le personnel qui n'a pas encore configuré la MFA : ce jeton ne permet "
         "que d'appeler `/auth/mfa/setup` puis `/auth/mfa/enable`.",
+    )
+    refresh_token: str | None = Field(
+        default=None,
+        description="Clients natifs seulement : jeton de rafraîchissement (rotation à chaque "
+        "`/auth/refresh`). À garder dans le stockage sécurisé de l'appareil. Absent pour le web et "
+        "pour la session limitée du personnel sans MFA.",
+    )
+    refresh_expires_in: int | None = Field(
+        default=None,
+        description="Clients natifs seulement : durée de vie du jeton de rafraîchissement, en secondes.",
     )
 
 
@@ -137,6 +195,35 @@ class MfaSetupResponse(BaseModel):
         description="Adresse `otpauth://` à afficher sous forme de code QR (Google Authenticator, "
         "Microsoft Authenticator…)."
     )
+
+
+class ProfileUpdate(_Input):
+    """Modification partielle du profil (A-PRV-01), envoyée à `PATCH /auth/me`.
+
+    - Seuls les champs envoyés sont modifiés; un champ absent reste inchangé.
+    - `null` est refusé (422) : le nom et la langue sont obligatoires, et `marketing_opt_in` vaut
+      `true` ou `false`.
+    - Le courriel, le rôle et le mot de passe ne sont PAS modifiables ici : `extra="forbid"` (hérité de
+      `_Input`) refuse tout autre champ, ce qui bloque aussi les tentatives d'élévation de privilèges.
+    """
+
+    first_name: Name | None = Field(default=None, description="Prénom.", examples=["Marie"])
+    last_name: Name | None = Field(default=None, description="Nom de famille.", examples=["Gagnon"])
+    language: Literal["fr", "en"] | None = Field(
+        default=None, description="Langue préférée pour les courriels et l'interface."
+    )
+    marketing_opt_in: bool | None = Field(
+        default=None,
+        description="`true` : accepte les courriels promotionnels; `false` : retire ce consentement "
+        "(l'historique est conservé, Loi 25).",
+    )
+
+    @model_validator(mode="after")
+    def _no_null(self) -> "ProfileUpdate":
+        for name in self.model_fields_set:
+            if getattr(self, name) is None:
+                raise ValueError(f"`{name}` ne peut pas être null")
+        return self
 
 
 class MessageResponse(BaseModel):
@@ -157,6 +244,11 @@ class UserResponse(BaseModel):
     is_email_verified: bool = Field(description="Un compte non vérifié ne peut pas passer de commande.")
     mfa_enabled: bool = Field(description="`true` si l'authentification multifacteur est activée.")
     store_ids: list[uuid.UUID] = Field(description="Magasins auxquels le commis ou le gérant est affecté.")
+    # Calculé à partir de la table `consents` (consentement MARKETING non retiré), pas une colonne de
+    # `users` : il est rempli par le routeur avec profile_service.marketing_opt_in().
+    marketing_opt_in: bool = Field(
+        default=False, description="`true` si le client accepte les courriels promotionnels (A-PRV-01)."
+    )
 
 
 class ErrorDetail(BaseModel):
