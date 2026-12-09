@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -64,14 +65,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return me;
   }, []);
 
-  /** Après un rechargement de page : nouveau jeton d'accès à partir du cookie, s'il existe. */
-  const restore = useCallback(async () => {
-    try {
-      const { access_token } = await authApi.refresh();
-      return await signIn(access_token);
-    } catch {
-      return null;
-    }
+  /**
+   * Après un rechargement de page : nouveau jeton d'accès à partir du cookie, s'il existe.
+   * Un seul /auth/refresh à la fois : deux appels simultanés présenteraient le même cookie, et l'API
+   * (rotation des jetons) traiterait le second comme une réutilisation et révoquerait les sessions.
+   */
+  const restoring = useRef<Promise<CurrentUser | null> | null>(null);
+  const restore = useCallback(() => {
+    restoring.current ??= (async () => {
+      try {
+        const { access_token } = await authApi.refresh();
+        return await signIn(access_token);
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      restoring.current = null;
+    });
+    return restoring.current;
   }, [signIn]);
 
   const updateProfile = useCallback(
