@@ -322,6 +322,21 @@ def test_openai_embedder_sends_model_and_dimensions(monkeypatch):
     assert len(vectors) == 2 and vectors[0][0] == pytest.approx(1.0)
 
 
+def test_openai_embedder_accepts_missing_zero_index(monkeypatch):
+    """Gemini (API compatible) omet `index` quand il vaut 0 : l'ordre est conservé."""
+    first = [1.0] + [0.0] * (EMBEDDING_DIMENSIONS - 1)
+    second = [0.0, 1.0] + [0.0] * (EMBEDDING_DIMENSIONS - 2)
+    payload = {"data": [{"embedding": first}, {"index": 1, "embedding": second}]}
+    monkeypatch.setattr(
+        embeddings.urllib.request,
+        "urlopen",
+        lambda request, timeout: FakeResponse(json.dumps(payload).encode()),
+    )
+    vectors = OpenAIEmbedder("k", "https://api.example.test/v1", "m").embed(["a", "b"])
+    assert vectors[0][0] == pytest.approx(1.0)
+    assert vectors[1][1] == pytest.approx(1.0)
+
+
 def test_openai_errors_never_contain_the_key(monkeypatch, caplog):
     def fail(request, timeout):
         raise urllib.error.HTTPError(request.full_url, 401, "Unauthorized", {}, None)
