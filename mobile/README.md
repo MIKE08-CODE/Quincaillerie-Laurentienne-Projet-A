@@ -98,6 +98,13 @@ Réévaluation du 2026-12-09 (issue #142, avis `glob` GHSA-c6wh-w8c3-cv3g publi�
 GHSA-qxr8-q827-836c, retirés des exceptions. Non-régression : ESLint, types, Jest (15 tests, avec et sans
 couverture), bundle Android et audit. Seuls les deux avis `minimatch` restent tolérés.
 
+Compatibilité de l'override (même date) : glob 14 n'a plus d'API à rappel. `test-exclude@6`, tiré par
+`babel-jest@29` → `babel-plugin-istanbul@6` de `@react-native/jest-preset`, ne se chargeait plus
+(`ERR_INVALID_ARG_TYPE`). Cette chaîne n'est pas utilisée aujourd'hui, car `jest-expo` la remplace par
+`babel-jest` 30. `overrides.test-exclude: ^7.0.2` l'aligne quand même sur la version compatible : même
+point d'entrée, instrumentation `babel-plugin-istanbul@6` vérifiée. glob 14 et minimatch 11 exigent
+Node 20 ou plus récent, et la CI utilise Node 22. À réexaminer à chaque montée de Jest ou d'Expo.
+
 **Non vérifié dans ce dépôt** : exécution sur un appareil ou un émulateur (aucun émulateur dans
 l'environnement de développement utilisé) ; la compilation du bundle Android et l'appel de l'API réelle
 par le client HTTP de l'application sont, eux, vérifiés.
