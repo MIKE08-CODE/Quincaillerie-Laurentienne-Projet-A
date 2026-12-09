@@ -583,6 +583,7 @@ Des filtres supplémentaires sur `GET /products` (fourchette de prix, marque, di
 | 1.2 | 2026-11-21 | Extension du contrat aux domaines L2/L3 : méthodes, schémas, erreurs, règles métier, exemples et traçabilité ; sans présumer de leur implémentation |
 | 1.3 | 2026-11-21 | Conformité à l'OpenAPI réellement généré (§18) : routes implémentées et prévues, écarts consignés ; `PATCH` (DEC-03) et CRUD catégories/marques (DEC-04) tranchés |
 | 1.4 | 2026-12-09 | Comportements L2 vérifiés sur v0.2.0 (`8022830`) : rôles, entrées, codes et limites de débit, d'après le code et l'OpenAPI L2 (issue #144) |
+| 1.5 | 2026-12-09 | Règles de reprise du checkout et effets du paiement, vérifiées dans le code (issue #158) |
 
 **Validation finale conditionnelle :** (1) confirmer les exigences et décisions ouvertes, (2) comparer le contrat au schéma FastAPI généré, (3) rattacher tests et preuves CI, (4) faire approuver la version par le responsable du projet. L'absence de ces preuves n'empêche pas la revue documentaire, mais interdit de déclarer le contrat techniquement vérifié.
 
@@ -971,3 +972,13 @@ Ces comportements ont été relevés dans le code de `api/app/` et dans la [spé
 | `POST /staff/inventory/receive` | **Gérant ou administrateur** | `InventoryReceiveIn` : `store_id`, `lines`, `reference` | 201 | 401, 403, 404, 409, 422 | Le §10.1 indiquait « commis ou gérant ». A-INV-02 (« le gérant saisit ») prévaut. Réception et mouvements écrits de façon atomique. |
 | `POST /chat/messages` | Public, 10/min par IP | `ChatMessageIn` : `message`, `session_id`, `language` | 200 `ChatMessageOut` | 422, 429, 503 | 503 `rag_unavailable` tant que l'agent n'est pas activé. Courriels, téléphones et numéros de carte masqués avant enregistrement. |
 | `POST /chat/feedback` | Public, 30/min | `ChatFeedbackIn` : `message_id`, `helpful` | **204** | 404, 409, 422, 429 | Une seule rétroaction par message (409 `feedback_already_given`). Aucun commentaire libre. |
+
+#### Reprise du checkout et effets du paiement
+
+Règles vérifiées dans `api/app/services/checkout_service.py` et `promotions.py` (issue #158). Elles reprennent la section « Reprise du checkout L2 » des PR historiques #108 et #115. Voir aussi l'[ADR-013](../adr/0013-tentative-checkout-et-expiration.md).
+
+- **Tentative identifiée :** l'en-tête facultatif `Idempotency-Key` (UUID) désigne la tentative. Rejouée pour le même panier inchangé, elle reprend la commande en attente et son PaymentIntent. Une tentative terminée (commande qui n'est plus `pending_payment`, ou réservation de 15 min échue) répond **409 `checkout_closed`**. Une autre clé pour le même panier déjà en attente répond **409 `checkout_already_pending`**, sans nouvelle réservation.
+- **Promotions automatiques :** pour chaque unité, la meilleure promotion active du produit ou de sa catégorie directe est appliquée, **sans cumul**. Une promotion est soit un pourcentage en points de base (arrondi au cent, demie vers le haut), soit une remise en cents plafonnée au prix. Le client ne fournit ni prix ni remise.
+- **Expiration :** un traitement de fond examine les commandes échues toutes les 30 s pendant que l'API s'exécute. Un nouvel appel de checkout sert de second point de passage.
+- **Paiement tardif :** le webhook est l'autorité de confirmation. Un paiement reçu pour une commande expirée est remboursé avec une clé d'idempotence stable.
+- **Panier après paiement :** le webhook ne retire que les lignes commandées encore identiques : même panier, même magasin, même quantité. Les lignes modifiées, ajoutées ou recréées après le checkout sont conservées. Une commande sans instantané de panier (antérieure à son introduction) ne modifie pas le panier.
