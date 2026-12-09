@@ -283,7 +283,6 @@ export const fr = {
     otp: "Le code contient exactement 6 chiffres.",
     consent:
       "Vous devez accepter la politique de confidentialité pour créer un compte.",
-    question: "Posez une question de 1 000 caractères au maximum.",
   },
   profile: {
     title: "Mon compte",
