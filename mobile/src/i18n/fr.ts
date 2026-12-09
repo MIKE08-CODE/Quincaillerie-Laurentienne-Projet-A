@@ -19,6 +19,7 @@ export const fr = {
     home: "Accueil",
     cart: "Panier",
     orders: "Commandes",
+    advisor: "Conseiller",
   },
   language: {
     switchTo: "EN",
@@ -283,6 +284,7 @@ export const fr = {
     otp: "Le code contient exactement 6 chiffres.",
     consent:
       "Vous devez accepter la politique de confidentialité pour créer un compte.",
+    question: "Posez une question de 1 000 caractères au maximum.",
   },
   profile: {
     title: "Mon compte",
@@ -299,6 +301,25 @@ export const fr = {
     privacy: "Confidentialité",
     privacyText:
       "Vos renseignements servent uniquement à gérer votre compte et vos commandes (Loi 25).",
+  },
+  advisor: {
+    title: "Conseiller Laurentien",
+    lead: "Posez vos questions sur nos produits, la cueillette, les retours ou vos projets.",
+    placeholder: "Votre question",
+    send: "Envoyer",
+    thinking: "Le Conseiller rédige sa réponse…",
+    sources: "Sources",
+    helpful: "Réponse utile",
+    notHelpful: "Réponse peu utile",
+    thanks: "Merci pour votre avis.",
+    suggestions: [
+      "Quelle perceuse pour du béton?",
+      "Comment fonctionne la cueillette?",
+      "Quelle est la politique de retour?",
+    ],
+    disclaimer:
+      "Réponses fondées sur la documentation de la quincaillerie. Vérifiez les consignes de sécurité du fabricant.",
+    error: "Le Conseiller est momentanément indisponible.",
   },
 };
 

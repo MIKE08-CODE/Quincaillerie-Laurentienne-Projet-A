@@ -9,7 +9,8 @@
  * - nom, prénom : `app/schemas/auth.py` (`Name`, 1 à 100 caractères, espaces retirés);
  * - mot de passe : `app/services/password_policy.py` (12 à 128 caractères après NFKC, etc.);
  * - code MFA : exactement 6 chiffres;
- * - recherche : `GET /search`, `q` de 1 à 100 caractères.
+ * - recherche : `GET /search`, `q` de 1 à 100 caractères;
+ * - conseiller : `app/schemas/chat.py` (1 à 1000 caractères).
  */
 import type { Messages } from "../i18n";
 import { COMMON_PASSWORDS } from "./commonPasswords";
@@ -29,6 +30,7 @@ export type RuleError =
   | "emailTooLong"
   | "otp"
   | "consent"
+  | "question"
   | PasswordError
   | null;
 
@@ -39,6 +41,7 @@ export const LIMITS = {
   passwordMin: 12,
   passwordMax: 128,
   searchMax: 100,
+  questionMax: 1000,
 } as const;
 
 /** Nombre de caractères Unicode (comme `len()` en Python), pas d'unités UTF-16. */
@@ -136,6 +139,12 @@ export function validateSearch(raw: string): RuleError {
   const value = raw.trim();
   if (!value) return "required";
   return charCount(value) > LIMITS.searchMax ? "tooLong" : null;
+}
+
+export function validateQuestion(raw: string): RuleError {
+  const value = raw.trim();
+  if (!value) return "required";
+  return charCount(value) > LIMITS.questionMax ? "question" : null;
 }
 
 /** Message affiché sous le champ pour un code d'erreur. */

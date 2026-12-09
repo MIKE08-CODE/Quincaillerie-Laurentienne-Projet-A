@@ -15,6 +15,7 @@ import {
   validateName,
   validateNewPassword,
   validateOtp,
+  validateQuestion,
   validateSearch,
 } from "../validation/rules";
 
@@ -105,6 +106,11 @@ describe("autres champs", () => {
     expect(validateSearch("  ")).toBe("required");
     expect(validateSearch("perceuse")).toBeNull();
     expect(validateSearch("p".repeat(101))).toBe("tooLong");
+  });
+
+  it("question au Conseiller : 1 à 1000 caractères", () => {
+    expect(validateQuestion("Quelle perceuse?")).toBeNull();
+    expect(validateQuestion("q".repeat(1001))).toBe("question");
   });
 
   it("traduit chaque code d'erreur dans les deux langues", () => {

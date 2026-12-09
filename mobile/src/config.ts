@@ -10,3 +10,12 @@ export function normalizeApiUrl(value: string | undefined): string {
 }
 
 export const API_URL = normalizeApiUrl(process.env.EXPO_PUBLIC_API_BASE_URL);
+
+/** Site web public (politique de confidentialité, réinitialisation du mot de passe). */
+const DEFAULT_WEB_URL = "https://quincaillerie-laurentienne-seven.vercel.app";
+
+export const WEB_URL =
+  (process.env.EXPO_PUBLIC_WEB_URL ?? "").trim().replace(/\/+$/, "") ||
+  DEFAULT_WEB_URL;
+
+export const PRIVACY_URL = `${WEB_URL}/confidentialite`;

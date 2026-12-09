@@ -21,6 +21,7 @@ export const en: Messages = {
     home: "Home",
     cart: "Cart",
     orders: "Orders",
+    advisor: "Advisor",
   },
   language: {
     switchTo: "FR",
@@ -267,6 +268,7 @@ export const en: Messages = {
     emailTooLong: "This email address is too long.",
     otp: "The code has exactly 6 digits.",
     consent: "You must accept the privacy policy to create an account.",
+    question: "Ask a question of 1,000 characters maximum.",
   },
   profile: {
     title: "My account",
@@ -283,5 +285,24 @@ export const en: Messages = {
     privacy: "Privacy",
     privacyText:
       "Your information is used only to manage your account and orders (Law 25).",
+  },
+  advisor: {
+    title: "Laurentian Advisor",
+    lead: "Ask about our products, pickup, returns or your projects.",
+    placeholder: "Your question",
+    send: "Send",
+    thinking: "The Advisor is writing a reply…",
+    sources: "Sources",
+    helpful: "Helpful answer",
+    notHelpful: "Not helpful",
+    thanks: "Thanks for your feedback.",
+    suggestions: [
+      "Which drill for concrete?",
+      "How does pickup work?",
+      "What is the return policy?",
+    ],
+    disclaimer:
+      "Answers are based on the store’s documentation. Check the manufacturer’s safety instructions.",
+    error: "The Advisor is temporarily unavailable.",
   },
 };
