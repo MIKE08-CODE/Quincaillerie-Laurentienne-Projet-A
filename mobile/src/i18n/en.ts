@@ -267,7 +267,6 @@ export const en: Messages = {
     emailTooLong: "This email address is too long.",
     otp: "The code has exactly 6 digits.",
     consent: "You must accept the privacy policy to create an account.",
-    question: "Ask a question of 1,000 characters maximum.",
   },
   profile: {
     title: "My account",
