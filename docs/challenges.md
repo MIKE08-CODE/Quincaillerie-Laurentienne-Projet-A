@@ -61,3 +61,81 @@ Références A.10 et §9.2. Les extraits correspondent à `api/app/` sur `d00924
 ## Vérification monétaire A-D6
 
 Les vérifications des cents entiers et de l’arrondi des taxes sont conservées dans le [rapport de recette](gestion-projet/rapport-recette-technique-l2.md).
+
+## Annexe — analyses techniques A-D1 et A-D4
+
+Cette annexe reprend les analyses des PR historiques #90, #107, #108 et #115 (issue #154). Leur code est intégré dans `main` par #120. Les noms de fonctions et de tests ont été vérifiés sur `main` le 9 décembre 2026. Les fiches ci-dessus restent la synthèse de référence.
+
+### A-D1 — Mise à jour perdue et verrouillage
+
+**Le problème.** Le disponible est `on_hand − reserved`. Une réservation naïve lit cette valeur, vérifie le reste, puis écrit `reserved` :
+
+```
+A lit reserved = 0          B lit reserved = 0          (5 unités en main)
+A vérifie 5 − 0 ≥ 3  ✔      B vérifie 5 − 0 ≥ 3  ✔
+A écrit reserved = 3        B écrit reserved = 3        ← écrase la valeur de A
+```
+
+Six unités sont promises pour cinq en main, mais `reserved` vaut 3. La contrainte `0 ≤ reserved ≤ on_hand` reste vraie : aucune erreur SQL ne signale la survente.
+
+**La correction.** `inventory_service` s'appuie sur `inventory_repository.lock_rows` :
+
+1. Les lignes d'inventaire de la commande sont verrouillées par `SELECT … FOR UPDATE`. Un second acheteur attend la fin de la transaction du premier, puis relit la valeur à jour.
+2. Le disponible est vérifié sous verrou, et la réservation est faite en tout ou rien : si un produit manque, rien n'est réservé (409 `insufficient_stock`).
+3. `reserved` et le mouvement `reservation` du grand livre sont écrits dans la même transaction.
+4. Les verrous sont toujours pris dans le même ordre (`order_by(Inventory.product_id)`). Deux commandes qui listent les mêmes produits dans un ordre différent ne peuvent donc pas s'interbloquer.
+
+`release_for_order` et `sell_for_order` relisent aussi l'état sous verrou : rejouées ou exécutées en même temps, elles n'agissent qu'une fois. En dernier recours, les contraintes `CHECK` (`on_hand >= 0`, `reserved <= on_hand`) refusent toute écriture incohérente. `find_discrepancies` vérifie la cohérence entre `reserved` et le grand livre.
+
+**Verrouillage pessimiste ou optimiste ?**
+
+| | Pessimiste (`SELECT … FOR UPDATE`), **retenu** | Optimiste (colonne `version`) |
+|---|---|---|
+| Principe | Verrouiller la ligne avant de la modifier ; les autres attendent. | Modifier seulement si la version n'a pas changé, sinon recommencer. |
+| Forte contention (dernières unités) | Attente brève, puis réponse définitive. | La plupart des tentatives échouent et doivent être rejouées. |
+| Faible contention | Petit coût de verrou. | Aucun verrou. |
+| Risque | Interblocage si l'ordre des verrous varie, évité par l'ordre fixe. | Boucles de nouvelles tentatives à borner. |
+
+Les achats concurrents visent justement les mêmes lignes : c'est le cas favorable au verrouillage pessimiste. La colonne `inventory.version` est tout de même incrémentée à chaque changement (`inventory_service`). Elle permettrait de passer à un contrôle optimiste si le profil de charge changeait.
+
+**Tests (`api/tests/test_inventory_reservations.py`, sauf mention) :**
+
+| Test | Vérifie |
+|---|---|
+| `test_problem_lost_update_without_lock_oversells` | Démontre le problème : sans verrou, `reserved` vaut 3 au lieu de 6. |
+| `test_fix_same_scenario_with_the_service_refuses_the_second_buyer` | Même scénario avec le service : le second acheteur est refusé. |
+| `test_a_d1_fifty_concurrent_buyers_for_five_units` | 50 réservations simultanées pour 5 unités. |
+| `test_no_deadlock_when_orders_lock_products_in_opposite_order` | Aucun interblocage avec des ordres de produits opposés. |
+| `test_concurrent_releases_release_only_once` | Des libérations simultanées n'agissent qu'une fois. |
+| `test_a_d1_fifty_concurrent_http_checkouts_for_five_units` (`test_checkout.py`) | 50 `POST /checkout` simultanés sur 5 unités, contre la base de test isolée, jamais contre la production. |
+
+### A-D4 — Isolation des commandes et des magasins
+
+**Le problème.** Une route qui chargerait une commande par son seul identifiant la livrerait à tout client connecté, alors que les identifiants circulent (courriels, captures, historique). Une route du personnel qui ne vérifierait que le rôle laisserait un commis agir sur tous les magasins.
+
+**La correction :**
+
+- **Client** (`order_service._owned`) : la commande d'un autre client répond 404 `order_not_found`, comme une commande inexistante. Le code QR suit la même règle.
+- **Personnel** (`deps.ensure_store_access`) : le magasin de la ressource est comparé aux affectations de l'utilisateur (`User.store_ids`), chargées avec l'utilisateur à chaque requête. Un autre magasin répond 403.
+- **Cueillette** (`staff_order_service`) : même avec un code QR valide, une commande d'un autre magasin répond 409 `wrong_store`, avec le nom du bon magasin.
+
+**Tests :**
+
+| Test | Fichier | Vérifie |
+|---|---|---|
+| `test_a_d4_client_cannot_read_another_clients_order` | `test_orders_pickup.py` | Bob reçoit 404 sur la commande et le QR d'Alice. |
+| `test_a_d4_staff_of_another_store_cannot_prepare_or_list` | `test_orders_pickup.py` | Un commis d'un autre magasin reçoit 403. |
+| `test_clerk_cannot_validate_at_a_counter_outside_his_store` | `test_orders_pickup.py` | Comptoir hors affectation : 403. |
+| `test_order_of_another_store_is_refused_with_a_clear_message` | `test_orders_pickup.py` | QR présenté au mauvais magasin : 409 `wrong_store`, commande inchangée. |
+| `test_staff_of_store_1_cannot_read_store_2` | `test_staff_inventory.py` | Stock, mouvements et réconciliation d'un autre magasin : 403. |
+| `test_cannot_touch_another_clients_item` | `test_cart.py` | Article du panier d'un autre client : 404. |
+
+**Défaut trouvé en cours de route : `populate_existing`.** Le test de cueillettes simultanées d'un même code a révélé que `order_repository.get_for_update` renvoyait l'objet déjà présent dans la session, sans relire la ligne verrouillée. Plusieurs validations réussissaient. La correction ajoute `populate_existing=True`, ce qui force la relecture de la ligne verrouillée. Le test de non-régression est `test_simultaneous_scans_of_the_same_code_succeed_only_once` (`test_orders_pickup.py`).
+
+### Preuves : historiques et actuelles
+
+- **Historiques**, rapportées par les PR d'origine et non rejouées ici :
+  - exécution des tests A-D1 en CI sur la PR de #72 ;
+  - test HTTP de #73, rapporté dans #108 avec 5 réponses 201, 45 réponses 409 `insufficient_stock`, 5 unités réservées et aucun écart au grand livre ;
+  - tests A-D4 de #74 et #99.
+- **Actuelles :** sur `main` (`39d6ab8`), l'exécution `api-ci` [48363275679](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/48363275679) donne **872 tests réussis, 0 ignoré**, sur PostgreSQL 16. `test_inventory_reservations.py`, `test_orders_pickup.py`, `test_checkout.py`, `test_staff_inventory.py` et `test_cart.py` y passent sans échec. Le journal est en mode `-q` : il ne nomme pas les tests individuellement, et aucune mesure chiffrée n'en est extraite ici. Les résultats chiffrés de recette sont dans le [registre des preuves](livraison/L2-PREUVES.md).
