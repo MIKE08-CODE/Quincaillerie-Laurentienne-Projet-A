@@ -7,6 +7,8 @@ import {
   formatTime,
   localized,
 } from "../i18n";
+import { hoursToday, type Store } from "../api/catalog";
+import { shortStoreName } from "../api/commerce";
 
 function shape(value: unknown): unknown {
   if (typeof value === "function") return "function";
@@ -70,5 +72,29 @@ describe("formats québécois", () => {
       localized({ name_fr: "Perceuse", name_en: "Drill" }, "name", "en"),
     ).toBe("Drill");
     expect(localized({ name_fr: "Perceuse" }, "name", "en")).toBe("Perceuse");
+  });
+});
+
+describe("magasins", () => {
+  it("abrège le nom du magasin", () => {
+    expect(shortStoreName("Quincaillerie Laurentienne — Saint-Jérôme")).toBe(
+      "Saint-Jérôme",
+    );
+    expect(shortStoreName("Saint-Jérôme")).toBe("Saint-Jérôme");
+  });
+
+  it("donne les heures du jour ou null si fermé", () => {
+    const store: Store = {
+      id: "s1",
+      name: "QL — Saint-Jérôme",
+      address: "",
+      phone: null,
+      opening_hours: { mon: ["08:00", "21:00"], sun: [] },
+    };
+    expect(hoursToday(store, new Date(2026, 11, 7))).toEqual([
+      "08:00",
+      "21:00",
+    ]); // lundi
+    expect(hoursToday(store, new Date(2026, 11, 6))).toBeNull(); // dimanche
   });
 });
