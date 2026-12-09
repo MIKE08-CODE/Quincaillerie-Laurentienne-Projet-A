@@ -18,6 +18,9 @@ public sealed record ProductSummary(
 
     /// <summary>Prix affiché en dollars canadiens (les montants de l'API sont des cents entiers).</summary>
     public string PriceDisplay => (PriceCents / 100m).ToString("C", FrenchCanada);
+
+    /// <summary>Initiale du nom, repère visuel des cartes de la vue en grille.</summary>
+    public string Initial => string.IsNullOrWhiteSpace(NameFr) ? "?" : NameFr.Trim()[..1].ToUpperInvariant();
 }
 
 /// <summary>Page d'une collection (contrat d'API §4.2).</summary>

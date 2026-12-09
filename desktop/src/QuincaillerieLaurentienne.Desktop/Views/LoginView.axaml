@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:QuincaillerieLaurentienne.Desktop.ViewModels"
+             xmlns:views="using:QuincaillerieLaurentienne.Desktop.Views"
+             x:Class="QuincaillerieLaurentienne.Desktop.Views.LoginView"
+             x:DataType="vm:StaffDashboardViewModel">
+    <Panel>
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Orientation="Horizontal" Margin="22,14" Spacing="10">
+            <views:Logo/>
+            <TextBlock FontSize="13" VerticalAlignment="Center">
+                <Run Text="Quincaillerie Laurentienne" FontWeight="SemiBold" Foreground="{StaticResource OnGreenBrush}"/>
+                <Run Text=" · Poste du personnel" Foreground="{StaticResource OnGreenMutedBrush}"/>
+            </TextBlock>
+        </StackPanel>
+
+        <Border Classes="card" Width="420" Padding="36,34" CornerRadius="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                BoxShadow="0 12 40 0 #38000000" IsVisible="{Binding !SettingUpMfa}">
+            <StackPanel>
+                <!-- Étape 1 : courriel et mot de passe -->
+                <StackPanel IsVisible="{Binding IsPasswordStep}">
+                    <TextBlock Text="Connexion du personnel" Classes="h1" FontSize="22"/>
+                    <TextBlock Text="Utilisez le compte que vous a remis votre gérant." Classes="small" FontSize="13" Margin="0,6,0,26"/>
+
+                    <TextBlock Text="Courriel" Classes="label"/>
+                    <TextBox x:Name="EmailInput" Text="{Binding Email}" MaxLength="254" PlaceholderText="prenom.nom@exemple.com"
+                             AutomationProperties.Name="Courriel" KeyDown="OnCredentialKey"/>
+
+                    <TextBlock Text="Mot de passe" Classes="label" Margin="0,16,0,6"/>
+                    <TextBox x:Name="PasswordInput" PasswordChar="•" MaxLength="128" RevealPassword="False"
+                             AutomationProperties.Name="Mot de passe" KeyDown="OnCredentialKey"/>
+
+                    <Button Content="Se connecter" Classes="primary" HorizontalAlignment="Stretch" Margin="0,26,0,0"
+                            Click="OnLogin" IsEnabled="{Binding !Working}"/>
+                </StackPanel>
+
+                <!-- Étape 2 : code MFA (obligatoire pour le personnel, A-AUTH-06) -->
+                <StackPanel IsVisible="{Binding AwaitingMfa}">
+                    <TextBlock Text="Vérification en deux étapes" Classes="h1" FontSize="22"/>
+                    <TextBlock Text="Entrez le code à 6 chiffres affiché dans votre application d’authentification."
+                               Classes="small" FontSize="13" Margin="0,6,0,26"/>
+
+                    <TextBlock Text="Code de vérification" Classes="label"/>
+                    <TextBox x:Name="MfaInput" Text="{Binding MfaCode}" MaxLength="6" FontFamily="{StaticResource Mono}" FontSize="22"
+                             MinHeight="56" HorizontalContentAlignment="Center" PlaceholderText="000000"
+                             AutomationProperties.Name="Code de vérification à 6 chiffres" KeyDown="OnMfaKey"/>
+
+                    <Button Content="Vérifier" Classes="primary" HorizontalAlignment="Stretch" Margin="0,26,0,0"
+                            Command="{Binding VerifyCommand}" IsEnabled="{Binding !Working}"/>
+                    <Button Content="Utiliser un autre compte" Classes="quiet" Margin="0,10,0,0" HorizontalAlignment="Center"
+                            Command="{Binding CancelMfaCommand}"/>
+                </StackPanel>
+
+                <!-- Erreur de connexion, au plus près du formulaire -->
+                <Border Background="{StaticResource DangerBgBrush}" CornerRadius="9" Padding="14,10" Margin="0,18,0,0"
+                        IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding Message}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Assertive"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Première connexion : activation de la MFA dans le poste (A-AUTH-06, authentification.md §2.3) -->
+        <Border Classes="card" Width="780" Padding="36,32" CornerRadius="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                BoxShadow="0 12 40 0 #38000000" IsVisible="{Binding SettingUpMfa}">
+            <Grid ColumnDefinitions="232,36,*">
+                <!-- Code QR et clé de secours -->
+                <StackPanel Grid.Column="0">
+                    <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12"
+                            Padding="8" Width="232" Height="232">
+                        <views:QrCodeView Text="{Binding MfaSetupUri}"
+                                          AutomationProperties.Name="Code QR à scanner avec l’application d’authentification"/>
+                    </Border>
+                    <TextBlock Text="Impossible de scanner ?" Classes="label" Margin="0,16,0,4"/>
+                    <TextBlock Text="Dans l’application, choisissez « Saisir une clé de configuration » et recopiez :"
+                               Classes="small" FontSize="12" TextWrapping="Wrap"/>
+                    <SelectableTextBlock Text="{Binding MfaSetupKey}" FontFamily="{StaticResource Mono}" FontSize="14"
+                                         Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                         AutomationProperties.Name="Clé de configuration"/>
+                </StackPanel>
+
+                <!-- Étapes et premier code -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Activez la vérification en deux étapes" Classes="h1" FontSize="22" TextWrapping="Wrap"/>
+                    <TextBlock Classes="small" FontSize="13" Margin="0,6,0,20" TextWrapping="Wrap"
+                               Text="Première connexion : pour protéger les commandes et les stocks, chaque connexion du personnel demande aussi un code à usage unique. À faire une seule fois."/>
+
+                    <Grid ColumnDefinitions="28,*" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,22">
+                        <Border Grid.Row="0" Classes="pill ok" Width="22" Height="22" Padding="0" CornerRadius="11" VerticalAlignment="Top">
+                            <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Grid.Row="0" Grid.Column="1" TextWrapping="Wrap" Margin="0,2,0,10"
+                                   Text="Installez sur votre téléphone une application d’authentification (Google Authenticator, Microsoft Authenticator…)."/>
+                        <Border Grid.Row="1" Classes="pill ok" Width="22" Height="22" Padding="0" CornerRadius="11" VerticalAlignment="Top">
+                            <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,2,0,10"
+                                   Text="Dans l’application, touchez « + », puis scannez le code QR."/>
+                        <Border Grid.Row="2" Classes="pill ok" Width="22" Height="22" Padding="0" CornerRadius="11" VerticalAlignment="Top">
+                            <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Text="Entrez le code à 6 chiffres qu’elle affiche. Il change toutes les 30 secondes."/>
+                    </Grid>
+
+                    <TextBlock Text="Code de l’application" Classes="label"/>
+                    <TextBox x:Name="SetupInput" Text="{Binding MfaCode}" MaxLength="6" FontFamily="{StaticResource Mono}" FontSize="22"
+                             MinHeight="56" HorizontalContentAlignment="Center" PlaceholderText="000000"
+                             AutomationProperties.Name="Code à 6 chiffres de l’application d’authentification" KeyDown="OnSetupKey"/>
+
+                    <Button Content="Activer et ouvrir le poste" Classes="primary" HorizontalAlignment="Stretch" Margin="0,20,0,0"
+                            Command="{Binding EnableMfaCommand}" IsEnabled="{Binding !Working}"/>
+                    <Button Content="Utiliser un autre compte" Classes="quiet" Margin="0,8,0,0" HorizontalAlignment="Center"
+                            Command="{Binding CancelMfaCommand}"/>
+
+                    <Border Background="{StaticResource DangerBgBrush}" CornerRadius="9" Padding="14,10" Margin="0,14,0,0"
+                            IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding Message}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Assertive"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Panel>
+</UserControl>

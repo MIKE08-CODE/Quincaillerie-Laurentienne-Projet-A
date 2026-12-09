@@ -1,0 +1,175 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuincaillerieLaurentienne.Desktop.ViewModels"
+        xmlns:views="using:QuincaillerieLaurentienne.Desktop.Views"
+        xmlns:conv="using:QuincaillerieLaurentienne.Desktop.Converters"
+        xmlns:models="using:QuincaillerieLaurentienne.Desktop.Models"
+        x:Class="QuincaillerieLaurentienne.Desktop.Views.MainWindow"
+        x:DataType="vm:StaffDashboardViewModel"
+        Title="Quincaillerie Laurentienne — Poste du personnel"
+        Width="1280" Height="800" MinWidth="1080" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource FrameBrush}"
+        FontFamily="{StaticResource Sans}" FontSize="13.5">
+    <Panel>
+        <!-- Connexion ===================================================================== -->
+        <views:LoginView IsVisible="{Binding !SignedIn}"/>
+
+        <!-- Poste de travail ============================================================== -->
+        <Grid IsVisible="{Binding SignedIn}" RowDefinitions="46,*" ColumnDefinitions="212,*">
+
+            <!-- Barre du haut : poste, état de l'API, magasin et employé -->
+            <DockPanel Grid.ColumnSpan="2" Margin="18,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Spacing="7">
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="#7FD1A3" IsVisible="{Binding ApiOnline}"/>
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="#F3A49B" IsVisible="{Binding !ApiOnline}"/>
+                    <TextBlock Text="API connectée" FontSize="12.5" Foreground="{StaticResource OnGreenMutedBrush}" IsVisible="{Binding ApiOnline}"/>
+                    <TextBlock Text="API injoignable" FontSize="12.5" Foreground="#F3C7C1" IsVisible="{Binding !ApiOnline}"/>
+                    <TextBlock Text="{Binding UserLine}" FontSize="12.5" Foreground="{StaticResource OnGreenBrush}" Margin="16,0,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                    <views:Logo/>
+                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                        <Run Text="Quincaillerie Laurentienne" FontWeight="SemiBold" Foreground="{StaticResource OnGreenBrush}"/>
+                        <Run Text=" · Poste du personnel" Foreground="{StaticResource OnGreenMutedBrush}"/>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Navigation -->
+            <Border Grid.Row="1" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource SidebarLineBrush}"
+                    BorderThickness="1" CornerRadius="14" Margin="10,0,0,10" Padding="10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+                        <StackPanel IsVisible="{Binding HasMultipleStores}" Margin="2,0,2,4" Spacing="6">
+                            <TextBlock Text="Magasin" Foreground="{StaticResource OnGreenMutedBrush}" FontSize="12" Margin="2,0,0,0"/>
+                            <ComboBox ItemsSource="{Binding Stores}" SelectedItem="{Binding SelectedStore}" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Magasin">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:StaffStore">
+                                        <TextBlock Text="{Binding ShortName}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Border BorderBrush="{StaticResource SidebarLineBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Raccourcis" Foreground="{StaticResource OnGreenBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,2"/>
+                                <TextBlock FontSize="12" Foreground="{StaticResource OnGreenMutedBrush}"><Run Text="F2" FontWeight="SemiBold" Foreground="{StaticResource OnGreenBrush}"/><Run Text="  Scanner une cueillette"/></TextBlock>
+                                <TextBlock FontSize="12" Foreground="{StaticResource OnGreenMutedBrush}"><Run Text="F3" FontWeight="SemiBold" Foreground="{StaticResource OnGreenBrush}"/><Run Text="  Rechercher un produit"/></TextBlock>
+                                <TextBlock FontSize="12" Foreground="{StaticResource OnGreenMutedBrush}"><Run Text="Ctrl+P" FontWeight="SemiBold" Foreground="{StaticResource OnGreenBrush}"/><Run Text="  Imprimer le bon"/></TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Classes="ongreen" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"
+                                AutomationProperties.Name="Se déconnecter du poste">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Data="M9,4 H5 a1,1 0 0 0 -1,1 V19 a1,1 0 0 0 1,1 H9 M15,8 L19,12 L15,16 M19,12 H9"
+                                      Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                                      StrokeLineCap="Round" StrokeJoin="Round" Width="16" Height="16" Stretch="Uniform"/>
+                                <TextBlock Text="Se déconnecter" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel AutomationProperties.Name="Navigation du poste">
+                        <RadioButton Classes="nav" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=orders}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Classes="navbadge" IsVisible="{Binding ToPrepareCount, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=!0}">
+                                    <TextBlock Text="{Binding ToPrepareCount}"/>
+                                </Border>
+                                <TextBlock Text="Commandes" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Classes="nav" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=pickup}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Classes="navbadge" IsVisible="{Binding ReadyCount, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=!0}">
+                                    <TextBlock Text="{Binding ReadyCount}"/>
+                                </Border>
+                                <TextBlock Text="Cueillette" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Classes="nav" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=stock}">
+                            <TextBlock Text="Stocks"/>
+                        </RadioButton>
+                        <RadioButton Classes="nav" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=receive}">
+                            <TextBlock Text="Réception"/>
+                        </RadioButton>
+                        <RadioButton Classes="nav" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=adjust}">
+                            <TextBlock Text="Ajustements"/>
+                        </RadioButton>
+                        <RadioButton Classes="nav" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=returns}">
+                            <TextBlock Text="Retours"/>
+                        </RadioButton>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Espace de travail -->
+            <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="14" Margin="10,0,10,10" ClipToBounds="True">
+                <Panel>
+                    <views:OrdersView Margin="20" IsVisible="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=orders}"/>
+                    <views:PickupView x:Name="PickupPanel" Margin="20" IsVisible="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=pickup}"/>
+                    <views:StockView x:Name="StockPanel" Margin="20" IsVisible="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=stock}"/>
+                    <Panel IsVisible="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=receive}">
+                        <views:ReceiveView Margin="20" IsVisible="{Binding CanReceive}"/>
+                        <!-- A-INV-02 : la réception est saisie par le gérant -->
+                        <Border Classes="card notice" IsVisible="{Binding !CanReceive}">
+                            <StackPanel>
+                                <TextBlock Text="Réception de marchandise" Classes="h1"/>
+                                <TextBlock Classes="small" Text="La réception des livraisons est saisie par le gérant du magasin : il entre les quantités reçues du bordereau, et le stock est mis à jour pour tous les canaux."/>
+                                <TextBlock Classes="small" Text="Livraison arrivée ? Prévenez votre gérant. Vous pouvez consulter les quantités dans Stocks (F3)."/>
+                                <Button Classes="secondary" Content="Ouvrir les stocks (F3)" HorizontalAlignment="Left"
+                                        Command="{Binding ShowSectionCommand}" CommandParameter="stock"/>
+                            </StackPanel>
+                        </Border>
+                    </Panel>
+                    <Border Classes="card notice" IsVisible="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=adjust}">
+                        <StackPanel>
+                            <TextBlock Text="Ajustements de stock" Classes="h1"/>
+                            <TextBlock Classes="small" Text="Déclarer une perte, un bris ou une correction d’inventaire, avec un motif obligatoire. Au-delà de 20 unités ou de 500 $, l’ajustement attend l’approbation du gérant."/>
+                            <Border Classes="pill warn"><TextBlock Text="Bientôt disponible : le serveur n’accepte pas encore les ajustements"/></Border>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card notice" IsVisible="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=returns}">
+                        <StackPanel>
+                            <TextBlock Text="Retours" Classes="h1"/>
+                            <TextBlock Classes="small" Text="Retour dans les 30 jours avec preuve d’achat : les articles revendables sont remis en stock et le remboursement est déclenché."/>
+                            <Border Classes="pill warn"><TextBlock Text="Bientôt disponible : le serveur n’accepte pas encore les retours"/></Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Activité en cours : fin trait vert en haut du panneau, sans bloquer l'écran -->
+                    <ProgressBar IsIndeterminate="True" Height="3" MinHeight="3" VerticalAlignment="Top" Margin="14,0"
+                                 Background="Transparent" Foreground="{StaticResource PrimaryBrush}" IsVisible="{Binding Working}"/>
+
+                    <!-- Message : confirmation (disparaît seule) ou erreur (reste jusqu'à fermeture) -->
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22" MaxWidth="620"
+                            CornerRadius="10" Padding="16,0,6,0" MinHeight="46" BoxShadow="0 6 24 0 #2E000000"
+                            Background="{StaticResource SidebarBrush}"
+                            IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Classes.error="{Binding MessageIsError}">
+                        <Border.Styles>
+                            <Style Selector="Border.error">
+                                <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+                            </Style>
+                        </Border.Styles>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="ongreen" Content="Fermer" Margin="12,0,0,0"
+                                    Foreground="{StaticResource OnGreenBrush}" Command="{Binding DismissMessageCommand}"/>
+                            <TextBlock Text="{Binding Message}" Foreground="{StaticResource OnGreenBrush}" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Margin="0,12" AutomationProperties.LiveSetting="Assertive"/>
+                        </DockPanel>
+                    </Border>
+                </Panel>
+            </Border>
+        </Grid>
+    </Panel>
+</Window>

@@ -1,0 +1,201 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:QuincaillerieLaurentienne.Desktop.ViewModels"
+             xmlns:models="using:QuincaillerieLaurentienne.Desktop.Models"
+             xmlns:conv="using:QuincaillerieLaurentienne.Desktop.Converters"
+             x:Class="QuincaillerieLaurentienne.Desktop.Views.PickupView"
+             x:DataType="vm:StaffDashboardViewModel">
+    <Grid ColumnDefinitions="*,16,340">
+        <StackPanel Spacing="16">
+            <!-- Lecture du code -->
+            <Border Classes="card" Padding="22,20">
+                <StackPanel>
+                    <TextBlock Text="Validation de cueillette" Classes="h1" Margin="0,0,0,16"/>
+                    <TextBox x:Name="ScanInput" Text="{Binding PickupInput}" MaxLength="512" FontFamily="{StaticResource Mono}"
+                             FontSize="18" MinHeight="56" PlaceholderText="Scannez le code QR ou tapez QL-…"
+                             AutomationProperties.Name="Code QR ou numéro de commande" KeyDown="OnScanKey">
+                        <TextBox.InnerLeftContent>
+                            <Path Data="M4,8 V5 a1,1 0 0 1 1,-1 H8 M16,4 H19 a1,1 0 0 1 1,1 V8 M20,16 V19 a1,1 0 0 1 -1,1 H16 M8,20 H5 a1,1 0 0 1 -1,-1 V16 M7,12 H17"
+                                  Stroke="{StaticResource PrimaryBrush}" StrokeThickness="1.8" StrokeLineCap="Round"
+                                  Width="20" Height="20" Stretch="Uniform" Margin="16,0,4,0"/>
+                        </TextBox.InnerLeftContent>
+                        <TextBox.InnerRightContent>
+                            <Border Margin="0,0,14,0" VerticalAlignment="Center" BorderBrush="{StaticResource LineStrongBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="7,2">
+                                <TextBlock Text="F2" FontSize="11.5" Foreground="{StaticResource MutedBrush}"/>
+                            </Border>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+
+                    <!-- Remise sans code : le nom de famille complète le numéro -->
+                    <StackPanel IsVisible="{Binding PickupNeedsLastName}" Margin="0,14,0,0">
+                        <TextBlock Text="Nom de famille du client" Classes="label"/>
+                        <TextBox x:Name="LastNameInput" Text="{Binding PickupLastName}" MaxLength="100"
+                                 AutomationProperties.Name="Nom de famille du client" KeyDown="OnLastNameKey"/>
+                    </StackPanel>
+
+                    <DockPanel Margin="0,10,0,0">
+                        <!-- Lecture par webcam (A-PCK-02), en plus du lecteur USB et de la saisie manuelle -->
+                        <Button x:Name="WebcamButton" DockPanel.Dock="Right" Classes="secondary" Margin="16,0,0,0"
+                                VerticalAlignment="Top" Click="OnWebcam"
+                                AutomationProperties.Name="Lire le code QR avec la webcam">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Data="M3,8 a2,2 0 0 1 2,-2 H7.5 L9,4 H15 L16.5,6 H19 a2,2 0 0 1 2,2 V18 a2,2 0 0 1 -2,2 H5 a2,2 0 0 1 -2,-2 Z M12,9.5 a3.5,3.5 0 1 1 0,7 a3.5,3.5 0 1 1 0,-7 Z"
+                                      Stroke="{StaticResource PrimaryBrush}" StrokeThickness="1.6" StrokeJoin="Round"
+                                      Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center"/>
+                                <TextBlock Text="Webcam" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding PickupHint}" Classes="small" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <!-- Aperçu de la webcam : ouvert à la demande, fermé dès qu'un code est lu -->
+                    <DockPanel x:Name="WebcamPanel" IsVisible="False" Margin="0,16,0,0">
+                        <Border DockPanel.Dock="Left" Width="288" Height="216" CornerRadius="10" ClipToBounds="True"
+                                Background="{StaticResource InkBrush}">
+                            <Panel>
+                                <!-- Aperçu en miroir : le client voit son téléphone bouger dans le bon sens -->
+                                <Image x:Name="WebcamPreview" Stretch="UniformToFill"
+                                       AutomationProperties.Name="Aperçu de la webcam">
+                                    <Image.RenderTransform>
+                                        <ScaleTransform ScaleX="-1"/>
+                                    </Image.RenderTransform>
+                                </Image>
+                                <!-- Cadre de visée -->
+                                <Path Width="150" Height="150" Stretch="Fill" Stroke="White" StrokeThickness="3"
+                                      StrokeLineCap="Round" Opacity="0.9"
+                                      Data="M0,22 V0 H22 M128,0 H150 V22 M150,128 V150 H128 M22,150 H0 V128"/>
+                                <TextBlock x:Name="WebcamStarting" Text="Ouverture de la caméra…" Foreground="White"
+                                           FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"/>
+                            </Panel>
+                        </Border>
+                        <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Spacing="8">
+                            <TextBlock Text="Présentez le code QR du client devant la caméra" FontSize="15" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" Foreground="{StaticResource InkBrush}"/>
+                            <TextBlock Classes="small"
+                                       Text="La lecture est automatique, à 15–30 cm de l’objectif. Si l’écran du téléphone reflète la lumière, inclinez-le légèrement. Aucune image n’est enregistrée."/>
+                            <Button Classes="secondary" Content="Arrêter la caméra" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                    ToolTip.Tip="Échap" Click="OnStopWebcam"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Commande trouvée : vérifier puis remettre -->
+            <Border Classes="card" ClipToBounds="True"
+                    IsVisible="{Binding PickupState, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=found}">
+                <StackPanel>
+                    <Border Background="{StaticResource OkBgBrush}" Padding="22,16">
+                        <DockPanel>
+                            <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimaryBrush}" Margin="0,0,14,0">
+                                <Path Data="M5.5,11.5 L9.5,15.5 L16.5,7.5" Stroke="White" StrokeThickness="2.4"
+                                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{Binding PickupFoundTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource OkBrush}"/>
+                                <TextBlock Text="Vérifiez le nom du client avant de remettre la commande" FontSize="12.5" Foreground="{StaticResource OkBrush}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*,*" Margin="22,18">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Client" Classes="caption"/>
+                            <TextBlock Text="{Binding PickupMatch.Customer, FallbackValue=''}" FontSize="16" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="5">
+                            <TextBlock Text="Commande" Classes="caption"/>
+                            <TextBlock Text="{Binding PickupMatch.Number, FallbackValue=''}" Classes="mono" FontSize="15"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Articles" Classes="caption"/>
+                            <TextBlock Text="{Binding PickupMatch.ItemsDisplay, FallbackValue=''}" FontSize="15" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding PickupMatch.Items, FallbackValue={x:Null}}" Margin="22,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:StaffOrderLine">
+                                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,11">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Quantity, StringFormat='× {0}'}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="22,0" Padding="0,16,0,20">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                            <Button Classes="secondary" Content="Annuler" ToolTip.Tip="Échap" Command="{Binding CancelPickupCommand}"/>
+                            <Button Classes="primary" Content="Confirmer la remise (Entrée)" Command="{Binding ConfirmPickupCommand}"
+                                    IsEnabled="{Binding !Working}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Commande absente de la liste locale : le serveur tranche -->
+            <Border Classes="card" Padding="22,18" Background="{StaticResource WarnBgBrush}" BorderBrush="#F0DDB8"
+                    IsVisible="{Binding PickupState, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=unknown}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Commande introuvable parmi les commandes prêtes" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}"/>
+                    <TextBlock Classes="small" Foreground="{StaticResource InkBrush}" Margin="0,0,0,10"
+                               Text="Elle est peut-être déjà remise, pas encore prête ou destinée à un autre magasin. Le serveur vérifie le code au moment de la remise."/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Classes="secondary" Content="Annuler" ToolTip.Tip="Échap" Command="{Binding CancelPickupCommand}"/>
+                        <Button Classes="primary" Content="Valider quand même" Command="{Binding ConfirmPickupCommand}" IsEnabled="{Binding !Working}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Remise faite -->
+            <Border Classes="card" Padding="22,18" Background="{StaticResource OkBgBrush}" BorderBrush="#CFE3D7"
+                    IsVisible="{Binding PickupState, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=done}">
+                <DockPanel>
+                    <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimaryBrush}" Margin="0,0,14,0">
+                        <Path Data="M5.5,11.5 L9.5,15.5 L16.5,7.5" Stroke="White" StrokeThickness="2.4"
+                              StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource OkBrush}"
+                                   Text="{Binding PickupDoneNumber, StringFormat='Remise confirmée · {0}'}"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock Text="Le champ est prêt pour le client suivant." Classes="caption" Foreground="{StaticResource OkBrush}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Commandes qui attendent leur client -->
+        <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Classes="h2" Margin="18,18,18,10" Text="{Binding ReadyCount, StringFormat='Prêtes à récupérer · {0}'}"/>
+                <Panel>
+                    <ListBox x:Name="ReadyList" Classes="rows" ItemsSource="{Binding ReadyOrders}"
+                             AutomationProperties.Name="Commandes prêtes à récupérer" SelectionChanged="OnReadyPicked">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:StaffOrder">
+                                <DockPanel Margin="18,11">
+                                    <Border DockPanel.Dock="Right" Classes="pill"
+                                            Classes.ok="{Binding AgeTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=ok}"
+                                            Classes.warn="{Binding AgeTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=warn}"
+                                            Classes.danger="{Binding AgeTone, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=danger}">
+                                        <TextBlock Text="{Binding AgeDisplay}"/>
+                                    </Border>
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="{Binding Number}" Classes="mono"/>
+                                        <TextBlock Text="{Binding SinceDisplay}" Classes="caption"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="Aucune commande n’attend son client." Classes="small" Margin="18,4" VerticalAlignment="Top"
+                               IsVisible="{Binding !HasReadyOrders}"/>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
