@@ -91,6 +91,8 @@ Head Alembic : `e2c9a4b7d3f1`. En production, Render exécute `alembic upgrade h
 
 ## Préparation de la remise
 
+> **État au 9 décembre 2026 :** l'étiquette `v0.1.0` n'a pas été créée. La release `v0.2.0` du 4 décembre 2026 contient le périmètre L1. Le texte ci-dessous conserve la préparation telle qu'elle était au 3 décembre.
+
 Candidate de périmètre : `d90c1982dcdf1e29026f9c6924c155ceb687c3b5`. La mise à jour de la PR DevOps #111 sur sa base ne déplace pas cette candidate. Une vérification HTTP en lecture seule a reçu 200 sur l’API Render `/health`, le site Vercel et le catalogue `/api/v1/stores` via Vercel. Ces réponses attestent la disponibilité publique au contrôle. L’identité de la révision déployée et la révision Alembic restent à confirmer auprès du responsable du déploiement.
 
 Pour préparer les artefacts, utiliser un worktree isolé sur la candidate. Pour le web, exécuter `npm ci` puis `npm run build` depuis `web/`. Pour Windows, compiler le projet bureau sur un poste autorisé et produire le paquet autonome avec `dotnet publish -c Release -r win-x64 --self-contained true`. Pour Android, définir `EXPO_PUBLIC_API_BASE_URL` vers l’API de la démonstration puis préparer le build Expo natif sur le poste SDK. Vérifier les trois clients contre la même API avant d’associer ces artefacts à la release. Les archives techniques intermédiaires servent à la recette interne. La remise officielle §8 utilise la version GitHub, ses notes et l’URL publique.
