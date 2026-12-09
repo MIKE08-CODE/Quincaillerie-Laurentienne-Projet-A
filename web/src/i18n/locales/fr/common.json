@@ -723,5 +723,11 @@
     "changed": "Magasin choisi : {{store}}. Les disponibilités sont à jour.",
     "changedUnavailable": "Magasin choisi : {{store}}. Certains articles de votre panier n'y sont pas offerts.",
     "seeCart": "Voir le panier"
+  },
+  "cookies": {
+    "label": "Avis sur les témoins",
+    "text": "Ce site utilise un seul témoin essentiel, pour garder votre session ouverte. Aucun témoin de mesure d'audience ni de publicité.",
+    "more": "Lire la politique de confidentialité",
+    "ok": "J'ai compris"
   }
 }

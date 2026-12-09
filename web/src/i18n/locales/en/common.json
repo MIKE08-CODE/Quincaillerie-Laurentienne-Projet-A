@@ -723,5 +723,11 @@
     "changed": "Store selected: {{store}}. Availability is up to date.",
     "changedUnavailable": "Store selected: {{store}}. Some items in your cart are not available there.",
     "seeCart": "View cart"
+  },
+  "cookies": {
+    "label": "Cookie notice",
+    "text": "This site uses a single essential cookie to keep you signed in. No analytics or advertising cookies.",
+    "more": "Read the privacy policy",
+    "ok": "Got it"
   }
 }

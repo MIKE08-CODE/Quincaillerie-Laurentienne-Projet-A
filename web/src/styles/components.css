@@ -1603,3 +1603,28 @@
   --btn-bg: var(--danger-bg);
   --btn-fg: var(--danger);
 }
+
+/* Bandeau de témoins (A-PRV-04) */
+.cookie-notice {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line, #e2e3df);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px rgb(20 51 39 / 12%);
+}
+
+.cookie-notice__text {
+  flex: 1 1 320px;
+  margin: 0;
+}
