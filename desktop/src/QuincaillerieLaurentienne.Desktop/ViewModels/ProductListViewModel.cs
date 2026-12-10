@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using QuincaillerieLaurentienne.Desktop.Models;
 using QuincaillerieLaurentienne.Desktop.Services;
+using QuincaillerieLaurentienne.Desktop.I18n;
 
 namespace QuincaillerieLaurentienne.Desktop.ViewModels;
 
@@ -12,7 +13,10 @@ namespace QuincaillerieLaurentienne.Desktop.ViewModels;
 /// </summary>
 public sealed partial class ProductListViewModel(ICatalogApiClient api, string apiBaseUrl) : ObservableObject
 {
-    public const int PageSize = 25;
+    public const int PageSize = 10;
+
+    public const string ListView = "list";
+    public const string GridView = "grid";
 
     public ObservableCollection<ProductSummary> Products { get; } = [];
 
@@ -29,19 +33,24 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
     private string? errorMessage;
 
     [ObservableProperty]
-    private string statusText = "Prêt.";
+    private string statusText = Loc.T("catalog.ready");
 
     [ObservableProperty]
     private string searchText = string.Empty;
 
+    /// <summary>Présentation choisie par le gérant : <see cref="ListView"/> ou <see cref="GridView"/> (cartes).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsListView), nameof(IsGridView))]
+    private string viewMode = ListView;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextPageCommand), nameof(PreviousPageCommand))]
-    [NotifyPropertyChangedFor(nameof(PageText))]
+    [NotifyPropertyChangedFor(nameof(PageText), nameof(RangeText))]
     private int currentPage = 1;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextPageCommand))]
-    [NotifyPropertyChangedFor(nameof(PageText))]
+    [NotifyPropertyChangedFor(nameof(PageText), nameof(RangeText))]
     private int total;
 
     public bool IsNotLoading => !IsLoading;
@@ -50,7 +59,16 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
 
     public int PageCount => Math.Max(1, (int)Math.Ceiling(Total / (double)PageSize));
 
-    public string PageText => $"Page {CurrentPage} sur {PageCount}";
+    public string PageText => Loc.F("paging.page", CurrentPage, PageCount);
+
+    /// <summary>Produits affichés, par exemple « 11–20 sur 23 ».</summary>
+    public string RangeText => Total == 0
+        ? Loc.T("stock.summary.0")
+        : Loc.F("paging.range", (CurrentPage - 1) * PageSize + 1, Math.Min(CurrentPage * PageSize, Total), Total);
+
+    public bool IsListView => ViewMode != GridView;
+
+    public bool IsGridView => ViewMode == GridView;
 
     /// <summary>Recherche active (texte non vide) : sinon, liste complète triée par nom.</summary>
     private string ActiveQuery => SearchText.Trim();
@@ -74,7 +92,7 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
     {
         IsLoading = true;
         ErrorMessage = null;
-        StatusText = "Chargement des produits…";
+        StatusText = Loc.T("catalog.loading");
         try
         {
             var query = ActiveQuery;
@@ -90,13 +108,13 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
             Total = result.Total;
             CurrentPage = page;
             StatusText = result.Total == 0
-                ? (query.Length > 0 ? $"Aucun produit ne correspond à « {query} »." : "Aucun produit.")
-                : $"{result.Total} produit(s).";
+                ? (query.Length > 0 ? Loc.F("catalog.noMatch", query) : Loc.T("catalog.none"))
+                : Loc.F("catalog.count", result.Total);
         }
         catch (ApiException ex)
         {
             ErrorMessage = Describe(ex);
-            StatusText = "Échec du chargement.";
+            StatusText = Loc.T("catalog.failed");
         }
         finally
         {
@@ -104,12 +122,22 @@ public sealed partial class ProductListViewModel(ICatalogApiClient api, string a
         }
     }
 
+    /// <summary>Après un changement de langue : noms, prix et textes de pagination recalculés.</summary>
+    public void RefreshTexts()
+    {
+        var items = Products.ToArray();
+        Products.Clear();
+        foreach (var product in items)
+            Products.Add(product);
+        OnPropertyChanged(string.Empty);
+    }
+
     /// <summary>Message compréhensible pour le personnel, sans détail technique sensible.</summary>
     public string Describe(ApiException ex) => ex.Code switch
     {
-        "network_error" => $"Impossible de joindre l'API ({ApiBaseUrl}). Vérifiez la connexion réseau ou l'adresse dans appsettings.json.",
-        "timeout" => "L'API n'a pas répondu à temps. Réessayez dans un instant.",
-        "rate_limited" => "Trop de requêtes. Réessayez dans un moment.",
-        _ => $"L'API a renvoyé une erreur ({ex.Status} — {ex.Code}). Réessayez plus tard.",
+        "network_error" => Loc.F("catalog.err.network", ApiBaseUrl),
+        "timeout" => Loc.T("catalog.err.timeout"),
+        "rate_limited" => Loc.T("catalog.err.rateLimited"),
+        _ => Loc.F("catalog.err.other", ex.Status, ex.Code),
     };
 }
