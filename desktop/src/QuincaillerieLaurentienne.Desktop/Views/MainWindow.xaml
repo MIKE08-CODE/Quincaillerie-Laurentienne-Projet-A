@@ -84,6 +84,8 @@
                                      IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=stock}"/>
                         <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.receive}"
                                      IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=receive}"/>
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.operations}"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=operations}"/>
                     </StackPanel>
                 </StackPanel>
             </DockPanel>
@@ -99,6 +101,7 @@
                 <views:PickupView x:Name="PickupPanel" Margin="20" Visibility="{Binding ShowPickup, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
                 <views:StockView x:Name="StockPanel" Margin="20" Visibility="{Binding ShowStock, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
                 <views:ReceiveView Margin="20" Visibility="{Binding ShowReceive, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:OperationsView Margin="20" Visibility="{Binding ShowOperations, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
                 <Border Style="{StaticResource Card}" Margin="20" VerticalAlignment="Top" MaxWidth="640" HorizontalAlignment="Left"
                         Visibility="{Binding ShowReceiveNotice, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
                     <StackPanel>

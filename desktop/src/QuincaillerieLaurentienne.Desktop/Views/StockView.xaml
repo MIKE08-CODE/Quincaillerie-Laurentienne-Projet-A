@@ -18,6 +18,7 @@
             </StackPanel>
         </DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="{i18n:T stock.exportCsv}" Click="OnExportCsv" Margin="8,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="{i18n:T stock.searchButton}" Command="{Binding SearchStockCommand}" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"/>
             <TextBox x:Name="SearchInput" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnSearchKeyDown"
                      AutomationProperties.Name="{i18n:T stock.search}"/>

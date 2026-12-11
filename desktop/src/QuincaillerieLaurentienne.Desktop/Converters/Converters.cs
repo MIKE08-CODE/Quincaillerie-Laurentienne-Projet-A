@@ -50,3 +50,15 @@ public sealed class NotEmptyToVisibilityConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>Valeur → texte traduit de la ressource « préfixe + valeur » (p. ex. adjust.reason.loss).</summary>
+public sealed class ResourceKeyConverter : IValueConverter
+{
+    public static ResourceKeyConverter Instance { get; } = new();
+
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        QuincaillerieLaurentienne.Desktop.I18n.Loc.T($"{parameter}{value}");
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        throw new NotSupportedException();
+}

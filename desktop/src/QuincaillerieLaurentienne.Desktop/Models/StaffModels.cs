@@ -135,3 +135,33 @@ public sealed record StaffStock(
         _ => "ok"
     };
 }
+
+// Opérations L3 -------------------------------------------------------------------------------------
+public sealed record StockAdjustment(
+    Guid Id, Guid StoreId, Guid ProductId, string Sku, int Quantity, string Reason, string Note, string Status,
+    bool RequiresApproval, DateTimeOffset CreatedAt)
+{
+    public string ReasonDisplay => Loc.T($"adjust.reason.{Reason}");
+    public string QuantityDisplay => Quantity > 0 ? $"+{Quantity}" : Quantity.ToString(Loc.Instance.Culture);
+}
+
+public sealed record StockTransfer(
+    Guid Id, Guid FromStoreId, Guid ToStoreId, Guid ProductId, string Sku, int Quantity, string Status,
+    DateTimeOffset CreatedAt);
+
+public sealed record OrderReturnResult(Guid Id, string OrderNumber, long RefundCents, bool Refunded)
+{
+    public string RefundDisplay => (RefundCents / 100m).ToString("C", Loc.Instance.Culture);
+}
+
+public sealed record StaleOrder(Guid Id, string Number, string Customer, long TotalCents, int DaysWaiting)
+{
+    public string Summary => Loc.F("stale.summary", Customer, DaysWaiting, (TotalCents / 100m).ToString("C", Loc.Instance.Culture));
+}
+
+/// <summary>Transfert vu depuis le magasin choisi : sortant (à confirmer) ou entrant (demandé).</summary>
+public sealed record TransferRow(StockTransfer Transfer, string OtherStore, bool Outgoing)
+{
+    public string Summary => Loc.F(Outgoing ? "transfer.outgoing" : "transfer.incoming",
+        Transfer.Quantity, Transfer.Sku, OtherStore);
+}

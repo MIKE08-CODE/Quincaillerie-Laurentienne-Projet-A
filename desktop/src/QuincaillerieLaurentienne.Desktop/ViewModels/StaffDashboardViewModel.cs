@@ -28,7 +28,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     private bool awaitingMfa;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPasswordStep), nameof(ShowLogin), nameof(ShowOrders), nameof(ShowPickup),
-        nameof(ShowStock), nameof(ShowReceive), nameof(ShowReceiveNotice))]
+        nameof(ShowStock), nameof(ShowReceive), nameof(ShowReceiveNotice), nameof(ShowOperations))]
     private bool signedIn;
     /// <summary>Première connexion : la MFA doit être activée avant d'ouvrir le poste (A-AUTH-06).</summary>
     [ObservableProperty]
@@ -50,7 +50,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     [ObservableProperty] private bool messageIsError;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowCatalog), nameof(ShowLogin), nameof(ShowOrders), nameof(ShowPickup),
-        nameof(ShowStock), nameof(ShowReceive), nameof(ShowReceiveNotice))]
+        nameof(ShowStock), nameof(ShowReceive), nameof(ShowReceiveNotice), nameof(ShowOperations))]
     private string section = OrdersSection;
 
     // Affichage des sections : le catalogue reste public, les autres exigent une connexion du personnel.
@@ -264,7 +264,8 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
 
         Identity = staff;
         CanReceive = staff.Role is "manager" or "admin";
-        Stores = (await api.StoresAsync()).Where(store => staff.Role == "admin" || staff.StoreIds.Contains(store.Id)).ToArray();
+        AllStores = await api.StoresAsync();
+        Stores = AllStores.Where(store => staff.Role == "admin" || staff.StoreIds.Contains(store.Id)).ToArray();
         SelectedStore = Stores.FirstOrDefault();
         Section = OrdersSection;
         SignedIn = true;
@@ -284,6 +285,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
         Identity = null;
         SelectedStore = null;
         Stores = [];
+        AllStores = [];
         MfaCode = "";
         await api.LogoutAsync();
     });
@@ -300,6 +302,8 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
     {
         if ((value is StockSection || value is ReceiveSection && CanReceive) && SignedIn && Stock.Count == 0 && SelectedStore is not null)
             _ = ExecuteAsync(RefreshStockAsync);
+        if (value is OperationsSection && SignedIn && SelectedStore is not null)
+            _ = ExecuteAsync(RefreshOperationsAsync);
     }
 
     partial void OnSelectedStoreChanged(StaffStore? value)
@@ -315,10 +319,13 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
         ReceiptLines = [];
         ReceiptReference = "";
         Quantity = "";
+        PendingAdjustments = [];
+        Transfers = [];
+        StaleOrders = [];
+        TransferSource = null;
+        OnPropertyChanged(nameof(OtherStores));
         OnPropertyChanged(nameof(UserLine));
     }
-
-    partial void OnStoresChanged(StaffStore[] value) => OnPropertyChanged(nameof(HasMultipleStores));
 
     partial void OnIdentityChanged(StaffIdentity? value) => OnPropertyChanged(nameof(UserLine));
 
@@ -707,7 +714,7 @@ public sealed partial class StaffDashboardViewModel(StaffApiClient api) : Observ
                 401 when SettingUpMfa => Loc.T("err.mfaSetupExpired"),
                 401 => SignedIn ? Loc.T("err.sessionExpired") : Loc.T("err.badCredentials"),
                 423 => Loc.T("err.locked"),
-                _ => error.Message
+                _ => DescribeCode(error)
             }, error: true);
             if (error.Status == 409 && error.Code != "invalid_transition" && SelectedStore is not null)
                 await TryRefreshAsync();
