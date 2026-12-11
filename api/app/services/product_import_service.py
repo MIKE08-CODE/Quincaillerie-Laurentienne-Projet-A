@@ -40,7 +40,7 @@ def _price(raw: str) -> int:
         value = Decimal(text)
     except InvalidOperation:
         raise ValueError("prix invalide") from None
-    if value < 0 or value != value.quantize(Decimal("0.01")):
+    if not value.is_finite() or value < 0 or value != value.quantize(Decimal("0.01")):
         raise ValueError("prix invalide (au plus 2 décimales, positif)")
     return int(value * 100)
 
@@ -75,8 +75,8 @@ def import_products(db: Session, data: bytes, *, dry_run: bool) -> dict:
         values: dict = {"sku": row["sku"], "name_fr": row["name_fr"], "name_en": row["name_en"]}
         try:
             values["price_cents"] = _price(row["price"])
-        except ValueError as error:
-            fail("price", str(error))
+        except (ValueError, InvalidOperation, OverflowError):
+            fail("price", "Prix invalide : montant positif, au plus deux decimales.")
             continue
         for column, table, key in (("brand", brands, "brand_id"), ("category", categories, "category_id")):
             slug = row.get(column, "")
@@ -98,7 +98,8 @@ def import_products(db: Session, data: bytes, *, dry_run: bool) -> dict:
             product = ProductCreate(**values)
         except ValidationError as error:
             for item in error.errors():
-                fail(str(item["loc"][0]) if item["loc"] else "ligne", item["msg"])
+                field = str(item["loc"][0]) if item["loc"] else "ligne"
+                fail(field, "Valeur invalide pour ce champ.")
             continue
         if product.sku in seen:
             fail("sku", "SKU en double dans le fichier")

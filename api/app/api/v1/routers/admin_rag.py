@@ -109,7 +109,7 @@ def upsert(
         db.rollback()
         raise ServiceUnavailable("rag_provider_unavailable", "Vectorisation impossible; réessayez.") from None
     stored = db.scalar(select(RagDocument).where(RagDocument.source_path == body.source_path))
-    logger.info("rag.admin document %s (%s) par %s", body.source_path, outcome, user.id)
+    logger.info("rag.admin document %s (%s) par %s", stored.id, outcome, user.id)
     return {"outcome": outcome, "document": stored}
 
 
@@ -120,8 +120,7 @@ def remove(document_id: uuid.UUID, user: User = Depends(admin), db: Session = De
     document = db.get(RagDocument, document_id)
     if document is None:
         raise NotFound("rag_document_not_found", "Document introuvable.")
-    path = document.source_path
     db.delete(document)  # fragments supprimés en cascade
     db.commit()
-    logger.info("rag.admin document %s retiré par %s", path, user.id)
+    logger.info("rag.admin document %s removed by %s", document_id, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -72,3 +72,21 @@ def test_external_provider_requires_validated_and_clean_documents(
     )
     assert error_code(sensitive) == "rag_document_sensitive"
     assert "nom de personne" in sensitive.json()["detail"]["message"]
+
+
+def test_admin_logs_internal_document_ids(client, admin_headers, hashing, caplog):
+    path = "politiques/journal-test-fr.md"
+    with caplog.at_level("INFO"):
+        created = put(client, admin_headers, markdown(), path=path)
+        assert created.status_code == 200
+        document_id = created.json()["document"]["id"]
+        assert client.delete(f"{URL}/{document_id}", headers=admin_headers).status_code == 204
+
+    messages = [
+        record.getMessage()
+        for record in caplog.records
+        if record.getMessage().startswith("rag.admin document ")
+    ]
+    assert len(messages) == 2
+    assert all(document_id in message for message in messages)
+    assert all(path not in message for message in messages)

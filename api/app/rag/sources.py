@@ -68,11 +68,11 @@ class SourceDocument:
 def parse_document(text: str, source_path: str) -> SourceDocument:
     """Analyse un fichier Markdown avec son en-tête de métadonnées."""
     text = text.replace("\r\n", "\n").lstrip("﻿")
-    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", text, re.S)
-    if match is None:
+    header, separator, content = text[4:].partition("\n---\n")
+    if not text.startswith("---\n") or not separator:
         raise SourceError(f"{source_path} : en-tête de métadonnées `---` absent.")
     fields: dict[str, str] = {}
-    for line in match.group(1).splitlines():
+    for line in header.splitlines():
         if not line.strip():
             continue
         key, sep, value = line.partition(":")
@@ -92,7 +92,7 @@ def parse_document(text: str, source_path: str) -> SourceDocument:
         document_date = date.fromisoformat(fields["date"])
     except ValueError as error:
         raise SourceError(f"{source_path} : date invalide (format AAAA-MM-JJ).") from error
-    body = match.group(2).strip()
+    body = content.strip()
     if not body:
         raise SourceError(f"{source_path} : document vide.")
     if len(fields["title"]) > 300:

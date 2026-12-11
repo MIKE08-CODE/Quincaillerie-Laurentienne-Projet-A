@@ -31,7 +31,7 @@ from app.models import Consent, ConsentType, User, UserRole
 from app.repositories import user_repository
 
 AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105 — adresse publique, pas un secret
+OAUTH_EXCHANGE_URL = "https://oauth2.googleapis.com/token"
 JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 FLOW_TTL = timedelta(minutes=10)
@@ -132,7 +132,7 @@ def _exchange(code: str, verifier: str) -> str:
             "code_verifier": verifier,
         }
     ).encode()
-    request = urllib.request.Request(TOKEN_URL, data=data, method="POST")  # noqa: S310 — URL https fixe
+    request = urllib.request.Request(OAUTH_EXCHANGE_URL, data=data, method="POST")  # noqa: S310 — URL https fixe
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310  # nosec B310
             payload = json.load(response)

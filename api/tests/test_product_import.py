@@ -70,3 +70,26 @@ def test_columns_size_and_role_are_checked(client, admin_headers, make_user):
     assert big.status_code == 413
     manager = auth_header(make_user(UserRole.MANAGER))
     assert post(client, manager, "sku;name_fr;name_en;price\nA;B;C;1\n").status_code == 403
+
+
+def test_special_prices_are_rejected(client, db, admin_headers):
+    csv_text = (
+        "sku;name_fr;name_en;price\n"
+        "SAFE-CSV-1;Produit;Product;10.00\n"
+        "BAD-CSV-1;Produit;Product;NaN\n"
+        "BAD-CSV-2;Produit;Product;Infinity\n"
+        "BAD-CSV-3;Produit;Product;-Infinity\n"
+        "BAD-CSV-4;Produit;Product;1E999999\n"
+        "BAD-CSV-5;Produit;Product;-1\n"
+        "BAD-CSV-6;Produit;Product;1.001\n"
+    )
+    response = post(client, admin_headers, csv_text)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["valid"] is False
+    assert report["dry_run"] is False
+    assert {(e["line"], e["field"]) for e in report["errors"]} == {(line, "price") for line in range(3, 9)}
+    assert all(
+        e["message"] == "Prix invalide : montant positif, au plus deux decimales." for e in report["errors"]
+    )
+    assert db.scalar(select(Product).where(Product.sku == "SAFE-CSV-1")) is None
