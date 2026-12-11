@@ -101,13 +101,18 @@ class Settings(BaseSettings):
     client_ip_header: str = ""
 
     # --- Agent « Conseiller Laurentien » : RAG v1 (§7.1, ADR-011) ---
-    # Vectorisation des documents et des questions :
-    #   "openai"   : API OpenAI (clé fournie, §4.1), seul choix sémantique, obligatoire en production;
+    # Vectorisation des documents et des questions (et générateur associé) — ADR-015 :
+    #   "gemini"   : API Gemini Developer, offre GRATUITE (budget nul, §6.3) : choix retenu en production;
+    #   "openai"   : API OpenAI, facultative et payante : jamais activée par défaut ni par bascule;
     #   "hashing"  : vectoriseur LOCAL déterministe (mots hachés), sans réseau : développement et tests
     #                seulement, interdit en production (non sémantique);
     #   "disabled" : RAG désactivé (défaut en production tant qu'aucune clé n'est fournie).
     # Par défaut : "hashing" en développement et en test, "disabled" en production.
-    rag_embedding_backend: Literal["disabled", "hashing", "openai"] | None = None
+    rag_embedding_backend: Literal["disabled", "hashing", "gemini", "openai"] | None = None
+    # Clé de l'API Gemini : côté serveur seulement (tableau de bord de l'hébergeur), jamais dans un client.
+    gemini_api_key: SecretStr | None = None
+    gemini_chat_model: str = "gemini-3.6-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
     openai_api_key: SecretStr | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     openai_embedding_model: str = "text-embedding-3-small"
@@ -187,6 +192,15 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _check_rag_settings(self) -> "Settings":
+        if self.effective_rag_embedding_backend == "gemini":
+            if self.gemini_api_key is None or not self.gemini_api_key.get_secret_value().strip():
+                raise ValueError("GEMINI_API_KEY est obligatoire avec RAG_EMBEDDING_BACKEND=gemini.")
+            for name in (self.gemini_chat_model, self.gemini_embedding_model):
+                if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", name):
+                    raise ValueError(
+                        "Les noms de modèles Gemini doivent être simples (p. ex. gemini-3.6-flash)."
+                    )
+            return self
         if self.effective_rag_embedding_backend != "openai":
             return self
         if self.openai_api_key is None or not self.openai_api_key.get_secret_value().strip():

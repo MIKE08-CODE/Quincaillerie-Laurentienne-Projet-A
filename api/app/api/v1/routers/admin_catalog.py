@@ -13,7 +13,7 @@ from app.api.deps import require_roles
 from app.core.config import get_settings
 from app.core.errors import PayloadTooLarge
 from app.db.session import get_db
-from app.models import UserRole
+from app.models import User, UserRole
 from app.schemas.auth import ErrorResponse
 from app.schemas.catalog import (
     BrandCreate,
@@ -93,9 +93,15 @@ def get_product(product_id: uuid.UUID, db: Session = Depends(get_db)) -> dict:
     summary="Modifier un produit (partiel)",
     responses={**ERR_404, **ERR_409},
 )
-def update_product(product_id: uuid.UUID, data: ProductUpdate, db: Session = Depends(get_db)) -> dict:
-    """Seuls les champs envoyés sont modifiés; `null` efface un champ facultatif."""
-    return service.admin_view(db, service.update_product(db, product_id, data))
+def update_product(
+    product_id: uuid.UUID,
+    data: ProductUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(UserRole.ADMIN)),
+) -> dict:
+    """Seuls les champs envoyés sont modifiés; `null` efface un champ facultatif. Le changement de prix
+    est inscrit au journal d'audit (A-ADM-04)."""
+    return service.admin_view(db, service.update_product(db, product_id, data, actor=user))
 
 
 @router.delete(

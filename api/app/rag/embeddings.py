@@ -119,11 +119,23 @@ class OpenAIEmbedder:
         return [_normalize(v) for v in vectors]
 
 
+def embed_query(embedder: Embedder, text: str) -> list[float]:
+    """Vecteur d'une QUESTION : type de tâche dédié quand le fournisseur le distingue (Gemini)."""
+    query = getattr(embedder, "embed_query", None)
+    return query(text) if callable(query) else embedder.embed([text])[0]
+
+
 def get_embedder(settings: Settings | None = None) -> Embedder:
     settings = settings or get_settings()
     backend = settings.effective_rag_embedding_backend
     if backend == "hashing":
         return HashingEmbedder()
+    if backend == "gemini":
+        from app.rag.gemini import GeminiEmbedder
+
+        if settings.gemini_api_key is None:  # impossible : la configuration l'exige déjà
+            raise RagUnavailable("GEMINI_API_KEY absente.")
+        return GeminiEmbedder(settings.gemini_api_key.get_secret_value(), settings.gemini_embedding_model)
     if backend == "openai":
         if settings.openai_api_key is None:  # impossible : la configuration l'exige déjà
             raise RagUnavailable("OPENAI_API_KEY absente.")
