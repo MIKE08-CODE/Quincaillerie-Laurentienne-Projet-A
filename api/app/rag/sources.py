@@ -42,6 +42,8 @@ class SourceDocument:
     version: str
     document_date: date
     body: str  # texte Markdown sans l'en-tête
+    # Validation humaine (`status: valide`) : exigée avant tout envoi à un fournisseur externe.
+    status: str = ""
 
     @property
     def content_hash(self) -> str:
@@ -103,6 +105,7 @@ def parse_document(text: str, source_path: str) -> SourceDocument:
         version=fields["version"],
         document_date=document_date,
         body=body,
+        status=fields.get("status", ""),
     )
 
 
