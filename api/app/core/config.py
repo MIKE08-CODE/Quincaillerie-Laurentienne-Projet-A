@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     email_from_address: str = ""  # expéditeur vérifié chez le fournisseur
     email_from_name: str = "Quincaillerie Laurentienne"
     brevo_api_key: SecretStr | None = None
+    # Logo affiché en tête des courriels : URL PUBLIQUE d'une image PNG (les messageries bloquent le SVG,
+    # et une adresse localhost est injoignable depuis Gmail). Vide : logo dessiné en HTML.
+    email_logo_url: str = ""
 
     # --- Téléversement des images de produits (A-ADM-01) ---
     # disabled : téléversement refusé (503) tant qu'aucun stockage persistant n'est choisi;
