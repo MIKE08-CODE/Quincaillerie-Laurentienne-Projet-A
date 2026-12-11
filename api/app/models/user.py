@@ -83,6 +83,9 @@ class User(Base):
     # mot de passe : un jeton volé devient inutilisable immédiatement, sans attendre ses 15 minutes.
     tokens_valid_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # Demande de suppression (A-PRV-03, Loi 25) : renseignements personnels remplacés, compte désactivé.
+    # Les commandes restent liées à ce compte anonymisé (dossiers financiers intacts).
+    anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     store_assignments: Mapped[list["StaffAssignment"]] = relationship(  # noqa: F821
