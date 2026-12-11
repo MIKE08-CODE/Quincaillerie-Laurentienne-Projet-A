@@ -4,6 +4,19 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="adjust.approve" xml:space="preserve"><value>Approuver</value></data>
+  <data name="adjust.hint" xml:space="preserve"><value>Négatif pour une perte ou un bris. Au-delà de 20 unités ou 500 $, un gérant doit approuver.</value></data>
+  <data name="adjust.note" xml:space="preserve"><value>Justification</value></data>
+  <data name="adjust.pending" xml:space="preserve"><value>En attente d'approbation</value></data>
+  <data name="adjust.quantity" xml:space="preserve"><value>Écart (unités, ex. -2)</value></data>
+  <data name="adjust.reason" xml:space="preserve"><value>Motif</value></data>
+  <data name="adjust.reason.count_correction" xml:space="preserve"><value>Correction d'inventaire</value></data>
+  <data name="adjust.reason.damage" xml:space="preserve"><value>Bris</value></data>
+  <data name="adjust.reason.loss" xml:space="preserve"><value>Perte ou vol</value></data>
+  <data name="adjust.reason.other" xml:space="preserve"><value>Autre</value></data>
+  <data name="adjust.reject" xml:space="preserve"><value>Refuser</value></data>
+  <data name="adjust.submit" xml:space="preserve"><value>Enregistrer l'ajustement</value></data>
+  <data name="adjust.title" xml:space="preserve"><value>Ajustement de stock</value></data>
   <data name="age.1" xml:space="preserve"><value>1 jour</value></data>
   <data name="age.n" xml:space="preserve"><value>{0} jours</value></data>
   <data name="age.stale" xml:space="preserve"><value>À signaler</value></data>
@@ -36,6 +49,15 @@
   <data name="catalog.search" xml:space="preserve"><value>Rechercher un produit</value></data>
   <data name="catalog.searchButton" xml:space="preserve"><value>Rechercher</value></data>
   <data name="catalog.title" xml:space="preserve"><value>Catalogue des produits</value></data>
+  <data name="code.already_decided" xml:space="preserve"><value>Cette opération a déjà été traitée.</value></data>
+  <data name="code.insufficient_stock" xml:space="preserve"><value>Stock insuffisant pour cette opération.</value></data>
+  <data name="code.order_not_found" xml:space="preserve"><value>Commande introuvable dans ce magasin.</value></data>
+  <data name="code.order_not_picked_up" xml:space="preserve"><value>Seule une commande récupérée peut être retournée.</value></data>
+  <data name="code.payments_unavailable" xml:space="preserve"><value>Les paiements ne sont pas configurés : remboursement impossible.</value></data>
+  <data name="code.product_not_in_order" xml:space="preserve"><value>Ce produit ne fait pas partie de la commande.</value></data>
+  <data name="code.return_quantity_exceeded" xml:space="preserve"><value>Quantité supérieure à celle achetée.</value></data>
+  <data name="code.return_window_expired" xml:space="preserve"><value>Le délai de retour de 30 jours est dépassé.</value></data>
+  <data name="code.stripe_unavailable" xml:space="preserve"><value>Le service de paiement ne répond pas; réessayez.</value></data>
   <data name="col.available" xml:space="preserve"><value>Disponible</value></data>
   <data name="col.brand" xml:space="preserve"><value>Marque</value></data>
   <data name="col.onHand" xml:space="preserve"><value>En main</value></data>
@@ -49,6 +71,9 @@
   <data name="common.close" xml:space="preserve"><value>Fermer</value></data>
   <data name="common.refresh" xml:space="preserve"><value>Actualiser</value></data>
   <data name="config.urlInvalid" xml:space="preserve"><value>URL de l'API invalide dans la configuration : « {0} ».</value></data>
+  <data name="err.adjustNote" xml:space="preserve"><value>La justification est obligatoire.</value></data>
+  <data name="err.adjustProduct" xml:space="preserve"><value>Choisissez le produit à ajuster.</value></data>
+  <data name="err.adjustQuantity" xml:space="preserve"><value>Saisissez un écart non nul de -10 000 à 10 000.</value></data>
   <data name="err.badCredentials" xml:space="preserve"><value>Identifiants invalides.</value></data>
   <data name="err.conflict" xml:space="preserve"><value>L'opération est déjà enregistrée ou le statut a changé. La liste a été actualisée.</value></data>
   <data name="err.contract" xml:space="preserve"><value>La réponse de l'API ne correspond pas au contrat attendu.</value></data>
@@ -71,9 +96,12 @@
   <data name="err.receiptEmpty" xml:space="preserve"><value>Choisissez un magasin et ajoutez au moins un produit au bordereau.</value></data>
   <data name="err.receiptProduct" xml:space="preserve"><value>Choisissez le magasin et le produit à réceptionner.</value></data>
   <data name="err.receiptTooLarge" xml:space="preserve"><value>Un bordereau peut contenir au maximum 100 produits.</value></data>
+  <data name="err.returnInput" xml:space="preserve"><value>Saisissez le numéro de commande et choisissez le produit.</value></data>
+  <data name="err.returnReason" xml:space="preserve"><value>Le motif du retour est obligatoire.</value></data>
   <data name="err.sessionExpired" xml:space="preserve"><value>Session expirée. Reconnectez-vous.</value></data>
   <data name="err.storeRequired" xml:space="preserve"><value>Choisissez un magasin autorisé.</value></data>
   <data name="err.storeRequiredFirst" xml:space="preserve"><value>Choisissez d'abord un magasin.</value></data>
+  <data name="err.transferInput" xml:space="preserve"><value>Choisissez le magasin d'origine et le produit.</value></data>
   <data name="items.1" xml:space="preserve"><value>{0} article</value></data>
   <data name="items.n" xml:space="preserve"><value>{0} articles</value></data>
   <data name="language.label" xml:space="preserve"><value>Langue</value></data>
@@ -92,19 +120,28 @@
   <data name="mfaSetup.qr" xml:space="preserve"><value>Code QR d'activation</value></data>
   <data name="mfaSetup.subtitle" xml:space="preserve"><value>Obligatoire pour le personnel. Lisez ce code QR avec votre application d'authentification, puis saisissez le code affiché.</value></data>
   <data name="mfaSetup.title" xml:space="preserve"><value>Activer la vérification en deux étapes</value></data>
+  <data name="msg.adjustApplied" xml:space="preserve"><value>Ajustement appliqué au stock.</value></data>
+  <data name="msg.adjustPending" xml:space="preserve"><value>Ajustement en attente de l'approbation d'un gérant.</value></data>
   <data name="msg.mfaEnabled" xml:space="preserve"><value>Vérification en deux étapes activée.</value></data>
+  <data name="msg.orderCancelled" xml:space="preserve"><value>Commande {0} annulée et remboursée.</value></data>
   <data name="msg.orderReady" xml:space="preserve"><value>Commande {0} prête pour la cueillette.</value></data>
   <data name="msg.received" xml:space="preserve"><value>Réception enregistrée : {0} unité(s).</value></data>
+  <data name="msg.returnRecorded" xml:space="preserve"><value>Retour enregistré pour {0} : {1} remboursés.</value></data>
+  <data name="msg.transferRequested" xml:space="preserve"><value>Transfert demandé.</value></data>
   <data name="nav.catalog" xml:space="preserve"><value>Catalogue</value></data>
   <data name="nav.label" xml:space="preserve"><value>Navigation</value></data>
   <data name="nav.login" xml:space="preserve"><value>Connexion du personnel</value></data>
   <data name="nav.logout" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="nav.operations" xml:space="preserve"><value>Opérations</value></data>
   <data name="nav.orders" xml:space="preserve"><value>Commandes</value></data>
   <data name="nav.pickup" xml:space="preserve"><value>Cueillette</value></data>
   <data name="nav.receive" xml:space="preserve"><value>Réception</value></data>
   <data name="nav.shortcuts" xml:space="preserve"><value>F2 cueillette · F3 stocks · F5 actualiser</value></data>
   <data name="nav.stock" xml:space="preserve"><value>Stocks</value></data>
   <data name="nav.store" xml:space="preserve"><value>Magasin</value></data>
+  <data name="ops.lead" xml:space="preserve"><value>Choisissez le produit dans la liste, puis l'opération. Les seuils et les droits sont vérifiés par le serveur.</value></data>
+  <data name="ops.product" xml:space="preserve"><value>Produit</value></data>
+  <data name="ops.title" xml:space="preserve"><value>Opérations de stock</value></data>
   <data name="order.at" xml:space="preserve"><value>à {0}</value></data>
   <data name="order.summary" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="order.summaryPaid" xml:space="preserve"><value>{0} · payée {1} · {2}</value></data>
@@ -159,6 +196,13 @@
   <data name="receive.submit" xml:space="preserve"><value>Enregistrer la réception</value></data>
   <data name="receive.title" xml:space="preserve"><value>Réception de marchandise</value></data>
   <data name="receive.units" xml:space="preserve"><value>Unités</value></data>
+  <data name="return.hint" xml:space="preserve"><value>Commande récupérée dans ce magasin depuis 30 jours au plus. Remboursement au prorata.</value></data>
+  <data name="return.order" xml:space="preserve"><value>Numéro de commande</value></data>
+  <data name="return.quantity" xml:space="preserve"><value>Quantité retournée</value></data>
+  <data name="return.reason" xml:space="preserve"><value>Motif du retour</value></data>
+  <data name="return.resellable" xml:space="preserve"><value>Article revendable (remis en stock)</value></data>
+  <data name="return.submit" xml:space="preserve"><value>Enregistrer le retour</value></data>
+  <data name="return.title" xml:space="preserve"><value>Retour d'articles</value></data>
   <data name="role.admin" xml:space="preserve"><value>Administrateur</value></data>
   <data name="role.clerk" xml:space="preserve"><value>Commis</value></data>
   <data name="role.manager" xml:space="preserve"><value>Gérant</value></data>
@@ -174,9 +218,14 @@
   <data name="slip.quantity" xml:space="preserve"><value>Qté</value></data>
   <data name="slip.sent" xml:space="preserve"><value>Bon envoyé à l'imprimante.</value></data>
   <data name="slip.signature" xml:space="preserve"><value>{0} remis au client. Signature : ______________________</value></data>
+  <data name="stale.cancel" xml:space="preserve"><value>Annuler et rembourser</value></data>
+  <data name="stale.hint" xml:space="preserve"><value>Prêtes depuis plus de 7 jours. Le gérant peut annuler et rembourser.</value></data>
+  <data name="stale.summary" xml:space="preserve"><value>{0} · {1} jours · {2}</value></data>
+  <data name="stale.title" xml:space="preserve"><value>Commandes non récupérées</value></data>
   <data name="status.paid" xml:space="preserve"><value>À préparer</value></data>
   <data name="status.preparing" xml:space="preserve"><value>En préparation</value></data>
   <data name="status.ready" xml:space="preserve"><value>Prêtes</value></data>
+  <data name="stock.exportCsv" xml:space="preserve"><value>Exporter le stock faible (CSV)</value></data>
   <data name="stock.filter.all" xml:space="preserve"><value>Tous</value></data>
   <data name="stock.filters" xml:space="preserve"><value>Filtrer par état du stock</value></data>
   <data name="stock.in" xml:space="preserve"><value>En stock</value></data>
@@ -189,6 +238,16 @@
   <data name="stock.summary.n" xml:space="preserve"><value>{0} produits</value></data>
   <data name="stock.title" xml:space="preserve"><value>Stock du magasin</value></data>
   <data name="time.yesterday" xml:space="preserve"><value>hier</value></data>
+  <data name="transfer.confirm" xml:space="preserve"><value>Confirmer l'envoi</value></data>
+  <data name="transfer.decline" xml:space="preserve"><value>Refuser ou annuler</value></data>
+  <data name="transfer.from" xml:space="preserve"><value>Demander au magasin</value></data>
+  <data name="transfer.incoming" xml:space="preserve"><value>Demandé : {0} × {1} de {2}</value></data>
+  <data name="transfer.managerOnly" xml:space="preserve"><value>Les transferts sont demandés et confirmés par les gérants.</value></data>
+  <data name="transfer.outgoing" xml:space="preserve"><value>À envoyer : {0} × {1} vers {2}</value></data>
+  <data name="transfer.pending" xml:space="preserve"><value>Transferts en attente</value></data>
+  <data name="transfer.quantity" xml:space="preserve"><value>Quantité</value></data>
+  <data name="transfer.request" xml:space="preserve"><value>Demander le transfert</value></data>
+  <data name="transfer.title" xml:space="preserve"><value>Transferts entre magasins</value></data>
   <data name="user.line" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
   <data name="user.noStore" xml:space="preserve"><value>Aucun magasin</value></data>
   <data name="view.grid" xml:space="preserve"><value>Grille</value></data>

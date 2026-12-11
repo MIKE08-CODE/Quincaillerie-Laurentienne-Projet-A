@@ -119,6 +119,36 @@ public sealed class StaffApiClient(HttpClient http)
         ProtectedAsync<object>(HttpMethod.Post, "staff/inventory/receive",
             new { storeId, lines = lines.Select(line => new { line.ProductId, line.Quantity }), reference });
 
+    // Opérations L3 (A-INV-03, 04, 06, 07; A-PCK-04) ---------------------------------------------
+    public Task<StockAdjustment> AdjustAsync(Guid storeId, Guid productId, int quantity, string reason, string note) =>
+        ProtectedAsync<StockAdjustment>(HttpMethod.Post, "staff/inventory/adjustments",
+            new { storeId, productId, quantity, reason, note });
+    public Task<Page<StockAdjustment>> AdjustmentsAsync(Guid storeId, string status) =>
+        ProtectedAsync<Page<StockAdjustment>>(HttpMethod.Get,
+            $"staff/inventory/adjustments?store_id={storeId}&status={Uri.EscapeDataString(status)}&size=50");
+    public Task<StockAdjustment> DecideAdjustmentAsync(Guid adjustmentId, bool approve) =>
+        ProtectedAsync<StockAdjustment>(HttpMethod.Post,
+            $"staff/inventory/adjustments/{adjustmentId}/{(approve ? "approve" : "reject")}");
+    public Task<StockTransfer> RequestTransferAsync(Guid fromStoreId, Guid toStoreId, Guid productId, int quantity) =>
+        ProtectedAsync<StockTransfer>(HttpMethod.Post, "staff/inventory/transfers",
+            new { fromStoreId, toStoreId, productId, quantity });
+    public Task<Page<StockTransfer>> TransfersAsync(Guid storeId) =>
+        ProtectedAsync<Page<StockTransfer>>(HttpMethod.Get,
+            $"staff/inventory/transfers?store_id={storeId}&status=pending&size=50");
+    public Task<StockTransfer> DecideTransferAsync(Guid transferId, string decision) =>
+        ProtectedAsync<StockTransfer>(HttpMethod.Post, $"staff/inventory/transfers/{transferId}/{decision}");
+    public Task<OrderReturnResult> ReturnAsync(Guid storeId, string orderNumber, Guid productId, int quantity,
+        bool resellable, string reason) =>
+        ProtectedAsync<OrderReturnResult>(HttpMethod.Post, "staff/returns",
+            new { storeId, orderNumber, reason, lines = new[] { new { productId, quantity, resellable } } });
+    public Task<StaleOrder[]> StaleOrdersAsync(Guid storeId) =>
+        ProtectedAsync<StaleOrder[]>(HttpMethod.Get, $"staff/orders/stale?store_id={storeId}");
+    public Task<StaffOrder> CancelOrderAsync(Guid orderId) =>
+        ProtectedAsync<StaffOrder>(HttpMethod.Post, $"staff/orders/{orderId}/cancel");
+    /// <summary>CSV du stock faible (A-INV-04), tel que produit par l'API (UTF-8 avec BOM).</summary>
+    public Task<string> LowStockCsvAsync(Guid storeId) =>
+        ProtectedAsync<string>(HttpMethod.Get, $"staff/inventory/low-stock.csv?store_id={storeId}");
+
     private void Accept(Tokens tokens)
     {
         // Un jeton limité n'ouvre jamais le poste : la MFA doit d'abord être activée (A-AUTH-06).
@@ -184,6 +214,8 @@ public sealed class StaffApiClient(HttpClient http)
 
             if ((int)response.StatusCode == 204)
                 return default!;
+            if (typeof(T) == typeof(string))
+                return (T)(object)await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             return await response.Content.ReadFromJsonAsync<T>(Json).ConfigureAwait(false)
                 ?? throw new ApiException((int)response.StatusCode, "empty_response", Loc.T("api.empty"));
         }
