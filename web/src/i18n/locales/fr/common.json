@@ -67,7 +67,6 @@
     "count_other": "{{count}} produits",
     "empty": "Aucun produit dans cette catégorie.",
     "bandTitle": "Tout pour vos projets, près de chez vous.",
-    "filters": "Filtres",
     "showFilters": "Afficher les filtres",
     "hideFilters": "Masquer les filtres",
     "reset": "Réinitialiser",
@@ -85,7 +84,16 @@
     "expand": "Afficher les sous-catégories de {{name}}",
     "collapse": "Masquer les sous-catégories de {{name}}",
     "showResults_one": "Voir {{count}} produit",
-    "showResults_other": "Voir les {{count}} produits"
+    "showResults_other": "Voir les {{count}} produits",
+    "filterRange": {
+      "price": "Prix ($)",
+      "min": "Minimum",
+      "max": "Maximum",
+      "store": "Disponible au magasin",
+      "anyStore": "Tous les magasins",
+      "invalidRange": "Le minimum dépasse le maximum."
+    },
+    "filters": "Filtres"
   },
   "pagination": {
     "label": "Pagination",
@@ -325,7 +333,8 @@
       "users": "Utilisateurs et rôles",
       "audit": "Journal d'audit",
       "knowledge": "Base de connaissances",
-      "soon": "Bientôt"
+      "soon": "Bientôt",
+      "reviews": "Avis des clients"
     },
     "pricePreview": "Affiché : {{price}}",
     "priceHint": "En dollars, par exemple 129,99",
@@ -544,7 +553,10 @@
       "preparing": "En cours",
       "ready_for_pickup": "Prête au comptoir",
       "picked_up": "Remise"
-    }
+    },
+    "cancel": "Annuler la commande",
+    "cancelConfirm": "Annuler cette commande? Le paiement sera remboursé et les articles remis en vente.",
+    "cancelled": "Commande annulée et remboursée."
   },
   "profile": {
     "title": "Profil client",
@@ -729,5 +741,111 @@
     "text": "Ce site utilise un seul témoin essentiel, pour garder votre session ouverte. Aucun témoin de mesure d'audience ni de publicité.",
     "more": "Lire la politique de confidentialité",
     "ok": "J'ai compris"
+  },
+  "staff": {
+    "title": "Personnel",
+    "lead": "Comptes, rôles et magasins du personnel. Un compte désactivé est conservé avec son historique.",
+    "search": "Rechercher (courriel, prénom, nom)",
+    "empty": "Aucun compte ne correspond.",
+    "create": "Nouveau compte du personnel",
+    "createSubmit": "Créer et envoyer l'invitation",
+    "invited": "Compte créé : un lien pour définir le mot de passe a été envoyé.",
+    "role": "Rôle",
+    "stores": "Magasins",
+    "mfaOn": "Activée",
+    "mfaOff": "À configurer",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "invite": "Renvoyer l'invitation",
+    "columns": {
+      "person": "Personne",
+      "state": "État",
+      "actions": "Actions"
+    },
+    "errors": {
+      "email_taken": "Un compte utilise déjà ce courriel.",
+      "store_required": "Un commis ou un gérant doit être affecté à au moins un magasin.",
+      "cannot_deactivate_self": "Vous ne pouvez pas désactiver votre propre compte.",
+      "cannot_change_own_role": "Vous ne pouvez pas changer votre propre rôle.",
+      "staff_inactive": "Réactivez d'abord ce compte.",
+      "validation_error": "Vérifiez les champs du formulaire."
+    }
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "lead": "Qui a modifié des prix, des rôles, des comptes ou du stock, et quand.",
+    "action": "Action",
+    "all": "Toutes les actions",
+    "since": "Depuis le",
+    "empty": "Aucun événement pour ces filtres.",
+    "when": "Date",
+    "who": "Auteur",
+    "target": "Cible",
+    "details": "Détails",
+    "system": "Système",
+    "actions": {
+      "price_changed": "Prix modifié",
+      "product_updated": "Produit modifié",
+      "staff_created": "Compte créé",
+      "role_changed": "Rôle modifié",
+      "stores_changed": "Magasins modifiés",
+      "staff_deactivated": "Compte désactivé",
+      "staff_reactivated": "Compte réactivé",
+      "stock_adjusted": "Ajustement de stock",
+      "adjustment_decided": "Ajustement refusé",
+      "transfer_decided": "Transfert traité",
+      "return_recorded": "Retour enregistré"
+    },
+    "targets": {
+      "product": "Produit",
+      "user": "Compte",
+      "inventory": "Stock",
+      "order": "Commande"
+    }
+  },
+  "reviews": {
+    "title": "Avis des clients",
+    "none": "Aucun avis publié pour l'instant.",
+    "average": "{{rating}} sur 5 · {{count}} avis",
+    "ratingLabel": "{{rating}} étoiles sur 5",
+    "write": "Donner mon avis",
+    "rating": "Note",
+    "reviewTitle": "Titre",
+    "body": "Votre avis",
+    "submit": "Envoyer mon avis",
+    "pending": "Merci! Votre avis sera publié après vérification.",
+    "onlyBuyers": "Seuls les clients ayant récupéré ce produit peuvent donner leur avis.",
+    "moderation": "Modération des avis",
+    "moderationLead": "Les avis ne sont publiés qu'après votre approbation.",
+    "status": "Statut",
+    "states": {
+      "pending": "À modérer",
+      "approved": "Publiés",
+      "rejected": "Refusés"
+    },
+    "queueEmpty": "Aucun avis dans cette liste.",
+    "approve": "Publier",
+    "reject": "Refuser",
+    "errors": {
+      "purchase_required": "Seuls les clients ayant récupéré ce produit peuvent donner leur avis.",
+      "review_exists": "Vous avez déjà donné votre avis sur ce produit."
+    },
+    "related": "Souvent achetés ensemble"
+  },
+  "privacyRights": {
+    "title": "Mes données personnelles",
+    "lead": "Loi 25 : vous pouvez obtenir une copie de vos renseignements ou supprimer votre compte.",
+    "export": "Télécharger mes données (JSON)",
+    "exported": "Fichier téléchargé.",
+    "delete": "Supprimer mon compte",
+    "deleteLead": "Suppression définitive : vos renseignements sont effacés; vos commandes sont conservées sans nom pour la comptabilité.",
+    "password": "Mot de passe actuel",
+    "confirm": "Je comprends que la suppression est définitive.",
+    "deleteSubmit": "Supprimer définitivement",
+    "errors": {
+      "invalid_password": "Mot de passe incorrect.",
+      "open_orders": "Une commande payée est en cours : récupérez-la ou annulez-la d'abord.",
+      "client_only": "Un compte du personnel est désactivé par un administrateur."
+    }
   }
 }

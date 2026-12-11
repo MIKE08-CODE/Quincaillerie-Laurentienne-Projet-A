@@ -8,6 +8,7 @@ import { askAdvisor } from "../components/ChatWidget";
 import { Icon } from "../components/Icon";
 import { ProductImage } from "../components/ProductImage";
 import { Empty, ErrorMessage, Loading } from "../components/StatusMessage";
+import { ProductReviews } from "../components/ProductReviews";
 import { useApi } from "../hooks/useApi";
 import { useReload } from "../hooks/useReload";
 import { currentLanguage } from "../i18n";
@@ -354,6 +355,7 @@ export function ProductPage() {
           </aside>
         </div>
       </article>
+      <ProductReviews productId={id} />
     </div>
   );
 }

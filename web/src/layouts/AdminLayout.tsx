@@ -6,12 +6,12 @@ import { Icon } from "../components/Icon";
 import { LogoMark } from "../components/Logo";
 
 /** Sections prévues par la maquette mais pas encore construites : visibles, non cliquables. */
-const UPCOMING = [
-  "catalog",
-  "promotions",
-  "users",
-  "audit",
-  "knowledge",
+const UPCOMING = ["catalog", "promotions", "knowledge"] as const;
+
+const SECTIONS = [
+  ["/admin/personnel", "users"],
+  ["/admin/audit", "audit"],
+  ["/admin/avis", "reviews"],
 ] as const;
 
 /** Gabarit de l'administration : navigation latérale (maquette « Tableau de bord admin »). */
@@ -32,6 +32,11 @@ export function AdminLayout() {
           <NavLink to="/admin/produits" className="admin-nav__link">
             {t("admin.nav.products")}
           </NavLink>
+          {SECTIONS.map(([path, key]) => (
+            <NavLink key={key} to={path} className="admin-nav__link">
+              {t(`admin.nav.${key}`)}
+            </NavLink>
+          ))}
           {UPCOMING.map((key) => (
             <span
               key={key}

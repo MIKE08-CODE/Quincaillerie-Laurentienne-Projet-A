@@ -6,7 +6,10 @@ import { AuthLayout } from "../layouts/AuthLayout";
 import { CheckoutLayout } from "../layouts/CheckoutLayout";
 import { MainLayout } from "../layouts/MainLayout";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
+import { AdminAuditPage } from "../pages/admin/AdminAuditPage";
 import { AdminProductsPage } from "../pages/admin/AdminProductsPage";
+import { AdminReviewsPage } from "../pages/admin/AdminReviewsPage";
+import { AdminStaffPage } from "../pages/admin/AdminStaffPage";
 import { AccountPage } from "../pages/auth/AccountPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { MfaSetupPage } from "../pages/auth/MfaSetupPage";
@@ -72,6 +75,9 @@ export function AppRoutes() {
               <Route element={<AdminLayout />}>
                 <Route path="admin" element={<AdminDashboardPage />} />
                 <Route path="admin/produits" element={<AdminProductsPage />} />
+                <Route path="admin/personnel" element={<AdminStaffPage />} />
+                <Route path="admin/audit" element={<AdminAuditPage />} />
+                <Route path="admin/avis" element={<AdminReviewsPage />} />
               </Route>
             </Routes>
           </ShopUiProvider>
