@@ -21,6 +21,7 @@ export const en: Messages = {
     home: "Home",
     cart: "Cart",
     orders: "Orders",
+    advisor: "Advisor",
   },
   language: {
     switchTo: "FR",
@@ -92,6 +93,11 @@ export const en: Messages = {
     added: "Added to cart",
     loadError: "Unable to load this product.",
     noImage: "Image not available",
+    reviews: "Customer reviews",
+    noReviews: "No published review yet.",
+    reviewAverage: (rating: number, count: number) =>
+      `${rating.toFixed(1)} out of 5 · ${count} reviews`,
+    related: "Frequently bought together",
   },
   store: {
     title: "Pickup store",
@@ -176,6 +182,10 @@ export const en: Messages = {
     loadError: "Unable to load your orders.",
     previous: "Previous",
     next: "Next",
+    cancel: "Cancel order",
+    cancelTitle: "Cancel this order?",
+    cancelBody: "The payment will be refunded and the items released.",
+    cancelled: "Order cancelled and refunded.",
   },
   pickup: {
     offline: "Available offline",
@@ -267,6 +277,7 @@ export const en: Messages = {
     emailTooLong: "This email address is too long.",
     otp: "The code has exactly 6 digits.",
     consent: "You must accept the privacy policy to create an account.",
+    question: "Ask a question of 1,000 characters maximum.",
   },
   profile: {
     title: "My account",
@@ -283,5 +294,37 @@ export const en: Messages = {
     privacy: "Privacy",
     privacyText:
       "Your information is used only to manage your account and orders (Law 25).",
+    rightsTitle: "My data (Law 25)",
+    exportData: "Get a copy of my data",
+    deleteAccount: "Delete my account",
+    deleteBody:
+      "Permanent deletion: your information is erased; your orders are kept without your name for accounting.",
+    currentPassword: "Current password",
+    confirmDelete: "I understand that deletion is permanent.",
+    deleteSubmit: "Delete permanently",
+    deleteErrors: {
+      invalid_password: "Incorrect password.",
+      open_orders:
+        "A paid order is in progress: pick it up or cancel it first.",
+    } as Record<string, string>,
+  },
+  advisor: {
+    title: "Laurentian Advisor",
+    lead: "Ask about our products, pickup, returns or your projects.",
+    placeholder: "Your question",
+    send: "Send",
+    thinking: "The Advisor is writing a reply…",
+    sources: "Sources",
+    helpful: "Helpful answer",
+    notHelpful: "Not helpful",
+    thanks: "Thanks for your feedback.",
+    suggestions: [
+      "Which drill for concrete?",
+      "How does pickup work?",
+      "What is the return policy?",
+    ],
+    disclaimer:
+      "Answers are based on the store’s documentation. Check the manufacturer’s safety instructions.",
+    error: "The Advisor is temporarily unavailable.",
   },
 };
