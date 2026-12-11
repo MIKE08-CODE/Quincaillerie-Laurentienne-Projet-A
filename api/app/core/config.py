@@ -115,6 +115,11 @@ class Settings(BaseSettings):
     stripe_webhook_secret: SecretStr | None = None
     stripe_publishable_key: str = ""
 
+    # --- Connexion avec Google (A-AUTH-08) : désactivée tant que ces trois valeurs sont absentes ---
+    google_client_id: str = ""
+    google_client_secret: SecretStr | None = None
+    google_redirect_uri: str = ""  # p. ex. https://<api>/api/v1/auth/google/callback
+
     rag_top_k: int = Field(default=5, ge=1, le=20)  # nombre de fragments récupérés (§7.1, étape 3)
     # Génération (§7.1, étape 4) : modèle de clavardage OpenAI, et similarité cosinus minimale d'un passage
     # pour qu'il serve de contexte (en dessous : « je ne sais pas » plutôt qu'une invention).
