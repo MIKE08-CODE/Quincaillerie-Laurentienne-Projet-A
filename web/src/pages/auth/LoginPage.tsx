@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import { GoogleError, GoogleSignIn } from "../../components/GoogleSignIn";
+
 import { authApi, isMfaChallenge } from "../../api/auth";
 import { useAuth } from "../../auth/AuthContext";
 import {
@@ -149,6 +151,8 @@ export function LoginPage() {
           {t("auth.login.submit")}
         </button>
       </form>
+      <GoogleError code={params.get("google")} />
+      <GoogleSignIn returnPath={destination ?? "/compte"} />
     </>
   );
 }

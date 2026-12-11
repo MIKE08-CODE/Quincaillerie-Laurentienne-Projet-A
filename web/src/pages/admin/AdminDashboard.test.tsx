@@ -306,12 +306,20 @@ describe("Tableau de bord administrateur", () => {
       "href",
       "/admin/produits",
     );
+    // Promotions, codes et documents sont livrés (outils L3) ; seule la gestion des catégories reste à venir.
+    expect(
+      within(nav).getByRole("link", {
+        name: "Import, promotions et documents",
+      }),
+    ).toHaveAttribute("href", "/admin/outils");
     const upcoming = within(nav)
-      .getByText("Promotions")
+      .getByText("Catégories et marques")
       .closest("[aria-disabled]");
     expect(upcoming).toHaveAttribute("aria-disabled", "true");
     expect(upcoming).toHaveTextContent("Bientôt");
-    expect(within(nav).queryByRole("link", { name: /Promotions/ })).toBeNull();
+    expect(
+      within(nav).queryByRole("link", { name: /Catégories et marques/ }),
+    ).toBeNull();
   });
 
   it("signale une période sans ventes", async () => {

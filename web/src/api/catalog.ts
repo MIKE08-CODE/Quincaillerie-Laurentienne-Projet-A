@@ -70,6 +70,9 @@ export interface ProductQuery {
   lang?: Lang;
   category_id?: string;
   brand_id?: string;
+  min_price_cents?: number;
+  max_price_cents?: number;
+  store_id?: string;
 }
 
 export const MAX_PAGE_SIZE = 50;

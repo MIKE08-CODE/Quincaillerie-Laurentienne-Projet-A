@@ -67,7 +67,6 @@
     "count_other": "{{count}} products",
     "empty": "No products in this category.",
     "bandTitle": "Everything for your projects, close to home.",
-    "filters": "Filters",
     "showFilters": "Show filters",
     "hideFilters": "Hide filters",
     "reset": "Reset",
@@ -85,7 +84,16 @@
     "expand": "Show subcategories of {{name}}",
     "collapse": "Hide subcategories of {{name}}",
     "showResults_one": "Show {{count}} product",
-    "showResults_other": "Show {{count}} products"
+    "showResults_other": "Show {{count}} products",
+    "filterRange": {
+      "price": "Price ($)",
+      "min": "Minimum",
+      "max": "Maximum",
+      "store": "Available at store",
+      "anyStore": "All stores",
+      "invalidRange": "Minimum is above maximum."
+    },
+    "filters": "Filters"
   },
   "pagination": {
     "label": "Pagination",
@@ -263,7 +271,19 @@
     },
     "show": "Show",
     "hide": "Hide",
-    "backToLogin": "Back to sign in"
+    "backToLogin": "Back to sign in",
+    "google": {
+      "button": "Continue with Google",
+      "consent": "I accept the privacy policy (required to create an account).",
+      "errors": {
+        "generic": "Google sign-in failed. Try again or use your password.",
+        "google_cancelled": "Google sign-in cancelled.",
+        "privacy_consent_required": "Accept the privacy policy to create your account.",
+        "staff_password_required": "Staff sign in with their password and MFA.",
+        "google_email_unverified": "Your Google email is not verified.",
+        "google_unavailable": "Google sign-in is not available right now."
+      }
+    }
   },
   "admin": {
     "title": "Catalogue administration",
@@ -325,7 +345,9 @@
       "users": "Users and roles",
       "audit": "Audit log",
       "knowledge": "Knowledge base",
-      "soon": "Soon"
+      "soon": "Soon",
+      "reviews": "Customer reviews",
+      "tools": "Import, promotions and documents"
     },
     "pricePreview": "Shown as: {{price}}",
     "priceHint": "In dollars, for example 129.99",
@@ -544,7 +566,10 @@
       "preparing": "In progress",
       "ready_for_pickup": "Ready at the counter",
       "picked_up": "Handed over"
-    }
+    },
+    "cancel": "Cancel order",
+    "cancelConfirm": "Cancel this order? The payment will be refunded and the items released.",
+    "cancelled": "Order cancelled and refunded."
   },
   "profile": {
     "title": "Customer profile",
@@ -729,5 +754,149 @@
     "text": "This site uses a single essential cookie to keep you signed in. No analytics or advertising cookies.",
     "more": "Read the privacy policy",
     "ok": "Got it"
+  },
+  "staff": {
+    "title": "Staff",
+    "lead": "Staff accounts, roles and stores. A deactivated account is kept with its history.",
+    "search": "Search (email, first or last name)",
+    "empty": "No matching account.",
+    "create": "New staff account",
+    "createSubmit": "Create and send invitation",
+    "invited": "Account created: a link to set the password was sent.",
+    "role": "Role",
+    "stores": "Stores",
+    "mfaOn": "Enabled",
+    "mfaOff": "To set up",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "invite": "Resend invitation",
+    "columns": {
+      "person": "Person",
+      "state": "Status",
+      "actions": "Actions"
+    },
+    "errors": {
+      "email_taken": "An account already uses this email.",
+      "store_required": "A clerk or manager must be assigned to at least one store.",
+      "cannot_deactivate_self": "You cannot deactivate your own account.",
+      "cannot_change_own_role": "You cannot change your own role.",
+      "staff_inactive": "Reactivate this account first.",
+      "validation_error": "Check the form fields."
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "lead": "Who changed prices, roles, accounts or stock, and when.",
+    "action": "Action",
+    "all": "All actions",
+    "since": "Since",
+    "empty": "No event for these filters.",
+    "when": "Date",
+    "who": "Author",
+    "target": "Target",
+    "details": "Details",
+    "system": "System",
+    "actions": {
+      "price_changed": "Price changed",
+      "product_updated": "Product updated",
+      "staff_created": "Account created",
+      "role_changed": "Role changed",
+      "stores_changed": "Stores changed",
+      "staff_deactivated": "Account deactivated",
+      "staff_reactivated": "Account reactivated",
+      "stock_adjusted": "Stock adjustment",
+      "adjustment_decided": "Adjustment rejected",
+      "transfer_decided": "Transfer processed",
+      "return_recorded": "Return recorded"
+    },
+    "targets": {
+      "product": "Product",
+      "user": "Account",
+      "inventory": "Stock",
+      "order": "Order"
+    }
+  },
+  "reviews": {
+    "title": "Customer reviews",
+    "none": "No published review yet.",
+    "average": "{{rating}} out of 5 · {{count}} reviews",
+    "ratingLabel": "{{rating}} out of 5 stars",
+    "write": "Write a review",
+    "rating": "Rating",
+    "reviewTitle": "Title",
+    "body": "Your review",
+    "submit": "Send my review",
+    "pending": "Thank you! Your review will be published after moderation.",
+    "onlyBuyers": "Only customers who picked up this product can review it.",
+    "moderation": "Review moderation",
+    "moderationLead": "Reviews are published only after your approval.",
+    "status": "Status",
+    "states": {
+      "pending": "To moderate",
+      "approved": "Published",
+      "rejected": "Rejected"
+    },
+    "queueEmpty": "No review in this list.",
+    "approve": "Publish",
+    "reject": "Reject",
+    "errors": {
+      "purchase_required": "Only customers who picked up this product can review it.",
+      "review_exists": "You already reviewed this product."
+    },
+    "related": "Frequently bought together"
+  },
+  "privacyRights": {
+    "title": "My personal data",
+    "lead": "Quebec Law 25: you can get a copy of your information or delete your account.",
+    "export": "Download my data (JSON)",
+    "exported": "File downloaded.",
+    "delete": "Delete my account",
+    "deleteLead": "Permanent deletion: your information is erased; your orders are kept without your name for accounting.",
+    "password": "Current password",
+    "confirm": "I understand that deletion is permanent.",
+    "deleteSubmit": "Delete permanently",
+    "errors": {
+      "invalid_password": "Incorrect password.",
+      "open_orders": "A paid order is in progress: pick it up or cancel it first.",
+      "client_only": "Staff accounts are deactivated by an administrator."
+    }
+  },
+  "tools": {
+    "title": "Administration tools",
+    "import": {
+      "title": "Import products (CSV)",
+      "lead": "Columns: sku;name_fr;name_en;price, then brand;category;description_fr;description_en;active. Check first: nothing is written while an error remains.",
+      "file": "CSV file",
+      "check": "Check file",
+      "run": "Import",
+      "checked": "Check: {{created}} to create, {{updated}} to update, {{errors}} error(s).",
+      "done": "Import done: {{created}} created, {{updated}} updated.",
+      "line": "Line {{line}}"
+    },
+    "promo": {
+      "title": "Promo codes",
+      "code": "Code",
+      "percent": "Discount (%)",
+      "maxUses": "Maximum uses",
+      "days": "Duration (days)",
+      "create": "Create code",
+      "usage": "{{used}} / {{max}} uses",
+      "deactivate": "Deactivate"
+    },
+    "rag": {
+      "title": "Assistant documents",
+      "lead": "Markdown with a header (title, language, category, version, date, status). With Gemini, only documents marked \"status: valide\" and free of sensitive data are accepted.",
+      "chunks_one": "{{count}} chunk",
+      "chunks_other": "{{count}} chunks",
+      "remove": "Remove",
+      "path": "Path (category/name-en.md)",
+      "markdown": "Markdown content",
+      "save": "Save and index",
+      "outcome": {
+        "added": "Document added and indexed.",
+        "updated": "Document updated.",
+        "unchanged": "No change."
+      }
+    }
   }
 }

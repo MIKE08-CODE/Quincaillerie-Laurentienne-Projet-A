@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { ApiError } from "../../api/client";
+import { cancelOrder } from "../../api/l3";
 import {
   getOrder,
   getPickupQr,
@@ -211,6 +212,50 @@ function PickupQrPanel({
   );
 }
 
+/** Annulation avant la préparation (A-ORD-09) : remboursement Stripe et stock libéré par l'API. */
+function CancelOrder({
+  token,
+  orderId,
+  onDone,
+}: {
+  token: string;
+  orderId: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<unknown>(null);
+  const cancel = () => {
+    if (!window.confirm(t("orders.cancelConfirm"))) return;
+    setBusy(true);
+    cancelOrder(token, orderId)
+      .then(onDone, setFailed)
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="stack">
+      <button
+        type="button"
+        className="button button--danger"
+        disabled={busy}
+        onClick={cancel}
+      >
+        {t("orders.cancel")}
+      </button>
+      {failed ? (
+        <p className="notice notice--error" role="alert">
+          {errorText(
+            t,
+            failed instanceof ApiError
+              ? failed
+              : new ApiError(0, "unknown", ""),
+          )}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function OrderPage() {
   const { t, i18n } = useTranslation();
   const { id = "" } = useParams();
@@ -294,6 +339,9 @@ export function OrderPage() {
         </div>
         <StatusBadge status={order.status} />
       </div>
+      {order.status === "paid" && (
+        <CancelOrder token={token} orderId={order.id} onDone={reload} />
+      )}
 
       <div className="order">
         <div className="checkout__steps">

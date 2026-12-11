@@ -4,13 +4,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { Icon } from "../../components/Icon";
 import { Empty, Loading } from "../../components/StatusMessage";
+import { PrivacyRights } from "./PrivacyRights";
 import { ProfileForm } from "./ProfileForm";
 import { Breadcrumb } from "../../components/Breadcrumb";
 
 /** Mon compte : identité, accès aux commandes ou à l'administration, profil (A-PRV-01). */
 export function AccountPage() {
   const { t } = useTranslation();
-  const { user, ready, signOut } = useAuth();
+  const { user, token, ready, signOut } = useAuth();
   const navigate = useNavigate();
 
   if (!ready)
@@ -98,7 +99,10 @@ export function AccountPage() {
         </aside>
         <section className="panel panel--pad">
           {user.role === "client" ? (
-            <ProfileForm key={user.id} user={user} />
+            <>
+              <ProfileForm key={user.id} user={user} />
+              {token && <PrivacyRights token={token} />}
+            </>
           ) : (
             <>
               <h2>{t("auth.account.staffTitle")}</h2>
