@@ -1,9 +1,14 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { authApi, takeTokenFromHash } from "../../api/auth";
+import { Icon } from "../../components/Icon";
+import { Loading } from "../../components/StatusMessage";
+import { validateEmail } from "../../validation/rules";
+import { useForm } from "../../validation/useForm";
 import { AuthError } from "./AuthError";
+import { TextField } from "./AuthParts";
 
 type State = "verifying" | "verified" | "failed" | "missing";
 
@@ -12,7 +17,7 @@ export function VerifyEmailPage() {
   const { t } = useTranslation();
   const [state, setState] = useState<State>("verifying");
   const [error, setError] = useState<unknown>(null);
-  const [email, setEmail] = useState("");
+  const form = useForm({ email: "" }, { email: validateEmail });
   const [resent, setResent] = useState(false);
   const started = useRef(false); // un jeton est à usage unique : un seul envoi, même en StrictMode
 
@@ -36,55 +41,64 @@ export function VerifyEmailPage() {
       });
   }, []);
 
-  async function resend(event: FormEvent) {
-    event.preventDefault();
+  const resend = form.handleSubmit(async ({ email }) => {
     try {
       await authApi.resendVerification(email.trim());
       setResent(true);
     } catch (err) {
       setError(err);
     }
-  }
+  });
 
   return (
-    <section className="auth">
+    <>
       <h1>{t("auth.verify.title")}</h1>
-      {state === "verifying" && (
-        <p role="status">{t("auth.verify.verifying")}</p>
-      )}
+      {state === "verifying" && <Loading label={t("auth.verify.verifying")} />}
       {state === "verified" && (
-        <p role="status">
-          {t("auth.verify.verified")}{" "}
-          <Link to="/connexion">{t("auth.login.title")}</Link>
-        </p>
+        <div className="notice notice--ok auth-done" role="status">
+          <Icon name="check" />
+          <div className="notice__body">
+            <p>{t("auth.verify.verified")}</p>
+            <Link to="/connexion" className="button button--sm">
+              {t("auth.login.submit")}
+            </Link>
+          </div>
+        </div>
       )}
       {(state === "failed" || state === "missing") && (
-        <>
+        <div className="form">
           {state === "failed" ? (
             <AuthError error={error} />
           ) : (
-            <p role="alert">{t("auth.verify.missing")}</p>
+            <div className="notice notice--error" role="alert">
+              <Icon name="alert" />
+              <p>{t("auth.verify.missing")}</p>
+            </div>
           )}
           {resent ? (
-            <p role="status">{t("auth.verify.resent")}</p>
+            <div className="notice notice--ok" role="status">
+              <Icon name="check" />
+              <p>{t("auth.verify.resent")}</p>
+            </div>
           ) : (
-            <form className="form" onSubmit={resend}>
-              <label className="field">
-                <span>{t("auth.fields.email")}</span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <button type="submit" className="button">
+            <form className="form" noValidate onSubmit={resend}>
+              <TextField
+                label={t("auth.fields.email")}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                autoCapitalize="none"
+                required
+                {...form.text("email")}
+              />
+              <button type="submit" className="button button--lg button--block">
                 {t("auth.verify.resend")}
               </button>
             </form>
           )}
-        </>
+        </div>
       )}
-    </section>
+    </>
   );
 }
