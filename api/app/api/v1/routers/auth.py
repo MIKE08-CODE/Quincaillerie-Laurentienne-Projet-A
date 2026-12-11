@@ -8,12 +8,14 @@ Les docstrings des routes sont affichées dans Swagger (/docs) : elles s'adresse
 du web, du mobile et du bureau qui consomment l'API.
 """
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Query, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import Principal, get_current_user, get_principal
 from app.core import rate_limit
 from app.core.config import get_settings
+from app.core.errors import AppError
 from app.core.rate_limit import limiter
 from app.db.session import get_db
 from app.models import User
@@ -34,7 +36,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
-from app.services import auth_service, mfa_service, profile_service
+from app.services import auth_service, google_auth, mfa_service, profile_service
 
 router = APIRouter(prefix="/auth", tags=["authentification"])
 
@@ -484,3 +486,64 @@ def mfa_verify(
     """
     session = mfa_service.verify_challenge(db, body.mfa_token, body.code)
     return _token_response(response, session, native=body.client == "native")
+
+
+# ---------------------------------------------------------------------------
+# Connexion avec Google (A-AUTH-08) : clients seulement
+# ---------------------------------------------------------------------------
+GOOGLE_FLOW_COOKIE = "ql_google_flow"
+
+
+@router.get("/google/start", summary="Se connecter avec Google (redirection)", status_code=302)
+@limiter.limit(rate_limit.LOGIN_LIMIT)
+def google_start(
+    request: Request,
+    accept_privacy_policy: bool = Query(False, description="Obligatoire pour CRÉER un compte (Loi 25)."),
+    return_path: str | None = Query(None, alias="retour", max_length=200),
+) -> RedirectResponse:
+    """Redirige vers Google (code d'autorisation + PKCE, state, nonce). 503 si la fonction n'est pas
+    configurée (`google_unavailable`)."""
+    url, flow = google_auth.start(accept_privacy_policy=accept_privacy_policy, return_path=return_path)
+    response = RedirectResponse(url, status_code=302)
+    response.set_cookie(
+        GOOGLE_FLOW_COOKIE,
+        flow,
+        max_age=int(google_auth.FLOW_TTL.total_seconds()),
+        path="/api/v1/auth/google",
+        httponly=True,
+        secure=True,
+        samesite="lax",  # le retour de Google est une navigation de premier niveau
+    )
+    return response
+
+
+@router.get("/google/callback", summary="Retour de Google", status_code=302)
+@limiter.limit(rate_limit.LOGIN_LIMIT)
+def google_callback(
+    request: Request,
+    code: str | None = Query(None, max_length=2048),
+    state: str = Query("", max_length=200),
+    error: str | None = Query(None, max_length=100),
+    flow: str | None = Cookie(None, alias=GOOGLE_FLOW_COOKIE),
+    db: Session = Depends(get_db),
+) -> RedirectResponse:
+    """Vérifie la réponse de Google, ouvre la session (témoin de rafraîchissement) et renvoie vers le site.
+    En cas d'échec : retour à la page de connexion avec `?google=<code>`, sans détail sensible."""
+    web = get_settings().web_base_url.rstrip("/")
+    try:
+        if error or not code:
+            raise google_auth.GoogleAuthError("google_cancelled", "Connexion Google annulée.")
+        user, return_path = google_auth.finish(db, code=code, state=state, cookie=flow)
+        auth_service.reset_failed_attempts(user)
+        user.last_login_at = auth_service._now()  # noqa: SLF001 — même horloge que la connexion
+        session = auth_service.open_session(db, user, mfa_verified=False)
+        db.commit()
+    except AppError as failure:
+        db.rollback()
+        response = RedirectResponse(f"{web}/connexion?google={failure.code}", status_code=302)
+        response.delete_cookie(GOOGLE_FLOW_COOKIE, path="/api/v1/auth/google")
+        return response
+    response = RedirectResponse(f"{web}{return_path}", status_code=302)
+    _set_refresh_cookie(response, session.refresh_token, session.refresh_expires_in)
+    response.delete_cookie(GOOGLE_FLOW_COOKIE, path="/api/v1/auth/google")
+    return response
