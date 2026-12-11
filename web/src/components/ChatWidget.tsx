@@ -19,8 +19,17 @@ import {
   sendFeedback,
 } from "../api/chat";
 import { ApiError } from "../api/client";
+import { Icon } from "./Icon";
 
 const STORAGE_KEY = "ql-chat";
+const ASK_EVENT = "ql:ask-advisor";
+
+/** Ouvre le conseiller et lui pose une question (p. ex. depuis la fiche produit). */
+export function askAdvisor(question: string): void {
+  window.dispatchEvent(
+    new CustomEvent<string>(ASK_EVENT, { detail: question }),
+  );
+}
 
 interface Entry {
   id: string;
@@ -81,17 +90,24 @@ export function ChatWidget() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const stateRef = useRef(state);
 
-  useEffect(() => save(state), [state]);
+  useEffect(() => {
+    stateRef.current = state;
+    save(state);
+  }, [state]);
   useEffect(() => {
     listRef.current?.lastElementChild?.scrollIntoView?.({ block: "end" });
-  }, [state.entries.length, open]);
+  }, [state.entries.length, open, pending]);
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
 
   const language: "fr" | "en" = i18n.language.startsWith("en") ? "en" : "fr";
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const text = question.trim();
+  async function ask(raw: string) {
+    const text = raw.trim();
     if (!text || pending) return;
     setError(null);
     setPending(true);
@@ -101,7 +117,11 @@ export function ChatWidget() {
       entries: [...s.entries, { id: nextId(), role: "user", text }],
     }));
     try {
-      const reply: ChatReply = await askAgent(text, language, state.sessionId);
+      const reply: ChatReply = await askAgent(
+        text,
+        language,
+        stateRef.current.sessionId,
+      );
       setState((s) => ({
         sessionId: reply.session_id,
         entries: [
@@ -121,6 +141,25 @@ export function ChatWidget() {
     } finally {
       setPending(false);
     }
+  }
+
+  const askRef = useRef(ask);
+  useEffect(() => {
+    askRef.current = ask;
+  });
+  useEffect(() => {
+    const onAsk = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      setOpen(true);
+      if (typeof text === "string") void askRef.current(text);
+    };
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void ask(question);
   }
 
   async function rate(entry: Entry, helpful: boolean) {
@@ -147,49 +186,73 @@ export function ChatWidget() {
     setError(null);
   }
 
+  const suggestions = [
+    t("chat.suggestions.returns"),
+    t("chat.suggestions.pickup"),
+    t("chat.suggestions.concrete"),
+  ];
+
   return (
-    <div className="chat">
+    <div className="advisor">
       {open && (
         <section
           id={panelId}
-          className="chat__panel"
+          className="advisor__panel"
           role="dialog"
           aria-label={t("chat.title")}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
+          }}
         >
-          <header className="chat__header">
-            <h2 className="chat__title">{t("chat.title")}</h2>
+          <header className="advisor__head">
+            <div>
+              <h2 className="advisor__title">{t("chat.title")}</h2>
+              <p className="advisor__subtitle">{t("chat.subtitle")}</p>
+            </div>
             <button
               type="button"
-              className="button button--ghost"
+              className="advisor__close"
+              aria-label={t("chat.closePanel")}
               onClick={() => setOpen(false)}
             >
-              {t("chat.close")}
+              <Icon name="close" />
             </button>
           </header>
-          <p className="chat__notice">{t("chat.privacy")}</p>
-          <ol className="chat__messages" ref={listRef} aria-live="polite">
+          <p className="advisor__notice">{t("chat.privacy")}</p>
+          <ol className="advisor__messages" ref={listRef} aria-live="polite">
             {state.entries.length === 0 && (
-              <li className="chat__intro">{t("chat.intro")}</li>
+              <li className="advisor__intro">
+                <p>{t("chat.intro")}</p>
+                <div className="advisor__suggestions">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className="chip"
+                      disabled={pending}
+                      onClick={() => void ask(s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </li>
             )}
             {state.entries.map((entry) => (
               <li
                 key={entry.id}
-                className={`chat__message chat__message--${entry.role}`}
+                className={`msg msg--${entry.role}${
+                  entry.status && entry.status !== "answered"
+                    ? " msg--notice"
+                    : ""
+                }`}
               >
                 <span className="visually-hidden">
                   {t(entry.role === "user" ? "chat.you" : "chat.agent")} :{" "}
                 </span>
-                <p
-                  className={
-                    entry.status && entry.status !== "answered"
-                      ? "chat__answer--notice"
-                      : undefined
-                  }
-                >
-                  {entry.text}
-                </p>
+                <p>{entry.text}</p>
                 {entry.sources && entry.sources.length > 0 && (
-                  <div className="chat__sources">
+                  <div className="msg__sources">
                     <span>{t("chat.sources")}</span>
                     <ul>
                       {entry.sources.map((source) => (
@@ -199,7 +262,7 @@ export function ChatWidget() {
                   </div>
                 )}
                 {entry.role === "assistant" && entry.messageId && (
-                  <div className="chat__feedback">
+                  <div className="msg__feedback">
                     {entry.feedback === "helpful" ||
                     entry.feedback === "not_helpful" ? (
                       <span>{t("chat.thanks")}</span>
@@ -209,14 +272,12 @@ export function ChatWidget() {
                       <>
                         <button
                           type="button"
-                          className="button button--ghost"
                           onClick={() => void rate(entry, true)}
                         >
                           {t("chat.helpful")}
                         </button>
                         <button
                           type="button"
-                          className="button button--ghost"
                           onClick={() => void rate(entry, false)}
                         >
                           {t("chat.notHelpful")}
@@ -227,59 +288,71 @@ export function ChatWidget() {
                 )}
               </li>
             ))}
-            {pending && <li className="chat__pending">{t("chat.thinking")}</li>}
+            {pending && (
+              <li className="typing">
+                <i />
+                <i />
+                <i />
+                {t("chat.thinking")}
+              </li>
+            )}
           </ol>
           {error && (
-            <p className="chat__error" role="alert">
+            <p className="advisor__error" role="alert">
               {t(error)}
             </p>
           )}
-          <form className="chat__form" onSubmit={(e) => void submit(e)}>
-            <label htmlFor={`${panelId}-q`} className="visually-hidden">
-              {t("chat.label")}
-            </label>
-            <textarea
-              id={`${panelId}-q`}
-              value={question}
-              maxLength={MAX_QUESTION_LENGTH}
-              rows={2}
-              placeholder={t("chat.placeholder")}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }}
-            />
-            <div className="chat__actions">
-              <button
-                type="button"
-                className="button button--ghost"
-                onClick={clear}
-                disabled={pending || state.entries.length === 0}
-              >
-                {t("chat.clear")}
-              </button>
+          <form className="advisor__form" onSubmit={submit}>
+            <div className="advisor__compose">
+              <label htmlFor={`${panelId}-q`} className="visually-hidden">
+                {t("chat.label")}
+              </label>
+              <textarea
+                ref={inputRef}
+                id={`${panelId}-q`}
+                value={question}
+                maxLength={MAX_QUESTION_LENGTH}
+                rows={1}
+                placeholder={t("chat.placeholder")}
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+              />
               <button
                 type="submit"
-                className="button"
+                className="advisor__send"
+                aria-label={t("chat.send")}
                 disabled={pending || !question.trim()}
               >
-                {t("chat.send")}
+                <Icon name="send" />
               </button>
             </div>
+            <button
+              type="button"
+              className="advisor__clear"
+              onClick={clear}
+              disabled={pending || state.entries.length === 0}
+            >
+              {t("chat.clear")}
+            </button>
           </form>
         </section>
       )}
       <button
         type="button"
-        className="button chat__toggle"
+        className="advisor__toggle"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
       >
-        {t(open ? "chat.close" : "chat.open")}
+        <span className="advisor__bubble" aria-hidden="true">
+          <Icon name={open ? "close" : "chat"} size={17} />
+        </span>
+        <span className="advisor__label">{t("chat.open")}</span>
       </button>
     </div>
   );
