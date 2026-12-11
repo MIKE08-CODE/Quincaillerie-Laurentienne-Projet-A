@@ -118,7 +118,13 @@ export const commerce = {
 };
 
 export type ChatStatus =
-  "answered" | "insufficient" | "refused" | "safety" | "redirect";
+  | "answered"
+  | "insufficient"
+  | "refused"
+  | "safety"
+  | "redirect"
+  /** Quota ou panne du fournisseur d'IA (ADR-015) : le texte de l'API l'explique, rien n'est inventé. */
+  | "unavailable";
 
 export type ChatReply = {
   session_id: string;
