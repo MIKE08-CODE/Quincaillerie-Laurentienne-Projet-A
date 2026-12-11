@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { CartDrawer } from "../components/CartDrawer";
 import { ChatWidget } from "../components/ChatWidget";
+import { CookieNotice } from "../components/CookieNotice";
 import { Icon } from "../components/Icon";
 import { Logo } from "../components/Logo";
 import { useCart } from "../shop/CartContext";
@@ -321,6 +322,7 @@ export function MainLayout() {
       <SiteFooter />
       <CartDrawer />
       <ChatWidget />
+      <CookieNotice />
     </div>
   );
 }

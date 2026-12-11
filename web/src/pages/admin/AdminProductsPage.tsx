@@ -1,4 +1,10 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  Fragment,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -7,6 +13,8 @@ import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { FieldError, TextField } from "../../components/Field";
 import { Icon } from "../../components/Icon";
+import { Pagination } from "../../components/Pagination";
+import { ProductImage } from "../../components/ProductImage";
 import { Empty, Loading } from "../../components/StatusMessage";
 import { formatPrice } from "../../i18n/format";
 import { currentLanguage } from "../../i18n";
@@ -184,6 +192,7 @@ function ProductEditor({
         </label>
         <div>
           <button type="submit" className="button" disabled={busy}>
+            <Icon name="check" size={16} />
             {t("admin.save")}
           </button>
         </div>
@@ -214,6 +223,7 @@ function ProductEditor({
               className="button button--outline"
               disabled={busy || !file || fileError !== null}
             >
+              <Icon name="upload" size={16} />
               {t("admin.upload")}
             </button>
           </div>
@@ -229,7 +239,7 @@ function ProductEditor({
                 </a>
                 <button
                   type="button"
-                  className="button button--ghost button--sm"
+                  className="button button--danger-ghost button--sm"
                   disabled={busy}
                   onClick={() =>
                     void run(
@@ -238,6 +248,7 @@ function ProductEditor({
                     )
                   }
                 >
+                  <Icon name="trash" size={15} />
                   {t("admin.deleteImage")}
                 </button>
               </li>
@@ -256,6 +267,18 @@ function ProductEditor({
   );
 }
 
+type ProductsView = "list" | "grid";
+const VIEW_KEY = "ql.admin.productsView";
+
+/** Affichage choisi (liste ou grille), mémorisé sur l'appareil. */
+function readView(): ProductsView {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
+  } catch {
+    return "list";
+  }
+}
+
 /** Administration du catalogue (A-ADM-01), réservée à l'administrateur avec MFA. */
 export function AdminProductsPage() {
   const { t } = useTranslation();
@@ -265,6 +288,15 @@ export function AdminProductsPage() {
   const [error, setError] = useState<unknown>(null);
   const [open, setOpen] = useState<string | null>(null);
   const lang = currentLanguage();
+  const [view, setView] = useState<ProductsView>(readView);
+  const chooseView = (next: ProductsView) => {
+    setView(next);
+    try {
+      window.localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // stockage indisponible (navigation privée) : le choix vaut pour cette visite
+    }
+  };
 
   const load = useCallback(() => {
     if (!token || user?.role !== "admin") return;
@@ -308,7 +340,7 @@ export function AdminProductsPage() {
         <div className="admin-content">
           <div className="panel panel--pad">
             <Empty icon="lock" message={t("admin.signIn")}>
-              <Link to="/connexion?retour=/admin" className="button">
+              <Link to="/connexion?retour=/admin/produits" className="button">
                 {t("auth.login.submit")}
               </Link>
             </Empty>
@@ -333,113 +365,185 @@ export function AdminProductsPage() {
     );
   }
 
-  const pages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
+  const name = (product: AdminProduct) =>
+    lang === "en" ? product.name_en : product.name_fr;
+  const status = (product: AdminProduct) => (
+    <span
+      className={`badge ${product.is_active ? "badge--in_stock" : "badge--neutral"}`}
+    >
+      {product.is_active ? t("admin.active") : t("admin.inactive")}
+    </span>
+  );
+  const editButton = (product: AdminProduct) => (
+    <button
+      type="button"
+      className={`button button--sm ${open === product.id ? "button--secondary" : "button--edit"}`}
+      aria-expanded={open === product.id}
+      aria-label={
+        open === product.id
+          ? t("admin.close")
+          : t("admin.edit", { sku: product.sku })
+      }
+      onClick={() => setOpen(open === product.id ? null : product.id)}
+    >
+      <Icon name={open === product.id ? "close" : "pencil"} size={16} />
+      {open === product.id ? t("admin.close") : t("admin.editShort")}
+    </button>
+  );
+  const editor = (product: AdminProduct) => (
+    <ProductEditor product={product} token={token} onSaved={load} />
+  );
+  const first = data ? (data.page - 1) * data.size + 1 : 0;
+  const last = data ? Math.min(data.total, data.page * data.size) : 0;
+
   return (
     <>
       {band(t("admin.lead"))}
       <div className="admin-content">
-        <section className="panel panel--pad">
-          <div className="panel__head">
-            <h2>{t("admin.nav.products")}</h2>
-            {data && (
-              <p className="small-muted">
-                {t("admin.count", { total: data.total })}
-              </p>
-            )}
+        <section className="panel panel--pad" aria-labelledby="admin-products">
+          <div className="products-head">
+            <div>
+              <h2 id="admin-products">{t("admin.nav.products")}</h2>
+              {data && (
+                <p className="small-muted">
+                  {t("admin.count", { total: data.total })}
+                </p>
+              )}
+            </div>
+            <div
+              className="view-toggle view-toggle--icons"
+              role="group"
+              aria-label={t("admin.view.label")}
+            >
+              <button
+                type="button"
+                aria-pressed={view === "list"}
+                onClick={() => chooseView("list")}
+              >
+                <Icon name="menu" size={16} />
+                {t("admin.view.list")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "grid"}
+                onClick={() => chooseView("grid")}
+              >
+                <Icon name="grid" size={16} />
+                {t("admin.view.grid")}
+              </button>
+            </div>
           </div>
           <AdminError error={error} />
           {!data && !error && <Loading />}
-          {data && (
-            <>
-              <div className="table-wrap">
-                <table className="table admin-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t("admin.columns.sku")}</th>
-                      <th scope="col">{t("admin.columns.name")}</th>
-                      <th scope="col" className="num">
-                        {t("admin.columns.price")}
-                      </th>
-                      <th scope="col">{t("admin.columns.status")}</th>
-                      <th scope="col">
-                        <span className="visually-hidden">
-                          {t("admin.columns.actions")}
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.items.map((product) => (
+          {data && view === "list" && (
+            <div className="table-wrap">
+              <table className="table admin-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span className="visually-hidden">
+                        {t("admin.columns.image")}
+                      </span>
+                    </th>
+                    <th scope="col">{t("admin.columns.name")}</th>
+                    <th scope="col">{t("admin.columns.sku")}</th>
+                    <th scope="col" className="num">
+                      {t("admin.columns.price")}
+                    </th>
+                    <th scope="col">{t("admin.columns.status")}</th>
+                    <th scope="col">
+                      <span className="visually-hidden">
+                        {t("admin.columns.actions")}
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((product) => (
+                    <Fragment key={product.id}>
                       <tr
-                        key={product.id}
                         className={open === product.id ? "is-open" : undefined}
                       >
-                        <td className="mono">{product.sku}</td>
-                        <td>
-                          {lang === "en" ? product.name_en : product.name_fr}
-                          {open === product.id && (
-                            <ProductEditor
-                              product={product}
-                              token={token}
-                              onSaved={load}
-                            />
-                          )}
+                        <td className="admin-table__thumb">
+                          <ProductImage
+                            src={product.images[0]?.url}
+                            alt=""
+                            width={44}
+                            height={44}
+                            lazy
+                          />
                         </td>
+                        <td className="admin-table__name">{name(product)}</td>
+                        <td className="mono">{product.sku}</td>
                         <td className="num">
                           {formatPrice(product.price_cents, lang)}
                         </td>
-                        <td>
-                          <span
-                            className={`badge ${product.is_active ? "badge--in_stock" : "badge--neutral"}`}
-                          >
-                            {product.is_active
-                              ? t("admin.active")
-                              : t("admin.inactive")}
-                          </span>
-                        </td>
-                        <td className="num">
-                          <button
-                            type="button"
-                            className="button button--secondary button--sm"
-                            aria-expanded={open === product.id}
-                            onClick={() =>
-                              setOpen(open === product.id ? null : product.id)
-                            }
-                          >
-                            {open === product.id
-                              ? t("admin.close")
-                              : t("admin.edit", { sku: product.sku })}
-                          </button>
-                        </td>
+                        <td>{status(product)}</td>
+                        <td className="num">{editButton(product)}</td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <nav className="pagination" aria-label={t("pagination.label")}>
-                <button
-                  type="button"
-                  className="pagination__item"
-                  disabled={page <= 1}
-                  aria-label={t("pagination.previous")}
-                  onClick={() => setPage(page - 1)}
-                >
-                  <Icon name="chevronLeft" size={16} />
-                </button>
-                <span className="small-muted">
-                  {t("pagination.page", { page, pages })}
-                </span>
-                <button
-                  type="button"
-                  className="pagination__item"
-                  disabled={page >= pages}
-                  aria-label={t("pagination.next")}
-                  onClick={() => setPage(page + 1)}
-                >
-                  <Icon name="chevronRight" size={16} />
-                </button>
-              </nav>
-            </>
+                      {open === product.id && (
+                        <tr className="is-open admin-table__editor">
+                          <td colSpan={6}>{editor(product)}</td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {data && view === "grid" && (
+            <ul className="product-grid">
+              {data.items.map((product) => (
+                <Fragment key={product.id}>
+                  <li
+                    className={`product-tile${open === product.id ? " is-open" : ""}${product.is_active ? "" : " is-inactive"}`}
+                  >
+                    <div className="product-tile__media">
+                      <ProductImage
+                        src={product.images[0]?.url}
+                        alt=""
+                        width={320}
+                        height={240}
+                        lazy
+                      />
+                      <span className="product-tile__status">
+                        {status(product)}
+                      </span>
+                    </div>
+                    <div className="product-tile__body">
+                      <p className="product-tile__sku mono">{product.sku}</p>
+                      <h3 className="product-tile__name">{name(product)}</h3>
+                      <div className="product-tile__foot">
+                        <p className="product-tile__price">
+                          {formatPrice(product.price_cents, lang)}
+                        </p>
+                        {editButton(product)}
+                      </div>
+                    </div>
+                  </li>
+                  {open === product.id && (
+                    <li className="product-grid__editor">{editor(product)}</li>
+                  )}
+                </Fragment>
+              ))}
+            </ul>
+          )}
+          {data && data.total > 0 && (
+            <div className="products-foot">
+              <p className="small-muted">
+                {t("admin.range", { first, last, total: data.total })}
+              </p>
+              <Pagination
+                page={data.page}
+                size={data.size}
+                total={data.total}
+                onChange={(next) => {
+                  setOpen(null);
+                  setPage(next);
+                }}
+              />
+            </div>
           )}
         </section>
       </div>

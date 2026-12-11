@@ -20,7 +20,8 @@ const TITLES: [RegExp, string][] = [
   [/^\/mot-de-passe-oublie\/?$/, "auth.forgot.title"],
   [/^\/reinitialiser-mot-de-passe\/?$/, "auth.reset.title"],
   [/^\/verifier-courriel\/?$/, "auth.verify.title"],
-  [/^\/admin\/?$/, "admin.title"],
+  [/^\/admin\/?$/, "admin.dashboard.title"],
+  [/^\/admin\/produits\/?$/, "admin.title"],
 ];
 
 export function setDocumentTitle(title: string | null, brand: string) {
