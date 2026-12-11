@@ -159,6 +159,14 @@ export const nativeSession = {
   },
   updateProfile: (changes: ProfileInput) =>
     signedRequest<User>("/auth/me", "PATCH", changes),
+  /** Loi 25 : copie de mes renseignements (A-PRV-02). */
+  exportData: () => signedRequest<Record<string, unknown>>("/auth/me/export"),
+  /** Loi 25 : suppression définitive du compte (A-PRV-03). */
+  deleteAccount: (password: string) =>
+    signedRequest<void>("/auth/me/delete-request", "POST", {
+      password,
+      confirm: true,
+    }),
 };
 
 /** Routes publiques du compte : réponse identique que le compte existe ou non (anti-énumération). */

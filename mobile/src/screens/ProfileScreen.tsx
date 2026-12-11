@@ -13,6 +13,7 @@ import {
 import { nativeSession } from "../api/session";
 import { PRIVACY_URL } from "../config";
 import { Icon } from "../components/Icon";
+import { PrivacyRights } from "../components/PrivacyRights";
 import { Header, useBottomSpace } from "../components/layout";
 import {
   Banner,
@@ -179,6 +180,8 @@ export function ProfileScreen() {
             />
           </View>
         </View>
+
+        <PrivacyRights />
 
         <Button
           label={t.profile.signOut}

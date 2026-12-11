@@ -93,6 +93,11 @@ export const en: Messages = {
     added: "Added to cart",
     loadError: "Unable to load this product.",
     noImage: "Image not available",
+    reviews: "Customer reviews",
+    noReviews: "No published review yet.",
+    reviewAverage: (rating: number, count: number) =>
+      `${rating.toFixed(1)} out of 5 · ${count} reviews`,
+    related: "Frequently bought together",
   },
   store: {
     title: "Pickup store",
@@ -177,6 +182,10 @@ export const en: Messages = {
     loadError: "Unable to load your orders.",
     previous: "Previous",
     next: "Next",
+    cancel: "Cancel order",
+    cancelTitle: "Cancel this order?",
+    cancelBody: "The payment will be refunded and the items released.",
+    cancelled: "Order cancelled and refunded.",
   },
   pickup: {
     offline: "Available offline",
@@ -285,6 +294,19 @@ export const en: Messages = {
     privacy: "Privacy",
     privacyText:
       "Your information is used only to manage your account and orders (Law 25).",
+    rightsTitle: "My data (Law 25)",
+    exportData: "Get a copy of my data",
+    deleteAccount: "Delete my account",
+    deleteBody:
+      "Permanent deletion: your information is erased; your orders are kept without your name for accounting.",
+    currentPassword: "Current password",
+    confirmDelete: "I understand that deletion is permanent.",
+    deleteSubmit: "Delete permanently",
+    deleteErrors: {
+      invalid_password: "Incorrect password.",
+      open_orders:
+        "A paid order is in progress: pick it up or cancel it first.",
+    } as Record<string, string>,
   },
   advisor: {
     title: "Laurentian Advisor",

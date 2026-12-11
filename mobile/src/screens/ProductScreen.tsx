@@ -19,6 +19,7 @@ import {
   StockDot,
   T,
 } from "../components/ui";
+import { ProductReviews } from "../components/ProductReviews";
 import { useAsync } from "../hooks/useAsync";
 import { formatPrice, type Language, localized, type Messages } from "../i18n";
 import { apiErrorText, useApp } from "../state/AppContext";
@@ -251,6 +252,7 @@ function ProductBody({ product }: { product: ProductDetail }) {
               </Card>
             </View>
           )}
+          <ProductReviews productId={product.id} />
         </View>
       </ScrollView>
 

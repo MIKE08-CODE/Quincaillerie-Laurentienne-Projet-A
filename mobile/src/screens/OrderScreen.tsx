@@ -1,6 +1,12 @@
 /** Détail d'une commande (maquette 2) : statut, étapes horodatées, articles et montants. */
 import { useEffect } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 
 import {
   commerce,
@@ -112,6 +118,28 @@ function OrderBody({
           <T variant="small" color={colors.onGreenMuted}>
             {`${store} · ${t.orders.counter}`}
           </T>
+          {order.status === "paid" && (
+            <Button
+              label={t.orders.cancel}
+              tone="light"
+              onPress={() =>
+                Alert.alert(t.orders.cancelTitle, t.orders.cancelBody, [
+                  { text: t.common.no, style: "cancel" },
+                  {
+                    text: t.common.yes,
+                    style: "destructive",
+                    onPress: () =>
+                      void commerce
+                        .cancel(order.id)
+                        .then(onRefresh, (reason: unknown) =>
+                          Alert.alert(apiErrorText(t, reason)),
+                        ),
+                  },
+                ])
+              }
+              style={styles.qrButton}
+            />
+          )}
           {ready && (
             <Button
               label={t.orders.showQr}

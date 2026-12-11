@@ -113,10 +113,18 @@ export const commerce = {
     }>(`/orders?page=${page}&size=20`),
   order: (id: string) => signedRequest<Order>(`/orders/${id}`),
   pickup: (id: string) => signedRequest<Pickup>(`/orders/${id}/pickup-qr`),
+  /** Annulation avant la préparation (A-ORD-09) : remboursement et stock libéré par l'API. */
+  cancel: (id: string) => signedRequest<Order>(`/orders/${id}/cancel`, "POST"),
 };
 
 export type ChatStatus =
-  "answered" | "insufficient" | "refused" | "safety" | "redirect";
+  | "answered"
+  | "insufficient"
+  | "refused"
+  | "safety"
+  | "redirect"
+  /** Quota ou panne du fournisseur d'IA (ADR-015) : le texte de l'API l'explique, rien n'est inventé. */
+  | "unavailable";
 
 export type ChatReply = {
   session_id: string;
