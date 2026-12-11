@@ -23,6 +23,7 @@ MFA_FAILED = "mfa_failed"
 PASSWORD_RESET_REQUESTED = "password_reset_requested"  # nom d'événement, pas un secret  # nosec B105
 PASSWORD_RESET_COMPLETED = "password_reset_completed"  # nom d'événement, pas un secret  # nosec B105
 MFA_ENABLED = "mfa_enabled"
+ACCOUNT_DELETED = "account_deleted"  # A-PRV-03 : anonymisation demandée par le client
 
 _WARNINGS = {LOGIN_FAILED, ACCOUNT_LOCKED, REFRESH_TOKEN_REUSE, MFA_FAILED}
 

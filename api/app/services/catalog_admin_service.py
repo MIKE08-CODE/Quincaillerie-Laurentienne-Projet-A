@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import Conflict, NotFound, ValidationFailed
-from app.models import Brand, Category, Product, ProductImage
+from app.models import Brand, Category, Product, ProductImage, User
 from app.schemas.catalog import (
     BrandCreate,
     BrandUpdate,
@@ -26,7 +26,7 @@ from app.schemas.catalog import (
     ProductCreate,
     ProductUpdate,
 )
-from app.services import catalog_service
+from app.services import audit_service, catalog_service
 from app.services.image_storage import ImageStorage
 from app.services.image_validation import validate_image
 
@@ -107,13 +107,33 @@ def create_product(db: Session, data: ProductCreate) -> Product:
     return product
 
 
-def update_product(db: Session, product_id: uuid.UUID, data: ProductUpdate) -> Product:
+def update_product(
+    db: Session, product_id: uuid.UUID, data: ProductUpdate, *, actor: User | None = None
+) -> Product:
     product = get_product(db, product_id)
     changes = data.model_dump(exclude_unset=True)
     if changes.get("brand_id") is not None and changes["brand_id"] != product.brand_id:
         _check_brand(db, changes["brand_id"])
     if changes.get("category_id") is not None:
         _check_category(db, changes["category_id"])
+    if "price_cents" in changes and changes["price_cents"] != product.price_cents:
+        audit_service.record(
+            db,
+            actor,
+            audit_service.PRICE_CHANGED,
+            "product",
+            product.id,
+            sku=product.sku,
+            before=product.price_cents,
+            after=changes["price_cents"],
+        )
+    other = sorted(
+        field for field in changes if field != "price_cents" and getattr(product, field) != changes[field]
+    )
+    if other:
+        audit_service.record(
+            db, actor, audit_service.PRODUCT_UPDATED, "product", product.id, sku=product.sku, fields=other
+        )
     for field, value in changes.items():
         setattr(product, field, value)
     _commit(db)
