@@ -41,7 +41,7 @@ demandes de renseignements de tiers (courriel ou téléphone d'un client).
 
 | Mesure (§7.2) | Prérequis |
 | --- | --- |
-| Récupération @k avec embeddings sémantiques, exactitude des réponses et des citations, latence | Corpus validé (#102) et autorisation d'appeler l'API OpenAI (la consigne actuelle exclut tout appel payant) |
+| Récupération @k avec embeddings sémantiques, exactitude des réponses et des citations, latence | Corpus validé (#102) et clé gratuite Gemini (ADR-015) configurée sur l'API de recette — procédure : `reindexation-gemini.md` |
 | Deuxième évaluateur sur 10 questions | Membre de l'équipe |
 
 Aucun chiffre de génération n'est publié tant que ces mesures n'ont pas été exécutées réellement.

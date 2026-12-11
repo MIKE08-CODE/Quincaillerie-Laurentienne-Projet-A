@@ -221,6 +221,11 @@ def main(argv: list[str] | None = None) -> int:
         description="Évaluation du RAG : v1 (20 questions) ou v2 (40, dont adverses)."
     )
     parser.add_argument("--set", choices=sorted(QUESTION_SETS), default="v1", help="Jeu de questions.")
+    parser.add_argument(
+        "--ids",
+        default="",
+        help="Sous-ensemble (p. ex. Q21,Q22) : reprendre une évaluation interrompue par le quota gratuit.",
+    )
     sub = parser.add_subparsers(dest="mode", required=True)
     retrieval = sub.add_parser("retrieval", help="Succès @k et latence de récupération (base + embeddings).")
     retrieval.add_argument("--k", type=int, default=5)
@@ -233,6 +238,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     questions = load_questions(QUESTION_SETS[args.set])
+    if args.ids:
+        wanted = {item.strip().upper() for item in args.ids.split(",") if item.strip()}
+        questions = [q for q in questions if q["id"] in wanted]
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     RESULTS.mkdir(parents=True, exist_ok=True)
     if args.mode == "retrieval":

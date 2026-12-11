@@ -60,11 +60,12 @@ python -m app.rag.ingest --allow-production   # obligatoire si APP_ENV=productio
 - **Paramètres :** top-k de 1 à 20 (`RAG_TOP_K`, 5 par défaut), filtres facultatifs de langue et de catégorie.
 - **Journalisation :** la durée de la vectorisation et de la recherche est journalisée (`app.rag`), jamais le texte de la question.
 
-## Fournisseur d'embeddings (ADR-011)
+## Fournisseur d'embeddings (ADR-011, ADR-015)
 
 | `RAG_EMBEDDING_BACKEND` | Usage |
 |---|---|
-| `openai` | RAG réel : `text-embedding-3-small`, 1536 dimensions. Exige `OPENAI_API_KEY` (clé fournie, §4.1), saisie seulement chez l'hébergeur |
+| `gemini` | **RAG réel retenu** (offre gratuite) : `gemini-embedding-001`, 1536 dimensions, normalisées. Exige `GEMINI_API_KEY`, saisie seulement chez l'hébergeur |
+| `openai` | Facultatif et payant, jamais activé par défaut : `text-embedding-3-small`, 1536 dimensions, `OPENAI_API_KEY` |
 | `hashing` | Vectoriseur local déterministe (mots hachés). Sans réseau ni coût. Développement et tests seulement ; **refusé en production** |
 | `disabled` | RAG désactivé : défaut en production tant qu'aucune clé n'est configurée |
 
@@ -74,6 +75,7 @@ python -m app.rag.ingest --allow-production   # obligatoire si APP_ENV=productio
 
 | `RAG_EMBEDDING_BACKEND` | Générateur |
 |---|---|
-| `openai` | `OPENAI_CHAT_MODEL` (par défaut `gpt-4o-mini`) : seule génération réelle |
+| `gemini` | `GEMINI_CHAT_MODEL` (par défaut `gemini-3.6-flash`) : génération retenue; quota atteint → statut `unavailable`, sans invention |
+| `openai` | `OPENAI_CHAT_MODEL` (par défaut `gpt-4o-mini`) : facultatif, payant |
 | `hashing` | `extractif-local` : recopie le début du meilleur passage, **sans modèle de langage**. Sert au développement du widget seulement ; ne jamais l'utiliser pour évaluer le RAG |
 
