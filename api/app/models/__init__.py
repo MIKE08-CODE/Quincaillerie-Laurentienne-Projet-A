@@ -4,6 +4,7 @@ Chaque nouveau modèle doit être importé ici : alembic/env.py importe ce paque
 ne détecte que les tables dont le modèle a été importé.
 """
 
+from app.models.audit import AuditEvent
 from app.models.auth_token import OneTimeToken, OneTimeTokenPurpose, RefreshToken
 from app.models.catalog import Brand, Category, Product, ProductImage
 from app.models.chat import ChatMessage, ChatSession
@@ -24,6 +25,7 @@ from app.models.store import StaffAssignment, Store
 from app.models.user import STAFF_ROLES, User, UserRole
 
 __all__ = [
+    "AuditEvent",
     "AdjustmentReason",
     "OperationStatus",
     "OrderReturn",

@@ -19,6 +19,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.routers import (
     admin_catalog,
+    admin_staff,
     auth,
     cart,
     catalog,
@@ -253,6 +254,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix=API_V1_PREFIX)
     app.include_router(catalog.router, prefix=API_V1_PREFIX)
     app.include_router(admin_catalog.router, prefix=API_V1_PREFIX)
+    app.include_router(admin_staff.router, prefix=API_V1_PREFIX)
     app.include_router(cart.router, prefix=API_V1_PREFIX)
     app.include_router(webhooks.router, prefix=API_V1_PREFIX)
     app.include_router(checkout.router, prefix=API_V1_PREFIX)

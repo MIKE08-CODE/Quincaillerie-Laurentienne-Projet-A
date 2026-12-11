@@ -43,7 +43,7 @@ from app.models import (
     UserRole,
 )
 from app.repositories import staff_inventory_repository as inventory_repo
-from app.services import inventory_service
+from app.services import audit_service, inventory_service
 
 ADJUSTMENT_UNIT_THRESHOLD = 20
 ADJUSTMENT_VALUE_THRESHOLD_CENTS = 50_000  # 500 $
@@ -127,6 +127,18 @@ def _apply_adjustment(db: Session, adjustment: StockAdjustment, actor: User) -> 
     adjustment.status = OperationStatus.APPLIED
     adjustment.decided_by = actor.id
     adjustment.decided_at = _now()
+    audit_service.record(
+        db,
+        actor,
+        audit_service.STOCK_ADJUSTED,
+        "inventory",
+        adjustment.product_id,
+        store_id=adjustment.store_id,
+        quantity=adjustment.quantity,
+        reason=adjustment.reason.value,
+        adjustment_id=adjustment.id,
+        requested_by=adjustment.requested_by,
+    )
 
 
 def create_adjustment(
@@ -196,6 +208,14 @@ def decide_adjustment(db: Session, user: User, adjustment_id: uuid.UUID, *, appr
             adjustment.status = OperationStatus.REJECTED
             adjustment.decided_by = user.id
             adjustment.decided_at = _now()
+            audit_service.record(
+                db,
+                user,
+                audit_service.ADJUSTMENT_DECIDED,
+                "inventory",
+                adjustment.product_id,
+                decision="rejected",
+            )
         db.commit()
     except Exception:
         db.rollback()
@@ -358,6 +378,17 @@ def decide_transfer(db: Session, user: User, transfer_id: uuid.UUID, decision: s
             transfer.status = OperationStatus.CANCELLED
         transfer.decided_by = user.id
         transfer.decided_at = _now()
+        audit_service.record(
+            db,
+            user,
+            audit_service.TRANSFER_DECIDED,
+            "inventory",
+            transfer.product_id,
+            decision=decision,
+            quantity=transfer.quantity,
+            from_store_id=transfer.from_store_id,
+            to_store_id=transfer.to_store_id,
+        )
         db.commit()
     except Exception:
         db.rollback()
@@ -505,6 +536,16 @@ def create_return(
         if total_refund > 0 and order.stripe_payment_intent_id:
             result = refund(order.stripe_payment_intent_id, total_refund, f"return-{order_return.id}")
             order_return.stripe_refund_id = result.get("id")
+        audit_service.record(
+            db,
+            user,
+            audit_service.RETURN_RECORDED,
+            "order",
+            order.id,
+            number=order.number,
+            refund_cents=total_refund,
+            lines=[[pid, qty, resellable] for pid, qty, resellable, _ in line_refunds],
+        )
         db.commit()
     except Exception:
         db.rollback()
