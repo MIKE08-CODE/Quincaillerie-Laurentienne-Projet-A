@@ -17,7 +17,7 @@ marqué « à faire ».
 | **A03 Injection** | SQLAlchemy paramétré, `LIKE` échappé, validation Pydantic stricte (`extra="forbid"`), CSV exporté sans formule, avis affichés en texte brut, garde-fous du RAG contre l'injection d'invite | `test_security_hardening.py`, `test_rag_v2.py` (40 questions dont 10 adverses, PR #197), `test_stock_ops.py` (CSV) |
 | **A04 Conception non sécurisée** | Machine à états unique, réservation transactionnelle (A-D1), prix recalculés côté serveur (A-D2), codes promo réservés atomiquement | `test_checkout.py` (50 achats simultanés), `test_promo_codes.py` (PR #203) |
 | **A05 Mauvaise configuration** | En-têtes de sécurité, CORS par liste, aucune valeur sensible par défaut en production, RAG et Google désactivés sans clé | `test_health_and_config.py`, `test_rag_gemini.py` (PR #197), `test_google_auth.py` (PR #207) |
-| **A06 Composants vulnérables** | `pip-audit`, `npm audit` (Web), audit documenté (Mobile), `dotnet list --vulnerable`, Dependabot | CI ; `css-what` corrigé (PR #201) ; exceptions `minimatch` jusqu'au 2026-12-21 |
+| **A06 Composants vulnérables** | `pip-audit`, `npm audit` (Web), audit strict sans exception (Mobile), `dotnet list --vulnerable`, Dependabot | CI ; `css-what` corrigé (PR #201) ; `minimatch` 11.0.12 : correction locale, CI finale attendue |
 | **A07 Identification et authentification** | Politique de mot de passe, verrouillage progressif, limitation de débit, rotation et révocation des jetons, MFA du personnel, Google OIDC vérifié (PKCE, state, nonce, JWKS) | `test_lockout.py`, `test_password_policy.py`, `test_native_session.py`, `test_google_auth.py` (PR #207) |
 | **A08 Intégrité des logiciels et des données** | Webhooks Stripe signés et idempotents, actions GitHub épinglées par SHA, archives Bureau avec SHA-256 | `test_stripe_webhook.py`, flux CI |
 | **A09 Journalisation et surveillance** | Événements de sécurité sans secret ni courriel, journal d'audit des prix, rôles et stocks | `test_security_hardening.py` ; `test_admin_staff.py` (PR #189) |
@@ -43,7 +43,7 @@ Procédure (environnement isolé, jamais la production) :
 |---|---|---|
 | API | `pip-audit` (CI) | Vert sur les PR API |
 | Web | `npm audit --audit-level=high` (CI) | Vert sur les PR Web |
-| Mobile | `scripts/audit-check.mjs` (CI) | Rouge sur `main` (3 avis `css-what`) → corrigé par #201 ; 2 exceptions `minimatch` (modérées) valables jusqu'au 2026-12-21 |
+| Mobile | `scripts/audit-check.mjs` (CI) | Correction locale : zéro vulnérabilité npm (audit complet et production) ; exceptions retirées ; 15/15 scénarios de contrôle strict réussis ; CI Linux finale et intégration attendues |
 | Bureau | `dotnet list package --vulnerable` (CI) | Aucun paquet vulnérable |
 
 ## 4. Risques résiduels et acceptés
@@ -51,7 +51,7 @@ Procédure (environnement isolé, jamais la production) :
 | Risque | Décision |
 |---|---|
 | Offre gratuite Gemini : quotas non garantis, contenus pouvant servir à Google | Accepté (ADR-015) : statut `unavailable` honnête ; audit du corpus et masquage avant tout envoi |
-| Exceptions `minimatch` (outils de développement Mobile) | Accepté jusqu'au 2026-12-21, à réévaluer |
+| Overrides `minimatch` 11.0.12 (Mobile) | Correction locale validée ; CI finale et intégration attendues. Compatibilité à réévaluer lors des mises à jour Expo/Jest |
 | `css-what` 8 forcé (module ESM sous `css-select` 5) | À valider par le responsable (#201) ; recette des codes QR Android |
 | Démarrages à froid et limites de l'hébergement gratuit | Accepté (§6.3) |
 | Analyse ZAP non encore exécutée | Ouvert : à faire avant la remise |
