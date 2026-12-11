@@ -106,5 +106,11 @@ class StripeClient:
             f"/payment_intents/{urllib.parse.quote(payment_intent_id)}/cancel", {}, idempotency_key
         )
 
-    def refund(self, payment_intent_id: str, *, idempotency_key: str) -> dict:
-        return self._post("/refunds", {"payment_intent": payment_intent_id}, idempotency_key)
+    def refund(
+        self, payment_intent_id: str, *, idempotency_key: str, amount_cents: int | None = None
+    ) -> dict:
+        """Rembourse tout le paiement, ou seulement `amount_cents` (retour partiel, A-INV-06)."""
+        params: dict[str, str | int] = {"payment_intent": payment_intent_id}
+        if amount_cents is not None:
+            params["amount"] = amount_cents
+        return self._post("/refunds", params, idempotency_key)
