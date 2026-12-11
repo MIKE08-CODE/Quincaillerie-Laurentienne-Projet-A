@@ -1,4 +1,8 @@
-import { screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
+import { MemoryRouter } from "react-router-dom";
+
+import { ResetPasswordPage } from "./PasswordPages";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -493,5 +497,88 @@ describe("Réinitialisation du mot de passe (A-AUTH-04)", () => {
     expect(
       screen.getByText(/incomplet ou a déjà été utilisé/),
     ).toBeInTheDocument();
+  });
+});
+
+describe("StrictMode reset token", () => {
+  function renderStrictReset() {
+    return render(
+      <StrictMode>
+        <MemoryRouter initialEntries={["/reinitialiser-mot-de-passe"]}>
+          <ResetPasswordPage />
+        </MemoryRouter>
+      </StrictMode>,
+    );
+  }
+
+  it("preserves the token and submits it exactly once", async () => {
+    const calls = mockAuthApi({
+      "POST /api/v1/auth/password/reset": {
+        body: { message: "ok" },
+      },
+    });
+    const storage = vi.spyOn(Storage.prototype, "setItem");
+    window.history.replaceState(
+      null,
+      "",
+      "/reinitialiser-mot-de-passe#token=jeton-strict-test",
+    );
+
+    renderStrictReset();
+
+    expect(window.location.hash).toBe("");
+
+    const password = ["Niveau", "a", "bulle", "2026"].join("-");
+    await userEvent.type(
+      await screen.findByLabelText("Nouveau mot de passe"),
+      password,
+    );
+    await userEvent.type(
+      screen.getByLabelText("Confirmer le mot de passe"),
+      password,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enregistrer le mot de passe" }),
+    );
+
+    await waitFor(() => {
+      const resets = calls.filter(
+        (c) => c.path === "/api/v1/auth/password/reset",
+      );
+      expect(resets).toHaveLength(1);
+      expect(resets[0]?.body).toEqual({
+        token: "jeton-strict-test",
+        new_password: password,
+      });
+    });
+
+    expect(
+      await screen.findByText(
+        /Votre mot de passe a \u00e9t\u00e9 modifi\u00e9/,
+      ),
+    ).toBeInTheDocument();
+
+    expect(
+      storage.mock.calls.some(([, value]) =>
+        String(value).includes("jeton-strict-test"),
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects a missing token without a reset request", async () => {
+    const calls = mockAuthApi({});
+    window.history.replaceState(null, "", "/reinitialiser-mot-de-passe");
+
+    renderStrictReset();
+
+    expect(
+      await screen.findByText(
+        /incomplet ou a d\u00e9j\u00e0 \u00e9t\u00e9 utilis\u00e9/,
+      ),
+    ).toBeInTheDocument();
+
+    expect(calls.some((c) => c.path === "/api/v1/auth/password/reset")).toBe(
+      false,
+    );
   });
 });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -79,7 +79,14 @@ export function ForgotPasswordPage() {
 /** Lien du courriel de réinitialisation : /reinitialiser-mot-de-passe#token=... (30 minutes, usage unique). */
 export function ResetPasswordPage() {
   const { t } = useTranslation();
-  const [token] = useState(() => takeTokenFromHash());
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    setToken(takeTokenFromHash());
+  }, []);
   const common = useCommonPasswords();
   const form = useForm(
     { password: "", confirm: "" },
@@ -121,6 +128,8 @@ export function ResetPasswordPage() {
       setBusy(false);
     }
   });
+
+  if (token === undefined) return null;
 
   if (!token) {
     return (
