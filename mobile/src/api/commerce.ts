@@ -113,6 +113,8 @@ export const commerce = {
     }>(`/orders?page=${page}&size=20`),
   order: (id: string) => signedRequest<Order>(`/orders/${id}`),
   pickup: (id: string) => signedRequest<Pickup>(`/orders/${id}/pickup-qr`),
+  /** Annulation avant la préparation (A-ORD-09) : remboursement et stock libéré par l'API. */
+  cancel: (id: string) => signedRequest<Order>(`/orders/${id}/cancel`, "POST"),
 };
 
 export type ChatStatus =

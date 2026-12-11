@@ -120,3 +120,31 @@ export function hoursToday(
     ? [hours[0] as string, hours[1] as string]
     : null;
 }
+
+/** Avis publiés (A-CAT-05) : seulement après modération. */
+export type Review = {
+  id: string;
+  rating: number;
+  title: string;
+  body: string;
+  author: string;
+  created_at: string;
+};
+
+export type ReviewPage = {
+  items: Review[];
+  total: number;
+  average_rating: number | null;
+  review_count: number;
+};
+
+export const reviewsApi = {
+  forProduct: (id: string) =>
+    getJson<ReviewPage>(`/products/${encodeURIComponent(id)}/reviews`, {
+      page: 1,
+      size: 5,
+    }),
+  /** « Souvent achetés ensemble » (A-CAT-06) : vide sans données suffisantes. */
+  related: (id: string) =>
+    getJson<ProductSummary[]>(`/products/${encodeURIComponent(id)}/related`),
+};
