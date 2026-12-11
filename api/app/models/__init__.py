@@ -13,6 +13,7 @@ from app.models.inventory import PHYSICAL_MOVEMENT_TYPES, Inventory, StockMoveme
 from app.models.order import Cart, CartItem, Order, OrderItem, OrderStatus, OrderStatusHistory, PaymentEvent
 from app.models.promotion import Promotion
 from app.models.rag import DocumentChunk, RagDocument
+from app.models.review import ProductReview, ReviewStatus
 from app.models.stock_ops import (
     AdjustmentReason,
     OperationStatus,
@@ -32,6 +33,8 @@ __all__ = [
     "OrderReturnLine",
     "StockAdjustment",
     "StockTransfer",
+    "ProductReview",
+    "ReviewStatus",
     "PHYSICAL_MOVEMENT_TYPES",
     "STAFF_ROLES",
     "Brand",

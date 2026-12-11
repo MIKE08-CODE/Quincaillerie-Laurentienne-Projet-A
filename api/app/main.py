@@ -26,6 +26,7 @@ from app.api.v1.routers import (
     chat,
     checkout,
     orders,
+    reviews,
     staff_inventory,
     staff_stock_ops,
     webhooks,
@@ -253,6 +254,8 @@ def create_app() -> FastAPI:
     # Routeurs des modules, tous sous /api/v1 (cahier A.7).
     app.include_router(auth.router, prefix=API_V1_PREFIX)
     app.include_router(catalog.router, prefix=API_V1_PREFIX)
+    app.include_router(reviews.router, prefix=API_V1_PREFIX)
+    app.include_router(reviews.admin_router, prefix=API_V1_PREFIX)
     app.include_router(admin_catalog.router, prefix=API_V1_PREFIX)
     app.include_router(admin_staff.router, prefix=API_V1_PREFIX)
     app.include_router(cart.router, prefix=API_V1_PREFIX)
