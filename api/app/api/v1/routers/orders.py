@@ -7,15 +7,17 @@ limités au(x) magasin(s) du membre du personnel (A-D4 : autre magasin → 403).
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.api.deps import ensure_store_access, require_roles, require_store_access
 from app.core import rate_limit
-from app.core.errors import ValidationFailed
+from app.core.config import get_settings
+from app.core.errors import ServiceUnavailable, ValidationFailed
 from app.core.rate_limit import limiter
 from app.db.session import get_db
 from app.models import OrderStatus, User, UserRole
+from app.payments.stripe_client import StripeClient, StripeError
 from app.schemas.auth import ErrorResponse
 from app.schemas.common import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, Page
 from app.schemas.orders import (
@@ -25,8 +27,9 @@ from app.schemas.orders import (
     PickupValidationIn,
     PickupValidationOut,
     StaffOrderOut,
+    StaleOrderOut,
 )
-from app.services import order_service, staff_order_service
+from app.services import order_cancel_service, order_notifications, order_service, staff_order_service
 
 ERRORS = {
     401: {"model": ErrorResponse, "description": "Jeton absent, expiré ou invalide."},
@@ -42,6 +45,26 @@ SizeParam = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
 
 clients = require_roles(UserRole.CLIENT)
 staff = require_roles(UserRole.CLERK, UserRole.MANAGER, UserRole.ADMIN)
+managers = require_roles(UserRole.MANAGER, UserRole.ADMIN)
+
+
+def refunder():
+    """Remboursement Stripe complet (mode test). Sans paiements configurés : None (rien à rembourser)."""
+    settings = get_settings()
+    if not settings.payments_enabled:
+        return None
+    client = StripeClient(settings.stripe_secret_key.get_secret_value())
+    return lambda intent_id, key: client.refund(intent_id, idempotency_key=key)
+
+
+def _cancel(db: Session, user: User, order_id: uuid.UUID, refund, background: BackgroundTasks):
+    try:
+        order = order_cancel_service.cancel(db, user, order_id, refund)
+    except StripeError:
+        raise ServiceUnavailable("stripe_unavailable", "Stripe est injoignable; réessayez.") from None
+    background.add_task(order_notifications.send, "cancelled", order.id)
+    return order
+
 
 router = APIRouter(prefix="/orders", tags=["commandes"], responses=ERRORS)
 staff_router = APIRouter(prefix="/staff", tags=["personnel — commandes et cueillette"], responses=ERRORS)
@@ -66,6 +89,20 @@ def pickup_qr(order_id: uuid.UUID, user: User = Depends(clients), db: Session = 
     """Jeton signé, **identique à chaque appel** (peut être gardé hors ligne). Seulement si la commande
     est `ready_for_pickup` (sinon 409 `order_not_ready`). Valable 7 jours, une seule fois, à son magasin."""
     return order_service.pickup_qr(db, user, order_id)
+
+
+@router.post("/{order_id}/cancel", response_model=OrderDetailOut, summary="Annuler ma commande")
+def cancel_my_order(
+    order_id: uuid.UUID,
+    background: BackgroundTasks,
+    user: User = Depends(clients),
+    db: Session = Depends(get_db),
+    refund=Depends(refunder),
+) -> dict:
+    """Annulation par le client **avant la préparation** (état `paid`, A-ORD-09) : remboursement Stripe
+    complet et stock libéré. Après le début de la préparation : 403 `transition_not_allowed`."""
+    _cancel(db, user, order_id, refund, background)
+    return order_service.get_order(db, user, order_id)
 
 
 @staff_router.get("/orders", response_model=Page[StaffOrderOut], summary="Commandes du magasin à préparer")
@@ -103,9 +140,47 @@ def prepare(order_id: uuid.UUID, user: User = Depends(staff), db: Session = Depe
 
 
 @staff_router.post("/orders/{order_id}/ready", response_model=StaffOrderOut, summary="Marquer prête")
-def ready(order_id: uuid.UUID, user: User = Depends(staff), db: Session = Depends(get_db)) -> dict:
-    """`preparing` → `ready_for_pickup` : le client peut afficher son code QR (A-PCK-01)."""
-    return _advance(order_id, OrderStatus.READY_FOR_PICKUP, user, db)
+def ready(
+    order_id: uuid.UUID,
+    background: BackgroundTasks,
+    user: User = Depends(staff),
+    db: Session = Depends(get_db),
+) -> dict:
+    """`preparing` → `ready_for_pickup` : le client peut afficher son code QR (A-PCK-01) et reçoit un
+    courriel (A-ORD-08)."""
+    result = _advance(order_id, OrderStatus.READY_FOR_PICKUP, user, db)
+    background.add_task(order_notifications.send, "ready", order_id)
+    return result
+
+
+@staff_router.get(
+    "/orders/stale", response_model=list[StaleOrderOut], summary="Commandes non récupérées depuis 7 jours"
+)
+def stale_orders(
+    store_id: uuid.UUID = Query(description="Magasin (de votre affectation)."),
+    user: User = Depends(require_store_access),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Commandes prêtes depuis plus de 7 jours (A-PCK-04), de la plus ancienne à la plus récente."""
+    return order_cancel_service.stale_orders(db, store_id)
+
+
+@staff_router.post(
+    "/orders/{order_id}/cancel", response_model=StaffOrderOut, summary="Annuler et rembourser (gérant)"
+)
+def cancel_store_order(
+    order_id: uuid.UUID,
+    background: BackgroundTasks,
+    user: User = Depends(managers),
+    db: Session = Depends(get_db),
+    refund=Depends(refunder),
+) -> dict:
+    """Gérant : annule une commande payée, en préparation ou non récupérée (A-PCK-04). Remboursement
+    Stripe complet, stock libéré, client prévenu par courriel."""
+    order = staff_order_service.get_store_order(db, order_id)
+    ensure_store_access(user, order.store_id)
+    cancelled = _cancel(db, user, order_id, refund, background)
+    return staff_order_service.staff_view(db, cancelled)
 
 
 @staff_router.post("/pickups/validate", response_model=PickupValidationOut, summary="Valider une cueillette")
