@@ -11,7 +11,7 @@ from app.models.chat import ChatMessage, ChatSession
 from app.models.consent import Consent, ConsentType
 from app.models.inventory import PHYSICAL_MOVEMENT_TYPES, Inventory, StockMovement, StockMovementType
 from app.models.order import Cart, CartItem, Order, OrderItem, OrderStatus, OrderStatusHistory, PaymentEvent
-from app.models.promotion import Promotion
+from app.models.promotion import PromoCode, PromoCodeRedemption, Promotion
 from app.models.rag import DocumentChunk, RagDocument
 from app.models.review import ProductReview, ReviewStatus
 from app.models.stock_ops import (
@@ -56,6 +56,8 @@ __all__ = [
     "PaymentEvent",
     "Product",
     "ProductImage",
+    "PromoCode",
+    "PromoCodeRedemption",
     "Promotion",
     "RagDocument",
     "RefreshToken",
