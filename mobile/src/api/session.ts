@@ -25,9 +25,6 @@ export type User = {
   marketing_opt_in: boolean;
 };
 
-/** @deprecated Nom utilisé par `CustomerApp`, retiré à l'étape 5 de #156 avec cet écran. */
-export type Customer = User;
-
 export type RegisterInput = {
   email: string;
   password: string;

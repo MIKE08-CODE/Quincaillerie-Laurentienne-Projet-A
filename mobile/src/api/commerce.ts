@@ -1,3 +1,4 @@
+import { postJson } from "./client";
 import { signedRequest } from "./session";
 
 /** Limites du panier, identiques à l'API (RA-A-07). */
@@ -112,6 +113,30 @@ export const commerce = {
     }>(`/orders?page=${page}&size=20`),
   order: (id: string) => signedRequest<Order>(`/orders/${id}`),
   pickup: (id: string) => signedRequest<Pickup>(`/orders/${id}/pickup-qr`),
+};
+
+export type ChatStatus =
+  "answered" | "insufficient" | "refused" | "safety" | "redirect";
+
+export type ChatReply = {
+  session_id: string;
+  message_id: string;
+  answer: string;
+  status: ChatStatus;
+  sources: { title: string; source_path: string; category: string }[];
+  grounded: boolean;
+};
+
+/** Conseiller Laurentien (agent RAG) : public, sans connexion. */
+export const chatApi = {
+  send: (message: string, language: "fr" | "en", sessionId: string | null) =>
+    postJson<ChatReply>("/chat/messages", {
+      message: message.trim(),
+      language,
+      session_id: sessionId ?? undefined,
+    }),
+  feedback: (messageId: string, helpful: boolean) =>
+    postJson<void>("/chat/feedback", { message_id: messageId, helpful }),
 };
 
 /** « Quincaillerie Laurentienne — Saint-Jérôme » → « Saint-Jérôme ». */
