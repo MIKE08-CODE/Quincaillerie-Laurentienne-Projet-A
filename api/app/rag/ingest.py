@@ -42,6 +42,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     settings = get_settings()
+    if settings.effective_rag_embedding_backend in ("gemini", "openai"):
+        # Fournisseur externe : seuls des documents validés et sans donnée sensible peuvent partir.
+        from app.rag.corpus_audit import audit
+
+        unvalidated, findings = audit(args.sources)
+        if unvalidated or findings:
+            print(
+                f"Refusé : {len(unvalidated)} document(s) non validé(s) et {len(findings)} constat(s) "
+                "sensible(s). Voir `python -m app.rag.corpus_audit`.",
+                file=sys.stderr,
+            )
+            return 2
     if settings.is_production and not args.allow_production:
         print(
             "Refusé : APP_ENV=production. Relancer avec --allow-production si c'est voulu.", file=sys.stderr
