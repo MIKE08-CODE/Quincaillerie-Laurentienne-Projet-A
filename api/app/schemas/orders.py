@@ -59,6 +59,18 @@ class StaffOrderOut(BaseModel):
     items: list[OrderItemOut]
 
 
+class StaleOrderOut(BaseModel):
+    """Commande prête et non récupérée depuis plus de 7 jours (A-PCK-04)."""
+
+    id: uuid.UUID
+    number: str
+    customer: str = Field(description="Prénom et initiale du nom (minimisation).")
+    total_cents: int
+    ready_at: datetime
+    days_waiting: int
+    items: list[OrderItemOut]
+
+
 class PickupValidationIn(BaseModel):
     """Soit le jeton du code QR, soit le numéro de commande ET le nom de famille (A-PCK-02)."""
 
