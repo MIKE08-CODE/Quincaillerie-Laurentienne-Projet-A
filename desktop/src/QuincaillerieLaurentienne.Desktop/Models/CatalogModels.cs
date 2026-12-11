@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Text.Json.Serialization;
+using QuincaillerieLaurentienne.Desktop.I18n;
 
 namespace QuincaillerieLaurentienne.Desktop.Models;
 
@@ -14,10 +14,14 @@ public sealed record ProductSummary(
     [property: JsonPropertyName("main_image_url")] string? MainImageUrl,
     [property: JsonPropertyName("category_id")] Guid? CategoryId)
 {
-    private static readonly CultureInfo FrenchCanada = CultureInfo.GetCultureInfo("fr-CA");
-
     /// <summary>Prix affiché en dollars canadiens (les montants de l'API sont des cents entiers).</summary>
-    public string PriceDisplay => (PriceCents / 100m).ToString("C", FrenchCanada);
+    public string PriceDisplay => (PriceCents / 100m).ToString("C", Loc.Instance.Culture);
+
+    /// <summary>Nom dans la langue de l'interface (le français si la traduction manque).</summary>
+    public string Name => Loc.Instance.Language == Loc.English && !string.IsNullOrWhiteSpace(NameEn) ? NameEn : NameFr;
+
+    /// <summary>Initiale du nom, repère visuel des cartes de la vue en grille.</summary>
+    public string Initial => string.IsNullOrWhiteSpace(Name) ? "?" : Name.Trim()[..1].ToUpperInvariant();
 }
 
 /// <summary>Page d'une collection (contrat d'API §4.2).</summary>
