@@ -271,7 +271,19 @@
     },
     "show": "Afficher",
     "hide": "Masquer",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "google": {
+      "button": "Continuer avec Google",
+      "consent": "J'accepte la politique de confidentialité (nécessaire pour créer un compte).",
+      "errors": {
+        "generic": "La connexion avec Google a échoué. Réessayez ou utilisez votre mot de passe.",
+        "google_cancelled": "Connexion Google annulée.",
+        "privacy_consent_required": "Cochez l'acceptation de la politique de confidentialité pour créer votre compte.",
+        "staff_password_required": "Le personnel se connecte avec son mot de passe et la MFA.",
+        "google_email_unverified": "Votre courriel Google n'est pas vérifié.",
+        "google_unavailable": "La connexion avec Google n'est pas disponible pour le moment."
+      }
+    }
   },
   "admin": {
     "title": "Administration du catalogue",
@@ -334,7 +346,8 @@
       "audit": "Journal d'audit",
       "knowledge": "Base de connaissances",
       "soon": "Bientôt",
-      "reviews": "Avis des clients"
+      "reviews": "Avis des clients",
+      "tools": "Import, promotions et documents"
     },
     "pricePreview": "Affiché : {{price}}",
     "priceHint": "En dollars, par exemple 129,99",
@@ -846,6 +859,44 @@
       "invalid_password": "Mot de passe incorrect.",
       "open_orders": "Une commande payée est en cours : récupérez-la ou annulez-la d'abord.",
       "client_only": "Un compte du personnel est désactivé par un administrateur."
+    }
+  },
+  "tools": {
+    "title": "Outils d'administration",
+    "import": {
+      "title": "Importer des produits (CSV)",
+      "lead": "Colonnes : sku;name_fr;name_en;price, puis brand;category;description_fr;description_en;active. Vérifiez d'abord : rien n'est écrit tant qu'une erreur subsiste.",
+      "file": "Fichier CSV",
+      "check": "Vérifier le fichier",
+      "run": "Importer",
+      "checked": "Vérification : {{created}} création(s), {{updated}} mise(s) à jour, {{errors}} erreur(s).",
+      "done": "Importation terminée : {{created}} création(s), {{updated}} mise(s) à jour.",
+      "line": "Ligne {{line}}"
+    },
+    "promo": {
+      "title": "Codes promotionnels",
+      "code": "Code",
+      "percent": "Rabais (%)",
+      "maxUses": "Utilisations maximales",
+      "days": "Durée (jours)",
+      "create": "Créer le code",
+      "usage": "{{used}} / {{max}} utilisations",
+      "deactivate": "Désactiver"
+    },
+    "rag": {
+      "title": "Documents de l'assistant",
+      "lead": "Markdown avec en-tête (title, language, category, version, date, status). Avec Gemini, seuls les documents « status: valide » et sans donnée sensible sont acceptés.",
+      "chunks_one": "{{count}} fragment",
+      "chunks_other": "{{count}} fragments",
+      "remove": "Retirer",
+      "path": "Chemin (catégorie/nom-fr.md)",
+      "markdown": "Contenu Markdown",
+      "save": "Enregistrer et indexer",
+      "outcome": {
+        "added": "Document ajouté et indexé.",
+        "updated": "Document mis à jour.",
+        "unchanged": "Aucun changement."
+      }
     }
   }
 }

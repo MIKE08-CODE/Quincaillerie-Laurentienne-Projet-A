@@ -199,3 +199,68 @@ describe("Droits Loi 25 (A-PRV-03)", () => {
     expect(sent?.body).toEqual({ password: "Rivière-Pelle-42", confirm: true });
   });
 });
+
+describe("Outils d'administration (A-ADM-06, A-ORD-10, A-ADM-05)", () => {
+  it("vérifie le CSV avant d'autoriser l'importation", async () => {
+    const calls = mockApi({
+      ...session(admin),
+      "GET /api/v1/admin/promo-codes": { body: [] },
+      "GET /api/v1/admin/rag/documents": { body: [] },
+      "POST /api/v1/admin/products/import": (c) =>
+        c.search.includes("dry_run=true")
+          ? {
+              body: {
+                dry_run: true,
+                valid: true,
+                rows: 1,
+                created: 1,
+                updated: 0,
+                errors: [],
+              },
+            }
+          : {
+              body: {
+                dry_run: false,
+                valid: true,
+                rows: 1,
+                created: 1,
+                updated: 0,
+                errors: [],
+              },
+            },
+    });
+    renderAt("/admin/outils");
+    const importer = await screen.findByRole("button", { name: "Importer" });
+    expect(importer).toBeDisabled();
+    const file = new File(["sku;name_fr;name_en;price\nA-1;A;A;1\n"], "p.csv", {
+      type: "text/csv",
+    });
+    await userEvent.upload(screen.getByLabelText("Fichier CSV"), file);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Vérifier le fichier" }),
+    );
+    expect(await screen.findByText(/1 création\(s\)/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Importer" }));
+    expect(await screen.findByText(/Importation terminée/)).toBeInTheDocument();
+    expect(
+      calls.filter((c) => c.path === "/api/v1/admin/products/import"),
+    ).toHaveLength(2);
+  });
+});
+
+describe("Connexion avec Google (A-AUTH-08)", () => {
+  it("propose Google avec le consentement et affiche l'erreur de retour", async () => {
+    mockApi({ "POST /api/v1/auth/refresh": error(401, "invalid_token") });
+    renderAt("/connexion?google=staff_password_required");
+    const link = await screen.findByRole("link", {
+      name: "Continuer avec Google",
+    });
+    expect(link.getAttribute("href")).toContain("/auth/google/start");
+    expect(link.getAttribute("href")).toContain("accept_privacy_policy=false");
+    await userEvent.click(
+      screen.getByLabelText(/politique de confidentialité/),
+    );
+    expect(link.getAttribute("href")).toContain("accept_privacy_policy=true");
+    expect(screen.getByText(/mot de passe et la MFA/)).toBeInTheDocument();
+  });
+});

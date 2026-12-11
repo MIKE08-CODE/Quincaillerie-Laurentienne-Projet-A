@@ -6,12 +6,13 @@ import { Icon } from "../components/Icon";
 import { LogoMark } from "../components/Logo";
 
 /** Sections prévues par la maquette mais pas encore construites : visibles, non cliquables. */
-const UPCOMING = ["catalog", "promotions", "knowledge"] as const;
+const UPCOMING = ["catalog"] as const;
 
 const SECTIONS = [
   ["/admin/personnel", "users"],
   ["/admin/audit", "audit"],
   ["/admin/avis", "reviews"],
+  ["/admin/outils", "tools"],
 ] as const;
 
 /** Gabarit de l'administration : navigation latérale (maquette « Tableau de bord admin »). */

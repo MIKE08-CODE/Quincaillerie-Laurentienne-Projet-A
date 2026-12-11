@@ -271,7 +271,19 @@
     },
     "show": "Show",
     "hide": "Hide",
-    "backToLogin": "Back to sign in"
+    "backToLogin": "Back to sign in",
+    "google": {
+      "button": "Continue with Google",
+      "consent": "I accept the privacy policy (required to create an account).",
+      "errors": {
+        "generic": "Google sign-in failed. Try again or use your password.",
+        "google_cancelled": "Google sign-in cancelled.",
+        "privacy_consent_required": "Accept the privacy policy to create your account.",
+        "staff_password_required": "Staff sign in with their password and MFA.",
+        "google_email_unverified": "Your Google email is not verified.",
+        "google_unavailable": "Google sign-in is not available right now."
+      }
+    }
   },
   "admin": {
     "title": "Catalogue administration",
@@ -334,7 +346,8 @@
       "audit": "Audit log",
       "knowledge": "Knowledge base",
       "soon": "Soon",
-      "reviews": "Customer reviews"
+      "reviews": "Customer reviews",
+      "tools": "Import, promotions and documents"
     },
     "pricePreview": "Shown as: {{price}}",
     "priceHint": "In dollars, for example 129.99",
@@ -846,6 +859,44 @@
       "invalid_password": "Incorrect password.",
       "open_orders": "A paid order is in progress: pick it up or cancel it first.",
       "client_only": "Staff accounts are deactivated by an administrator."
+    }
+  },
+  "tools": {
+    "title": "Administration tools",
+    "import": {
+      "title": "Import products (CSV)",
+      "lead": "Columns: sku;name_fr;name_en;price, then brand;category;description_fr;description_en;active. Check first: nothing is written while an error remains.",
+      "file": "CSV file",
+      "check": "Check file",
+      "run": "Import",
+      "checked": "Check: {{created}} to create, {{updated}} to update, {{errors}} error(s).",
+      "done": "Import done: {{created}} created, {{updated}} updated.",
+      "line": "Line {{line}}"
+    },
+    "promo": {
+      "title": "Promo codes",
+      "code": "Code",
+      "percent": "Discount (%)",
+      "maxUses": "Maximum uses",
+      "days": "Duration (days)",
+      "create": "Create code",
+      "usage": "{{used}} / {{max}} uses",
+      "deactivate": "Deactivate"
+    },
+    "rag": {
+      "title": "Assistant documents",
+      "lead": "Markdown with a header (title, language, category, version, date, status). With Gemini, only documents marked \"status: valide\" and free of sensitive data are accepted.",
+      "chunks_one": "{{count}} chunk",
+      "chunks_other": "{{count}} chunks",
+      "remove": "Remove",
+      "path": "Path (category/name-en.md)",
+      "markdown": "Markdown content",
+      "save": "Save and index",
+      "outcome": {
+        "added": "Document added and indexed.",
+        "updated": "Document updated.",
+        "unchanged": "No change."
+      }
     }
   }
 }

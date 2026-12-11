@@ -167,3 +167,102 @@ export const privacyApi = {
 
 export const cancelOrder = (token: string, orderId: string) =>
   sendJson<OrderDetail>(`/orders/${orderId}/cancel`, undefined, { token });
+
+// --- Administration : import CSV (A-ADM-06), promotions (A-ORD-10), documents RAG (A-ADM-05) ---
+export interface ImportReport {
+  dry_run: boolean;
+  valid: boolean;
+  rows: number;
+  created: number;
+  updated: number;
+  errors: { line: number; field: string; message: string }[];
+}
+
+export async function importProducts(
+  token: string,
+  file: File,
+  dryRun: boolean,
+): Promise<ImportReport> {
+  let response: Response;
+  try {
+    response = await fetch(
+      buildUrl("/admin/products/import", { dry_run: dryRun }),
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "text/csv",
+        },
+        body: file,
+        credentials: "same-origin",
+      },
+    );
+  } catch {
+    throw new ApiError(0, "network_error", "API injoignable");
+  }
+  const body: unknown = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = (body as { detail?: { code?: string; message?: string } })
+      .detail;
+    throw new ApiError(
+      response.status,
+      detail?.code ?? `http_${response.status}`,
+      detail?.message ?? "",
+    );
+  }
+  return body as ImportReport;
+}
+
+export interface PromoCode {
+  id: string;
+  code: string;
+  percent_bps: number | null;
+  discount_cents: number | null;
+  starts_at: string;
+  ends_at: string;
+  max_uses: number | null;
+  used_count: number;
+  is_active: boolean;
+}
+
+export const promoApi = {
+  codes: (token: string) =>
+    getJsonAuth<PromoCode[]>("/admin/promo-codes", token),
+  createCode: (
+    token: string,
+    body: Omit<PromoCode, "id" | "used_count" | "is_active">,
+  ) => sendJson<PromoCode>("/admin/promo-codes", body, { token }),
+  deactivate: (token: string, id: string) =>
+    sendJson<PromoCode>(`/admin/promo-codes/${id}/deactivate`, undefined, {
+      token,
+    }),
+};
+
+export interface RagDocument {
+  id: string;
+  source_path: string;
+  title: string;
+  language: string;
+  category: string;
+  version: string;
+  document_date: string;
+  embedding_model: string;
+  chunk_count: number;
+}
+
+export const ragAdminApi = {
+  list: (token: string) =>
+    getJsonAuth<RagDocument[]>("/admin/rag/documents", token),
+  upsert: (token: string, source_path: string, markdown: string) =>
+    sendJson<{ outcome: string; document: RagDocument }>(
+      "/admin/rag/documents",
+      { source_path, markdown },
+      { method: "PUT", token },
+    ),
+  remove: (token: string, id: string) =>
+    sendJson<void>(`/admin/rag/documents/${id}`, undefined, {
+      method: "DELETE",
+      token,
+    }),
+};
