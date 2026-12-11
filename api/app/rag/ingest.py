@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         embedder = get_embedder(settings)
+        # Traitement hors ligne : réessais bornés sur 429 (quota gratuit), jamais de bascule.
+        embedder = getattr(embedder, "for_ingestion", lambda: embedder)()
     except RagUnavailable as error:
         print(f"Refusé : {error}", file=sys.stderr)
         return 2

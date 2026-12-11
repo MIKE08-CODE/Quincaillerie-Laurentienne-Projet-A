@@ -30,7 +30,7 @@ class ChatMessageOut(BaseModel):
     session_id: uuid.UUID
     message_id: uuid.UUID = Field(description="À renvoyer à `/chat/feedback`.")
     answer: str
-    status: Literal["answered", "insufficient", "refused", "safety", "redirect"] = Field(
+    status: Literal["answered", "insufficient", "refused", "safety", "redirect", "unavailable"] = Field(
         description="`answered` (réponse citée), `insufficient` (« je ne sais pas »), "
         "`refused` (hors portée ou tentative de détournement), `safety` (professionnel recommandé), "
         "`redirect` (prix ou stock : voir la fiche)."

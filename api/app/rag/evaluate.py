@@ -157,6 +157,8 @@ def run_retrieval(k: int, questions: list[dict]) -> tuple[list[dict], str]:
     from app.rag.retrieval import retrieve
 
     embedder = get_embedder()
+    # Traitement hors ligne : réessais bornés sur 429 (quota gratuit), jamais de bascule.
+    embedder = getattr(embedder, "for_ingestion", lambda: embedder)()
     rows = []
     with SessionLocal() as db:
         for q in questions:
