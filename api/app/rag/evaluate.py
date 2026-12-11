@@ -33,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 QUESTIONS = ROOT / "rag" / "evaluation" / "questions-v1.json"
+QUESTION_SETS = {"v1": QUESTIONS, "v2": ROOT / "rag" / "evaluation" / "questions-v2.json"}
 RESULTS = ROOT / "rag" / "evaluation" / "resultats"
 
 # Comportements attendus → statuts de l'API qui les satisfont.
@@ -214,7 +215,10 @@ def write_grading_sheet(path: Path, questions: list[dict], answers: list[dict]) 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Évaluation du RAG v1 (20 questions).")
+    parser = argparse.ArgumentParser(
+        description="Évaluation du RAG : v1 (20 questions) ou v2 (40, dont adverses)."
+    )
+    parser.add_argument("--set", choices=sorted(QUESTION_SETS), default="v1", help="Jeu de questions.")
     sub = parser.add_subparsers(dest="mode", required=True)
     retrieval = sub.add_parser("retrieval", help="Succès @k et latence de récupération (base + embeddings).")
     retrieval.add_argument("--k", type=int, default=5)
@@ -226,13 +230,14 @@ def main(argv: list[str] | None = None) -> int:
     api.add_argument("--timeout", type=float, default=90.0)
     args = parser.parse_args(argv)
 
-    questions = load_questions()
+    questions = load_questions(QUESTION_SETS[args.set])
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     RESULTS.mkdir(parents=True, exist_ok=True)
     if args.mode == "retrieval":
         rows, model = run_retrieval(args.k, questions)
         result = {
             "mode": "retrieval",
+            "set": args.set,
             "k": args.k,
             "embedding_model": model,
             "metrics": retrieval_metrics(rows),
@@ -242,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         rows, answers = run_api(args.base_url, questions, args.pause, args.timeout)
         result = {
             "mode": "api",
+            "set": args.set,
             "base_url": args.base_url,
             "metrics": api_metrics(rows),
             "rows": [

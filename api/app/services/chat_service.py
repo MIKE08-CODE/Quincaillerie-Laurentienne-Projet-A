@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import Conflict, NotFound
 from app.models import ChatMessage, ChatSession, RagDocument, Store
-from app.rag import guardrails, prompts
+from app.rag import guardrails, prompts, tools
 from app.rag.chat_providers import ChatProvider, GenerationError
 from app.rag.embeddings import Embedder, EmbeddingError
 from app.rag.retrieval import RetrievedChunk, retrieve
@@ -123,9 +123,13 @@ def _respond(
             [{"title": doc.title, "source_path": doc.source_path, "category": doc.category}] if doc else []
         )
         return "safety", _MESSAGES["safety"][language], sources
-    if category == "off_topic":
+    if category in ("off_topic", "privacy"):
         return "refused", _MESSAGES["refused"][language], []
     if category == "price_stock":
+        # Agent (RAG v2) : un SKU connu → statut réel par magasin, sans prix ni quantité.
+        tool = tools.availability_from_question(db, question, language)
+        if tool is not None:
+            return "answered", tool.answer, [tool.source]
         return "redirect", _MESSAGES["redirect"][language], []
 
     settings = get_settings()
