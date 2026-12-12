@@ -95,7 +95,7 @@
         <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="12" Margin="10,0,10,10" ClipToBounds="True">
             <Grid>
                 <views:CatalogView x:Name="CatalogPanel" Margin="20"
-                                   Visibility="{Binding ShowCatalog, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                                   Visibility="{Binding DataContext.ShowCatalog, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
                 <views:LoginView Margin="20" Visibility="{Binding ShowLogin, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
                 <views:OrdersView Margin="20" Visibility="{Binding ShowOrders, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
                 <views:PickupView x:Name="PickupPanel" Margin="20" Visibility="{Binding ShowPickup, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
