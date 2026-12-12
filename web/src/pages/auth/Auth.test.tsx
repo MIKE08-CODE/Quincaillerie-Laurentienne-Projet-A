@@ -1,4 +1,8 @@
-import { screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
+import { MemoryRouter } from "react-router-dom";
+
+import { ResetPasswordPage } from "./PasswordPages";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -82,14 +86,19 @@ describe("Inscription (A-AUTH-01)", () => {
       "Scie-a-onglet-2026",
     );
     const submit = screen.getByRole("button", { name: "Créer mon compte" });
-    expect(submit).toBeDisabled(); // politique de confidentialité non acceptée
-    await userEvent.click(
-      screen.getByLabelText(/politique de confidentialité/),
+    // Politique non acceptée : rien n'est envoyé, l'erreur est sous la case et le focus y va.
+    await userEvent.click(submit);
+    const privacy = screen.getByLabelText(/politique de confidentialité/);
+    expect(privacy).toHaveFocus();
+    expect(privacy).toHaveAccessibleDescription(
+      /Vous devez accepter la politique de confidentialité/,
     );
+    expect(calls.some((c) => c.path === "/api/v1/auth/register")).toBe(false);
+    await userEvent.click(privacy);
     await userEvent.click(submit);
     expect(
       await screen.findByText(
-        /un courriel de vérification vient d'être envoyé/,
+        /Nous avons envoyé un lien de confirmation à marie@example.com/,
       ),
     ).toBeInTheDocument();
     const call = calls.find((c) => c.path === "/api/v1/auth/register");
@@ -102,9 +111,47 @@ describe("Inscription (A-AUTH-01)", () => {
     });
   });
 
-  it("affiche l'erreur traduite de la politique de mot de passe", async () => {
+  it("refuse avant l'envoi un mot de passe que l'API refuserait", async () => {
+    const calls = mockAuthApi({});
+    renderAt("/inscription");
+    await userEvent.type(screen.getByLabelText("Prénom"), "Marie");
+    await userEvent.type(screen.getByLabelText("Nom"), "Tremblay");
+    await userEvent.type(
+      screen.getByLabelText("Courriel"),
+      "marie@example.com",
+    );
+    const password = screen.getByLabelText("Mot de passe");
+    await userEvent.type(password, "court");
+    await userEvent.click(
+      screen.getByLabelText(/politique de confidentialité/),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Créer mon compte" }),
+    );
+    expect(password).toHaveFocus();
+    expect(password).toHaveAccessibleDescription(/au moins 12 caractères/);
+    await userEvent.clear(password);
+    await userEvent.type(password, "Marie-scie-2026");
+    await userEvent.tab();
+    expect(password).toHaveAccessibleDescription(
+      /ne doit pas contenir votre courriel, votre nom/,
+    );
+    expect(calls.some((c) => c.path === "/api/v1/auth/register")).toBe(false);
+  });
+
+  it("refuse un courriel que l'API refuserait", async () => {
+    mockAuthApi({});
+    renderAt("/inscription");
+    const email = screen.getByLabelText("Courriel");
+    await userEvent.type(email, "marie@exemple");
+    await userEvent.tab();
+    expect(email).toHaveAttribute("aria-invalid", "true");
+    expect(email).toHaveAccessibleDescription(/domaine/);
+  });
+
+  it("place sous le champ l'erreur de mot de passe renvoyée par l'API", async () => {
     mockAuthApi({
-      "POST /api/v1/auth/register": error(422, "password_too_short"),
+      "POST /api/v1/auth/register": error(422, "password_too_common"),
     });
     renderAt("/inscription");
     await userEvent.type(screen.getByLabelText("Prénom"), "Marie");
@@ -113,15 +160,17 @@ describe("Inscription (A-AUTH-01)", () => {
       screen.getByLabelText("Courriel"),
       "marie@example.com",
     );
-    await userEvent.type(screen.getByLabelText("Mot de passe"), "court");
+    const password = screen.getByLabelText("Mot de passe");
+    // Mot de passe FACTICE construit dans le test (aucun littéral repéré comme secret, issue #142).
+    await userEvent.type(password, ["Scie", "a", "onglet", "2026"].join("-"));
     await userEvent.click(
       screen.getByLabelText(/politique de confidentialité/),
     );
     await userEvent.click(
       screen.getByRole("button", { name: "Créer mon compte" }),
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "au moins 12 caractères",
+    await waitFor(() =>
+      expect(password).toHaveAccessibleDescription(/trop courant/),
     );
   });
 });
@@ -226,7 +275,7 @@ describe("Connexion et session (A-AUTH-02)", () => {
       expect(calls.some((c) => c.path === "/api/v1/auth/logout")).toBe(true),
     );
     expect(
-      await screen.findByRole("heading", { name: "Connexion" }),
+      await screen.findByRole("heading", { name: "Bon retour parmi nous" }),
     ).toBeInTheDocument();
     setItem.mockRestore();
   });
@@ -347,7 +396,7 @@ describe("Réinitialisation du mot de passe (A-AUTH-04)", () => {
       }),
     );
     expect(
-      await screen.findByText(/Si un compte existe pour cette adresse/),
+      await screen.findByText(/Si un compte existe pour inconnu@example.com/),
     ).toBeInTheDocument();
     expect(calls.find((c) => c.path.endsWith("/forgot"))?.body).toEqual({
       email: "inconnu@example.com",
@@ -401,13 +450,16 @@ describe("Réinitialisation du mot de passe (A-AUTH-04)", () => {
       screen.getByLabelText("Confirmer le mot de passe"),
       "Autre-chose-2026",
     );
-    expect(
-      screen.getByText("Les deux mots de passe ne correspondent pas."),
-    ).toBeInTheDocument();
-    expect(
+    await userEvent.click(
       screen.getByRole("button", { name: "Enregistrer le mot de passe" }),
-    ).toBeDisabled();
-    expect(calls).toHaveLength(0);
+    );
+    const confirm = screen.getByLabelText("Confirmer le mot de passe");
+    expect(confirm).toHaveFocus();
+    expect(confirm).toHaveAccessibleDescription(
+      "Les deux mots de passe ne correspondent pas.",
+    );
+    // La session est restaurée au démarrage (/auth/refresh), mais aucune réinitialisation n'est envoyée.
+    expect(calls.some((c) => c.path.includes("/password/"))).toBe(false);
   });
 
   it("explique qu'un lien expiré doit être redemandé", async () => {
@@ -445,5 +497,88 @@ describe("Réinitialisation du mot de passe (A-AUTH-04)", () => {
     expect(
       screen.getByText(/incomplet ou a déjà été utilisé/),
     ).toBeInTheDocument();
+  });
+});
+
+describe("StrictMode reset token", () => {
+  function renderStrictReset() {
+    return render(
+      <StrictMode>
+        <MemoryRouter initialEntries={["/reinitialiser-mot-de-passe"]}>
+          <ResetPasswordPage />
+        </MemoryRouter>
+      </StrictMode>,
+    );
+  }
+
+  it("preserves the token and submits it exactly once", async () => {
+    const calls = mockAuthApi({
+      "POST /api/v1/auth/password/reset": {
+        body: { message: "ok" },
+      },
+    });
+    const storage = vi.spyOn(Storage.prototype, "setItem");
+    window.history.replaceState(
+      null,
+      "",
+      "/reinitialiser-mot-de-passe#token=jeton-strict-test",
+    );
+
+    renderStrictReset();
+
+    expect(window.location.hash).toBe("");
+
+    const password = ["Niveau", "a", "bulle", "2026"].join("-");
+    await userEvent.type(
+      await screen.findByLabelText("Nouveau mot de passe"),
+      password,
+    );
+    await userEvent.type(
+      screen.getByLabelText("Confirmer le mot de passe"),
+      password,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enregistrer le mot de passe" }),
+    );
+
+    await waitFor(() => {
+      const resets = calls.filter(
+        (c) => c.path === "/api/v1/auth/password/reset",
+      );
+      expect(resets).toHaveLength(1);
+      expect(resets[0]?.body).toEqual({
+        token: "jeton-strict-test",
+        new_password: password,
+      });
+    });
+
+    expect(
+      await screen.findByText(
+        /Votre mot de passe a \u00e9t\u00e9 modifi\u00e9/,
+      ),
+    ).toBeInTheDocument();
+
+    expect(
+      storage.mock.calls.some(([, value]) =>
+        String(value).includes("jeton-strict-test"),
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects a missing token without a reset request", async () => {
+    const calls = mockAuthApi({});
+    window.history.replaceState(null, "", "/reinitialiser-mot-de-passe");
+
+    renderStrictReset();
+
+    expect(
+      await screen.findByText(
+        /incomplet ou a d\u00e9j\u00e0 \u00e9t\u00e9 utilis\u00e9/,
+      ),
+    ).toBeInTheDocument();
+
+    expect(calls.some((c) => c.path === "/api/v1/auth/password/reset")).toBe(
+      false,
+    );
   });
 });

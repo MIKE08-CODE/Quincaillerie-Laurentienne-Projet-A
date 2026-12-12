@@ -2,74 +2,142 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:QuincaillerieLaurentienne.Desktop.Views"
-        Title="Quincaillerie Laurentienne — Bureau"
-        Width="1000" Height="640" MinWidth="720" MinHeight="420"
+        xmlns:conv="clr-namespace:QuincaillerieLaurentienne.Desktop.Converters"
+        xmlns:i18n="clr-namespace:QuincaillerieLaurentienne.Desktop.I18n"
+        Title="{i18n:T app.title}"
+        Width="1280" Height="800" MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        Style="{StaticResource AppWindow}">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-    </Window.Resources>
-    <TabControl>
-        <TabItem Header="Catalogue">
-    <DockPanel Margin="16">
-        <!-- En-tête : titre et recherche -->
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="Catalogue des produits" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Actualiser" Command="{Binding LoadCommand}"
-                        Margin="8,0,0,0" IsDefault="True"
-                        AutomationProperties.Name="Actualiser la liste" />
-                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         MaxLength="100" AutomationProperties.Name="Rechercher un produit (français ou anglais)"
-                         ToolTip="Recherche FR/EN, sans accents. Vide : tous les produits." />
-            </DockPanel>
-        </StackPanel>
+        Style="{StaticResource AppWindow}" Background="{StaticResource FrameBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Barre d'état : adresse de l'API, nombre de produits, pagination -->
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="◀ Précédent" Command="{Binding PreviousPageCommand}" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <Button Content="Suivant ▶" Command="{Binding NextPageCommand}" />
-            </StackPanel>
-            <TextBlock VerticalAlignment="Center">
-                <Run Text="{Binding StatusText, Mode=OneWay}" />
-                <Run Text="  ·  API : " Foreground="{StaticResource MutedBrush}" />
-                <Run Text="{Binding ApiBaseUrl, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" />
+        <!-- Barre du haut : poste, langue, état de l'API, magasin et employé -->
+        <DockPanel Grid.ColumnSpan="2" Margin="18,0" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="14">
+                <Run Text="{i18n:T app.name}" FontWeight="SemiBold" Foreground="{StaticResource OnPrimaryBrush}"/>
+                <Run Text="{i18n:T app.station}" Foreground="{StaticResource OnGreenMutedBrush}"/>
             </TextBlock>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding UserLine}" Foreground="{StaticResource OnPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                <TextBlock Text="{i18n:T api.online}" Foreground="{StaticResource OnGreenMutedBrush}" VerticalAlignment="Center" Margin="0,0,18,0"
+                           Visibility="{Binding ApiOnline, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <TextBlock Text="{i18n:T api.offline}" Foreground="#FFF3C7C1" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0"
+                           Visibility="{Binding ApiOnline, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=inverse}"/>
+                <TextBlock Text="{i18n:T language.label}" Foreground="{StaticResource OnGreenMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="LanguagePicker" Width="110" SelectionChanged="OnLanguageChanged"
+                          AutomationProperties.Name="{i18n:T language.label}">
+                    <ComboBoxItem Tag="fr" Content="Français"/>
+                    <ComboBoxItem Tag="en" Content="English"/>
+                </ComboBox>
+            </StackPanel>
         </DockPanel>
 
-        <!-- Message d'erreur (API inaccessible, etc.) -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource ErrorBanner}" Margin="0,0,0,12"
-                Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"
-                       AutomationProperties.LiveSetting="Assertive" />
+        <!-- Navigation -->
+        <Border Grid.Row="1" Background="{StaticResource SidebarBrush}" CornerRadius="12" Margin="10,0,0,10" Padding="10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <StackPanel Visibility="{Binding HasMultipleStores, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" Margin="2,0,2,8">
+                        <TextBlock Text="{i18n:T nav.store}" Foreground="{StaticResource OnGreenMutedBrush}" Margin="2,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding Stores}" SelectedItem="{Binding SelectedStore}" DisplayMemberPath="ShortName"
+                                  AutomationProperties.Name="{i18n:T nav.store}"/>
+                    </StackPanel>
+                    <TextBlock Text="{i18n:T nav.shortcuts}" Foreground="{StaticResource OnGreenMutedBrush}" TextWrapping="Wrap" Margin="4,0,4,10" FontSize="12"
+                               Visibility="{Binding SignedIn, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                    <Button Content="{i18n:T nav.logout}" Command="{Binding LogoutCommand}"
+                            Visibility="{Binding SignedIn, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                </StackPanel>
+                <StackPanel AutomationProperties.Name="{i18n:T nav.label}">
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.catalog}"
+                                 IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=catalog}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.login}"
+                                 IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=orders}"
+                                 Visibility="{Binding SignedIn, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=inverse}"/>
+                    <StackPanel Visibility="{Binding SignedIn, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=orders}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Badge}"
+                                        Visibility="{Binding ToPrepareCount, Converter={x:Static conv:NotEmptyToVisibilityConverter.Instance}}">
+                                    <TextBlock Text="{Binding ToPrepareCount}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{i18n:T nav.orders}"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="Nav"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=pickup}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Badge}"
+                                        Visibility="{Binding ReadyCount, Converter={x:Static conv:NotEmptyToVisibilityConverter.Instance}}">
+                                    <TextBlock Text="{Binding ReadyCount}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{i18n:T nav.pickup}"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.stock}"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=stock}"/>
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.receive}"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=receive}"/>
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Content="{i18n:T nav.operations}"
+                                     IsChecked="{Binding Section, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=operations}"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
         </Border>
 
-        <Grid>
-            <DataGrid ItemsSource="{Binding Products}" AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                      IsEnabled="{Binding IsNotLoading}" AutomationProperties.Name="Liste des produits">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="150" />
-                    <DataGridTextColumn Header="Produit" Binding="{Binding NameFr}" Width="*" />
-                    <DataGridTextColumn Header="Marque" Binding="{Binding Brand}" Width="160" />
-                    <DataGridTextColumn Header="Prix" Binding="{Binding PriceDisplay}" Width="110">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment" Value="Right" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-            <TextBlock Text="Chargement…" FontSize="16" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
-        </Grid>
-    </DockPanel>
-        </TabItem>
-        <TabItem Header="Personnel">
-            <views:StaffDashboard x:Name="StaffDashboardView"/>
-        </TabItem>
-    </TabControl>
+        <!-- Espace de travail -->
+        <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="12" Margin="10,0,10,10" ClipToBounds="True">
+            <Grid>
+                <views:CatalogView x:Name="CatalogPanel" Margin="20"
+                                   Visibility="{Binding ShowCatalog, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:LoginView Margin="20" Visibility="{Binding ShowLogin, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:OrdersView Margin="20" Visibility="{Binding ShowOrders, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:PickupView x:Name="PickupPanel" Margin="20" Visibility="{Binding ShowPickup, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:StockView x:Name="StockPanel" Margin="20" Visibility="{Binding ShowStock, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:ReceiveView Margin="20" Visibility="{Binding ShowReceive, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <views:OperationsView Margin="20" Visibility="{Binding ShowOperations, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <Border Style="{StaticResource Card}" Margin="20" VerticalAlignment="Top" MaxWidth="640" HorizontalAlignment="Left"
+                        Visibility="{Binding ShowReceiveNotice, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                    <StackPanel>
+                        <TextBlock Text="{i18n:T receive.title}" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="{i18n:T receive.managerOnly}" TextWrapping="Wrap" Margin="0,10,0,12"/>
+                        <Button Content="{i18n:T receive.openStock}" HorizontalAlignment="Left"
+                                Command="{Binding ShowSectionCommand}" CommandParameter="stock"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Activité en cours : trait animé en haut du panneau, sans bloquer l'écran -->
+                <ProgressBar IsIndeterminate="True" Height="3" VerticalAlignment="Top" Margin="14,0" BorderThickness="0"
+                             Background="Transparent" Foreground="{StaticResource PrimaryBrush}"
+                             Visibility="{Binding Working, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+
+                <!-- Message : confirmation (s'efface seule) ou erreur (reste jusqu'à fermeture) -->
+                <Border x:Name="Toast" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22" MaxWidth="640"
+                        CornerRadius="10" Padding="16,6,6,6" MinHeight="44"
+                        Visibility="{Binding Message, Converter={x:Static conv:NotEmptyToVisibilityConverter.Instance}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource SidebarBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{i18n:T common.close}" Margin="12,0,0,0" Command="{Binding DismissMessageCommand}"/>
+                        <TextBlock Text="{Binding Message}" Foreground="{StaticResource OnPrimaryBrush}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>

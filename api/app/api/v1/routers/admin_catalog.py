@@ -13,7 +13,7 @@ from app.api.deps import require_roles
 from app.core.config import get_settings
 from app.core.errors import PayloadTooLarge
 from app.db.session import get_db
-from app.models import UserRole
+from app.models import User, UserRole
 from app.schemas.auth import ErrorResponse
 from app.schemas.catalog import (
     BrandCreate,
@@ -26,10 +26,12 @@ from app.schemas.catalog import (
     ImageOut,
     ProductAdminOut,
     ProductCreate,
+    ProductImportReport,
     ProductUpdate,
 )
 from app.schemas.common import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, Page
 from app.services import catalog_admin_service as service
+from app.services import product_import_service
 from app.services.image_storage import ImageStorage, get_image_storage
 
 router = APIRouter(
@@ -93,9 +95,15 @@ def get_product(product_id: uuid.UUID, db: Session = Depends(get_db)) -> dict:
     summary="Modifier un produit (partiel)",
     responses={**ERR_404, **ERR_409},
 )
-def update_product(product_id: uuid.UUID, data: ProductUpdate, db: Session = Depends(get_db)) -> dict:
-    """Seuls les champs envoyés sont modifiés; `null` efface un champ facultatif."""
-    return service.admin_view(db, service.update_product(db, product_id, data))
+def update_product(
+    product_id: uuid.UUID,
+    data: ProductUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(UserRole.ADMIN)),
+) -> dict:
+    """Seuls les champs envoyés sont modifiés; `null` efface un champ facultatif. Le changement de prix
+    est inscrit au journal d'audit (A-ADM-04)."""
+    return service.admin_view(db, service.update_product(db, product_id, data, actor=user))
 
 
 @router.delete(
@@ -139,6 +147,43 @@ async def _image_body(request: Request) -> bytes:
 
 
 _BINARY = {"schema": {"type": "string", "format": "binary"}}
+
+
+MAX_CSV_BYTES = 1024 * 1024
+
+
+async def _csv_body(request: Request) -> bytes:
+    """Corps CSV brut, refusé tôt au-delà de 1 Mio."""
+    declared = request.headers.get("content-length")
+    if declared is not None and declared.isdigit() and int(declared) > MAX_CSV_BYTES:
+        raise PayloadTooLarge("csv_too_large", "Fichier CSV trop lourd (maximum 1 Mio).")
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_CSV_BYTES:
+            raise PayloadTooLarge("csv_too_large", "Fichier CSV trop lourd (maximum 1 Mio).")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+@router.post(
+    "/products/import",
+    response_model=ProductImportReport,
+    summary="Importer des produits par CSV (rapport de validation)",
+    responses={413: {"model": ErrorResponse, "description": "Fichier trop lourd (`csv_too_large`)."}},
+    openapi_extra={
+        "requestBody": {"required": True, "content": {"text/csv": {"schema": {"type": "string"}}}}
+    },
+)
+def import_products(
+    data: bytes = Depends(_csv_body),
+    dry_run: bool = Query(True, description="Essai : rapport sans rien écrire (par défaut)."),
+    db: Session = Depends(get_db),
+) -> dict:
+    """A-ADM-06. Colonnes `sku;name_fr;name_en;price` + facultatives `brand;category;description_fr;
+    description_en;active`. Tout ou rien : une erreur et rien n'est écrit. Un SKU existant est mis à jour."""
+    return product_import_service.import_products(db, data, dry_run=dry_run)
 
 
 @router.post(

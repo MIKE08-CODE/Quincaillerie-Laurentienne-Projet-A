@@ -4,7 +4,12 @@
 import { sendJson } from "./client";
 
 export type ChatStatus =
-  "answered" | "insufficient" | "refused" | "safety" | "redirect";
+  | "answered"
+  | "insufficient"
+  | "refused"
+  | "safety"
+  | "redirect"
+  | "unavailable";
 
 export interface ChatSource {
   title: string;

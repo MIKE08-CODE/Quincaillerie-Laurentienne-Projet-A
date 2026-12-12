@@ -110,13 +110,28 @@ def list_products(
     lang: str = "fr",
     category_id: uuid.UUID | None = None,
     brand_id: uuid.UUID | None = None,
+    min_price_cents: int | None = None,
+    max_price_cents: int | None = None,
+    store_id: uuid.UUID | None = None,
 ) -> ProductPage:
-    """Liste paginée des produits actifs, avec filtre par catégorie (sous-catégories incluses)."""
+    """Liste paginée des produits actifs. Filtres combinables (A-CAT-04) : catégorie (sous-catégories
+    incluses), marque, fourchette de prix et disponibilité dans un magasin (stock disponible > 0)."""
     query = _summary_query().where(Product.is_active.is_(True))
     if category_id is not None:
         query = query.where(Product.category_id.in_(category_with_descendants(db, category_id)))
     if brand_id is not None:
         query = query.where(Product.brand_id == brand_id)
+    if min_price_cents is not None:
+        query = query.where(Product.price_cents >= min_price_cents)
+    if max_price_cents is not None:
+        query = query.where(Product.price_cents <= max_price_cents)
+    if store_id is not None:
+        if db.get(Store, store_id) is None:
+            raise NotFound("store_not_found", "Magasin introuvable.")
+        in_store = select(Inventory.product_id).where(
+            Inventory.store_id == store_id, Inventory.on_hand - Inventory.reserved > 0
+        )
+        query = query.where(Product.id.in_(in_store))
     return _paginate(db, query, page=page, size=size, order_by=_SORTS[sort](lang))
 
 
@@ -165,3 +180,8 @@ def product_detail(db: Session, product: Product) -> dict:
         "images": images,
         "availability": availability(db, product.id),
     }
+
+
+# Accès publics pour les autres services du catalogue (avis, suggestions).
+summary_query = _summary_query
+summary = _summary

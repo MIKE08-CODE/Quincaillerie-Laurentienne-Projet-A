@@ -8,12 +8,14 @@ Les docstrings des routes sont affichées dans Swagger (/docs) : elles s'adresse
 du web, du mobile et du bureau qui consomment l'API.
 """
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Query, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import Principal, get_current_user, get_principal
 from app.core import rate_limit
 from app.core.config import get_settings
+from app.core.errors import AppError
 from app.core.rate_limit import limiter
 from app.db.session import get_db
 from app.models import User
@@ -34,7 +36,8 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
-from app.services import auth_service, mfa_service, profile_service
+from app.schemas.privacy import DeleteAccountRequest, PersonalDataExport
+from app.services import auth_service, google_auth, mfa_service, privacy_service, profile_service
 
 router = APIRouter(prefix="/auth", tags=["authentification"])
 
@@ -357,6 +360,58 @@ def _profile_response(db: Session, user: User) -> UserResponse:
 
 
 # ---------------------------------------------------------------------------
+# Vie privée (Loi 25) : exportation (A-PRV-02) et suppression du compte (A-PRV-03)
+# ---------------------------------------------------------------------------
+@router.get(
+    "/me/export",
+    response_model=PersonalDataExport,
+    summary="Exporter mes renseignements personnels (JSON)",
+    responses={**ERR_401_TOKEN, **ERR_429},
+)
+@limiter.limit(rate_limit.PRIVACY_EXPORT_LIMIT)
+def export_me(
+    request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> PersonalDataExport:
+    """Droit d'accès et de portabilité (A-PRV-02, Loi 25) : profil, consentements, panier,
+    commandes et leur historique. Aucun secret n'est exporté (empreinte, MFA, jetons)."""
+    return PersonalDataExport.model_validate(privacy_service.export_personal_data(db, user))
+
+
+@router.post(
+    "/me/delete-request",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Supprimer mon compte (anonymisation)",
+    responses={
+        **ERR_401_TOKEN,
+        400: _error("Mot de passe incorrect (`invalid_password`)."),
+        403: _error("Compte du personnel (`client_only`) ou déjà supprimé (`account_deleted`)."),
+        409: _error("Commande payée en cours (`open_orders`)."),
+        **ERR_422,
+        **ERR_429,
+    },
+)
+@limiter.limit(rate_limit.TOKEN_SUBMIT_LIMIT)
+def delete_me(
+    request: Request,
+    body: DeleteAccountRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Demande de suppression (A-PRV-03, Loi 25), **définitive**. Exige le mot de passe actuel et
+    `confirm: true`.
+
+    - Courriel, nom et mot de passe sont remplacés; le compte est désactivé et toutes ses sessions
+      sont fermées : la connexion devient impossible.
+    - Les commandes sont conservées pour la comptabilité, liées au compte anonymisé.
+    - Refusée tant qu'une commande payée n'est ni récupérée ni annulée (409 `open_orders`).
+    """
+    privacy_service.delete_account(db, user, password=body.password)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    _clear_refresh_cookie(response)
+    return response
+
+
+# ---------------------------------------------------------------------------
 # Réinitialisation du mot de passe (A-AUTH-04)
 # ---------------------------------------------------------------------------
 @router.post(
@@ -484,3 +539,64 @@ def mfa_verify(
     """
     session = mfa_service.verify_challenge(db, body.mfa_token, body.code)
     return _token_response(response, session, native=body.client == "native")
+
+
+# ---------------------------------------------------------------------------
+# Connexion avec Google (A-AUTH-08) : clients seulement
+# ---------------------------------------------------------------------------
+GOOGLE_FLOW_COOKIE = "ql_google_flow"
+
+
+@router.get("/google/start", summary="Se connecter avec Google (redirection)", status_code=302)
+@limiter.limit(rate_limit.LOGIN_LIMIT)
+def google_start(
+    request: Request,
+    accept_privacy_policy: bool = Query(False, description="Obligatoire pour CRÉER un compte (Loi 25)."),
+    return_path: str | None = Query(None, alias="retour", max_length=200),
+) -> RedirectResponse:
+    """Redirige vers Google (code d'autorisation + PKCE, state, nonce). 503 si la fonction n'est pas
+    configurée (`google_unavailable`)."""
+    url, flow = google_auth.start(accept_privacy_policy=accept_privacy_policy, return_path=return_path)
+    response = RedirectResponse(url, status_code=302)
+    response.set_cookie(
+        GOOGLE_FLOW_COOKIE,
+        flow,
+        max_age=int(google_auth.FLOW_TTL.total_seconds()),
+        path="/api/v1/auth/google",
+        httponly=True,
+        secure=True,
+        samesite="lax",  # le retour de Google est une navigation de premier niveau
+    )
+    return response
+
+
+@router.get("/google/callback", summary="Retour de Google", status_code=302)
+@limiter.limit(rate_limit.LOGIN_LIMIT)
+def google_callback(
+    request: Request,
+    code: str | None = Query(None, max_length=2048),
+    state: str = Query("", max_length=200),
+    error: str | None = Query(None, max_length=100),
+    flow: str | None = Cookie(None, alias=GOOGLE_FLOW_COOKIE),
+    db: Session = Depends(get_db),
+) -> RedirectResponse:
+    """Vérifie la réponse de Google, ouvre la session (témoin de rafraîchissement) et renvoie vers le site.
+    En cas d'échec : retour à la page de connexion avec `?google=<code>`, sans détail sensible."""
+    web = get_settings().web_base_url.rstrip("/")
+    try:
+        if error or not code:
+            raise google_auth.GoogleAuthError("google_cancelled", "Connexion Google annulée.")
+        user, return_path = google_auth.finish(db, code=code, state=state, cookie=flow)
+        auth_service.reset_failed_attempts(user)
+        user.last_login_at = auth_service._now()  # noqa: SLF001 — même horloge que la connexion
+        session = auth_service.open_session(db, user, mfa_verified=False)
+        db.commit()
+    except AppError as failure:
+        db.rollback()
+        response = RedirectResponse(f"{web}/connexion?google={failure.code}", status_code=302)
+        response.delete_cookie(GOOGLE_FLOW_COOKIE, path="/api/v1/auth/google")
+        return response
+    response = RedirectResponse(f"{web}{return_path}", status_code=302)
+    _set_refresh_cookie(response, session.refresh_token, session.refresh_expires_in)
+    response.delete_cookie(GOOGLE_FLOW_COOKIE, path="/api/v1/auth/google")
+    return response

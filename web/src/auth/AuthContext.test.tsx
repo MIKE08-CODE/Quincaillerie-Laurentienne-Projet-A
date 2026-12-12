@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider, useAuth } from "./AuthContext";
@@ -43,18 +44,18 @@ function mockServer() {
   return calls;
 }
 
-/** Deux restaurations simultanées, comme deux effets montés en même temps. */
+/**
+ * Restaurations simultanées au montage : celle du fournisseur (refonte #132) et deux autres, comme des
+ * pages montées en même temps. Le bouton relance une restauration après la première.
+ */
 function Probe() {
   const { restore, token } = useAuth();
-  const restoreTwice = () => {
+  useEffect(() => {
     void restore();
     void restore();
-  };
+  }, [restore]);
   return (
     <>
-      <button type="button" onClick={restoreTwice}>
-        Restaurer
-      </button>
       <button type="button" onClick={() => void restore()}>
         Restaurer encore
       </button>
@@ -73,7 +74,6 @@ describe("restauration de session (A-AUTH-02)", () => {
         <Probe />
       </AuthProvider>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Restaurer" }));
     expect(await screen.findByText("jeton-1")).toBeInTheDocument();
     expect(calls.refresh).toBe(1);
   });
@@ -85,7 +85,6 @@ describe("restauration de session (A-AUTH-02)", () => {
         <Probe />
       </AuthProvider>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Restaurer" }));
     expect(await screen.findByText("jeton-1")).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "Restaurer encore" }),

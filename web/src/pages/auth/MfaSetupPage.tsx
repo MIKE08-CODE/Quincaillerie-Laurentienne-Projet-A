@@ -1,10 +1,15 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
 import { adminApi } from "../../api/admin";
 import { useAuth } from "../../auth/AuthContext";
+import { Loading } from "../../components/StatusMessage";
+import { validateOtp } from "../../validation/rules";
+import { useForm } from "../../validation/useForm";
 import { AuthError } from "./AuthError";
+import { TextField } from "./AuthParts";
 
 /**
  * Configuration de la MFA TOTP du personnel (A-AUTH-06), avec le jeton limité reçu à la connexion.
@@ -18,7 +23,8 @@ export function MfaSetupPage() {
     secret: string;
     otpauth_uri: string;
   } | null>(null);
-  const [code, setCode] = useState("");
+  const form = useForm({ code: "" }, { code: validateOtp });
+  const [qr, setQr] = useState<{ uri: string; image: string } | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const started = useRef(false); // une seule demande de clé, même en StrictMode
@@ -29,8 +35,28 @@ export function MfaSetupPage() {
     adminApi.mfaSetup(setupToken).then(setSecret).catch(setError);
   }, [setupToken]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  // Code QR de l'adresse otpauth, généré dans le navigateur : la clé ne quitte jamais la page.
+  const otpauthUri = secret?.otpauth_uri;
+  useEffect(() => {
+    if (!otpauthUri) return;
+    let active = true;
+    QRCode.toDataURL(otpauthUri, {
+      errorCorrectionLevel: "M",
+      margin: 2,
+      width: 240,
+    })
+      .then((image) => {
+        if (active) setQr({ uri: otpauthUri, image });
+      })
+      .catch(() => undefined); // sans code QR, la saisie manuelle de la clé reste possible
+    return () => {
+      active = false;
+    };
+  }, [otpauthUri]);
+  // L'image n'est affichée que pour la clé courante (jamais celle d'une clé précédente).
+  const qrImage = secret && qr?.uri === secret.otpauth_uri ? qr.image : null;
+
+  const submit = form.handleSubmit(async ({ code }) => {
     if (!setupToken) return;
     setBusy(true);
     setError(null);
@@ -44,58 +70,70 @@ export function MfaSetupPage() {
     } finally {
       setBusy(false);
     }
-  }
+  });
 
   if (!setupToken) {
     return (
-      <section className="auth">
+      <>
         <h1>{t("mfa.title")}</h1>
-        <p>
+        <p className="auth-card__lead">
           {t("mfa.signInFirst")}{" "}
-          <Link to="/connexion">{t("auth.login.title")}</Link>
+          <Link to="/connexion">{t("auth.login.submit")}</Link>
         </p>
-      </section>
+      </>
     );
   }
 
   return (
-    <section className="auth">
+    <>
       <h1>{t("mfa.title")}</h1>
-      <p>{t("mfa.intro")}</p>
+      <p className="auth-card__lead">{t("mfa.intro")}</p>
+      {!secret && !error && <Loading />}
+      {secret && qrImage && (
+        <figure className="mfa-qr">
+          <img src={qrImage} alt={t("mfa.qrAlt")} width={200} height={200} />
+          <figcaption>{t("mfa.qrHelp")}</figcaption>
+        </figure>
+      )}
       {secret && (
-        <dl className="specs">
-          <dt>{t("mfa.secret")}</dt>
-          <dd>
-            <code data-testid="mfa-secret">{secret.secret}</code>
-          </dd>
-          <dt>{t("mfa.uri")}</dt>
-          <dd>
-            <code className="mfa__uri">{secret.otpauth_uri}</code>
-          </dd>
+        <dl className="secret-box">
+          <div>
+            <dt>{t("mfa.secret")}</dt>
+            <dd>
+              <code data-testid="mfa-secret">{secret.secret}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>{t("mfa.uri")}</dt>
+            <dd>
+              <code>{secret.otpauth_uri}</code>
+            </dd>
+          </div>
         </dl>
       )}
-      <form className="form" onSubmit={submit}>
-        <label className="field">
-          <span>{t("auth.fields.mfaCode")}</span>
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="\d{6}"
-            maxLength={6}
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          />
-        </label>
+      <form className="form" noValidate onSubmit={submit}>
+        <TextField
+          label={t("auth.fields.mfaCode")}
+          className="input otp"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="\d{6}"
+          maxLength={6}
+          required
+          {...form.text("code")}
+          onChange={(e) =>
+            form.set("code", e.target.value.replace(/\D/g, "").slice(0, 6))
+          }
+        />
         <AuthError error={error} />
         <button
           type="submit"
-          className="button"
-          disabled={busy || code.length !== 6 || !secret}
+          className="button button--lg button--block"
+          disabled={busy || !secret}
         >
           {t("mfa.enable")}
         </button>
       </form>
-    </section>
+    </>
   );
 }

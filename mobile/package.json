@@ -17,14 +17,18 @@
     "lint": "eslint App.tsx index.ts src"
   },
   "dependencies": {
+    "@expo-google-fonts/geist": "0.4.2",
     "@stripe/stripe-react-native": "0.86.0",
     "expo": "58.1.1",
+    "expo-brightness": "58.0.3",
     "expo-crypto": "58.0.9",
+    "expo-font": "58.0.12",
     "expo-secure-store": "58.0.3",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.1",
     "react-native": "0.88.1",
     "react-native-qrcode-svg": "6.3.57",
+    "react-native-safe-area-context": "5.11.1",
     "react-native-svg": "15.16.2"
   },
   "devDependencies": {
@@ -40,7 +44,14 @@
   },
   "overrides": {
     "glob": "^14.0.6",
-    "test-exclude": "^7.0.2"
+    "test-exclude": {
+      ".": "^7.0.2",
+      "minimatch": "11.0.12"
+    },
+    "css-what": "8.1.0",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.12"
+    }
   },
   "jest": {
     "preset": "jest-expo",

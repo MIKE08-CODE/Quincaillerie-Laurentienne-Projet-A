@@ -67,11 +67,28 @@ def list_products(
     lang: Literal["fr", "en"] = Query("fr", description="Langue utilisée pour le tri par nom."),
     category_id: uuid.UUID | None = Query(None, description="Catégorie (ses sous-catégories sont incluses)."),
     brand_id: uuid.UUID | None = Query(None, description="Marque."),
+    min_price_cents: int | None = Query(None, ge=0, le=100_000_000, description="Prix minimal (cents)."),
+    max_price_cents: int | None = Query(None, ge=0, le=100_000_000, description="Prix maximal (cents)."),
+    store_id: uuid.UUID | None = Query(
+        None, description="Seulement les produits disponibles dans ce magasin."
+    ),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Produits actifs. Le filtre `category_id` inclut toutes les sous-catégories (A-CAT-01)."""
+    """Produits actifs. Le filtre `category_id` inclut toutes les sous-catégories (A-CAT-01). Les filtres
+    de prix, de marque et de magasin se combinent (A-CAT-04)."""
+    if min_price_cents is not None and max_price_cents is not None and min_price_cents > max_price_cents:
+        raise ValidationFailed("invalid_price_range", "Le prix minimal dépasse le prix maximal.")
     result = catalog_service.list_products(
-        db, page=page, size=size, sort=sort, lang=lang, category_id=category_id, brand_id=brand_id
+        db,
+        page=page,
+        size=size,
+        sort=sort,
+        lang=lang,
+        category_id=category_id,
+        brand_id=brand_id,
+        min_price_cents=min_price_cents,
+        max_price_cents=max_price_cents,
+        store_id=store_id,
     )
     return {"items": result.items, "page": page, "size": size, "total": result.total}
 
