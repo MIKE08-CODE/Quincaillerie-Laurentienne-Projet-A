@@ -1,0 +1,92 @@
+# Compilation APK candidate L3 - branche CI isolee.
+name: apk-recette-l3
+
+on:
+  push:
+    branches: [ci/apk-recette-l3]
+    paths: [.github/workflows/apk-recette-l3.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SOURCE_SHA: 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f
+      EXPO_PUBLIC_API_BASE_URL: https://quincaillerie-laurentienne-api.onrender.com/api/v1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Installer SDK et d├⌐pendances verrouill├⌐es
+        working-directory: mobile
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$RUNNER_TEMP/android-sdk}}"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ] && [ -d "$sdk_root/cmdline-tools" ]; then
+            sdkmanager="$(find "$sdk_root/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
+          fi
+          if [ -z "$sdkmanager" ]; then
+            mkdir -p "$sdk_root/cmdline-tools"
+            curl -fsSL --retry 2 https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+            unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/android-tools"
+            mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$sdk_root/cmdline-tools/latest"
+            sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          "$sdkmanager" --sdk_root="$sdk_root" --channel=3 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+          npm ci --no-fund
+          npx --no-install expo prebuild --platform android --no-install
+      - name: ├ëcarter TapAndPay du seul module Stripe Issuing
+        working-directory: mobile
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const path = 'node_modules/@stripe/stripe-react-native/android/build.gradle';
+          const source = readFileSync(path, 'utf8');
+          const dependency = 'compileOnly "com.stripe:stripe-android-issuing-push-provisioning:1.3.0"';
+          const count = source.split(dependency).length - 1;
+          if (count === 0) {
+            console.log('Ancienne declaration Stripe absente : aucun patch applique.');
+            process.exit(0);
+          }
+          if (count !== 1) throw new Error('Declaration Stripe ambigue.');
+          const adjusted = 'compileOnly("com.stripe:stripe-android-issuing-push-provisioning:1.3.0") {\n' +
+            '    exclude group: "com.google.android.gms", module: "play-services-tapandpay"\n  }';
+          writeFileSync(path, source.replace(dependency, adjusted));
+          NODE
+          cat >> android/app/proguard-rules.pro <<'R8'
+
+          # Les classes compileOnly de Stripe Issuing sont prot├⌐g├⌐es par d├⌐tection ├á l'ex├⌐cution.
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivity$f
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter$Args
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningActivityStarter$Error
+          -dontwarn com.stripe.android.pushProvisioning.PushProvisioningEphemeralKeyProvider
+          R8
+      - name: Compiler et v├⌐rifier lΓÇÖAPK de recette
+        working-directory: mobile/android
+        run: |
+          if [ -n "$JAVA_HOME_17_X64" ]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
+          ./gradlew --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64 :app:assembleRelease
+          output="$RUNNER_TEMP/ql-apk"
+          mkdir -p "$output"
+          filename="Quincaillerie-Mobile-${SOURCE_SHA:0:7}-recette.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$output/$filename"
+          cd "$output"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$filename"
+          sha256sum "$filename" > SHA256SUMS.txt
+          printf '%s\n' "$SOURCE_SHA" > SOURCE-SHA.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quincaillerie-android-3d4ccc8-recette-l3
+          path: ${{ runner.temp }}/ql-apk/
+          if-no-files-found: error
+          retention-days: 30
