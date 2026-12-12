@@ -144,6 +144,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setProblem("error");
       } finally {
         setBusy(false);
+        setRevision((n) => n + 1);
       }
     },
     [clientToken],
@@ -183,6 +184,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           return false;
         } finally {
           setBusy(false);
+          setRevision((n) => n + 1);
         }
       }
       const index = guest.items.findIndex((i) => i.product_id === product.id);
