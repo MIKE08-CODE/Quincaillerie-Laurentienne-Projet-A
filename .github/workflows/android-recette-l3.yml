@@ -1,0 +1,294 @@
+name: Android recette L3
+
+on:
+  push:
+    branches: [ci/apk-recette-l3]
+    paths:
+      - '.github/workflows/android-recette-l3.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  recette-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      APK_SOURCE: 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f
+      APK_HASH: cb6da9c1e54eaa7e525f44981619c7c265b9f6b36703ad6f3c9561565f499d6f
+      PACKAGE: ca.quincaillerielaurentienne.mobile
+      API_URL: https://quincaillerie-laurentienne-api.onrender.com/api/v1
+
+    steps:
+      - name: Prepare evidence directory
+        run: mkdir -p "$RUNNER_TEMP/preuves"
+
+      - name: Download existing APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          gh run download 49031088088 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name quincaillerie-android-3d4ccc8-recette-l3 \
+            --dir "$RUNNER_TEMP/apk"
+
+          cd "$RUNNER_TEMP/apk"
+
+          test "$(tr -d '\r\n' < SOURCE-SHA.txt)" = "$APK_SOURCE"
+
+          sha256sum -c SHA256SUMS.txt
+
+          echo "$APK_HASH  Quincaillerie-Mobile-3d4ccc8-recette.apk" \
+            | sha256sum -c -
+
+          cp SOURCE-SHA.txt SHA256SUMS.txt "$RUNNER_TEMP/preuves/"
+
+      - name: Check public catalogue
+        run: |
+          curl -fsS \
+            --retry 2 \
+            --retry-delay 5 \
+            --max-time 90 \
+            "$API_URL/products?page=1&size=20&sort=name_asc" \
+            -o "$RUNNER_TEMP/preuves/catalogue.json"
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "preuves/catalogue.json"
+          products = json.loads(path.read_text())["items"]
+          assert products, "Empty public catalogue"
+          print("Public products:", len(products))
+          PY
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+          test -r /dev/kvm
+          test -w /dev/kvm
+
+      - name: Prepare Android verification script
+        run: |
+          cat > "$RUNNER_TEMP/verify.py" <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          proof = Path(os.environ["RUNNER_TEMP"]) / "preuves"
+          package = os.environ["PACKAGE"]
+          apk = Path(os.environ["RUNNER_TEMP"]) / "apk" / \
+              "Quincaillerie-Mobile-3d4ccc8-recette.apk"
+
+          report = {
+              "source": os.environ["APK_SOURCE"],
+              "installation": False,
+              "launch": False,
+              "process_alive": False,
+              "catalogue_visible": False,
+              "matched_products": [],
+              "business_recipe_complete": False,
+          }
+
+          def adb(*args, timeout=45, check=True):
+              return subprocess.run(
+                  ["adb", *args],
+                  capture_output=True,
+                  timeout=timeout,
+                  check=check,
+              )
+
+          def save_command(name, *args):
+              try:
+                  result = adb(*args, check=False)
+                  (proof / name).write_bytes(
+                      result.stdout + b"\n" + result.stderr
+                  )
+              except Exception as exc:
+                  print(name, type(exc).__name__)
+
+          def screenshot(name):
+              try:
+                  result = adb("exec-out", "screencap", "-p")
+                  (proof / name).write_bytes(result.stdout)
+              except Exception as exc:
+                  print("Screenshot:", type(exc).__name__)
+
+          try:
+              save_command("device.txt", "shell", "getprop")
+
+              adb("logcat", "-c")
+
+              installed = adb("install", str(apk), timeout=180)
+              print(installed.stdout.decode(errors="replace"))
+
+              assert b"Success" in installed.stdout
+              report["installation"] = True
+
+              save_command("package.txt", "shell", "dumpsys", "package", package)
+
+              activity = adb(
+                  "shell", "cmd", "package", "resolve-activity",
+                  "--brief", package
+              ).stdout.decode(errors="replace").strip().splitlines()[-1]
+
+              assert activity.startswith(package + "/"), activity
+
+              print("Activity:", activity)
+
+              launched = adb(
+                  "shell", "am", "start", "-W", "-n", activity
+              ).stdout.decode(errors="replace")
+
+              (proof / "launch.txt").write_text(launched)
+              print(launched)
+
+              assert "Status: ok" in launched
+              report["launch"] = True
+
+              products = json.loads(
+                  (proof / "catalogue.json").read_text()
+              )["items"]
+
+              def normalize(value):
+                  return " ".join(value.casefold().split())
+
+              names = {
+                  normalize(product[key]): product[key]
+                  for product in products
+                  for key in ("name_fr", "name_en")
+                  if product.get(key)
+              }
+
+              time.sleep(15)
+              screenshot("01-startup.png")
+
+              for attempt in range(1, 19):
+                  print("Catalogue check:", attempt)
+
+                  pid = adb(
+                      "shell", "pidof", package, check=False
+                  ).stdout.decode().strip()
+
+                  report["process_alive"] = bool(pid)
+                  print("PID:", pid or "absent")
+
+                  if not pid:
+                      raise RuntimeError("Application process stopped")
+
+                  try:
+                      adb(
+                          "shell", "uiautomator", "dump",
+                          "/sdcard/catalogue.xml"
+                      )
+
+                      xml = adb(
+                          "exec-out", "cat", "/sdcard/catalogue.xml"
+                      ).stdout
+
+                      (proof / f"ui-{attempt:02}.xml").write_bytes(xml)
+
+                      nodes = ElementTree.fromstring(xml).iter("node")
+
+                      labels = {
+                          normalize(node.get(attr, ""))
+                          for node in nodes
+                          if node.get("package") == package
+                          for attr in ("text", "content-desc")
+                          if node.get(attr, "").strip()
+                      }
+
+                      matched = sorted(
+                          original
+                          for name, original in names.items()
+                          if any(
+                              name == label or name in label
+                              for label in labels
+                          )
+                      )
+
+                      print("Visible labels:", len(labels))
+                      print("Matched products:", matched)
+
+                      if matched:
+                          report["catalogue_visible"] = True
+                          report["matched_products"] = matched
+                          screenshot("02-catalogue.png")
+                          break
+
+                  except (
+                      subprocess.SubprocessError,
+                      ElementTree.ParseError,
+                  ) as exc:
+                      print("UI error:", type(exc).__name__)
+
+                  time.sleep(5)
+
+              assert report["catalogue_visible"], \
+                  "No public catalogue product visible"
+
+              # Verify that the process remains alive.
+              time.sleep(10)
+
+              report["process_alive"] = bool(
+                  adb("shell", "pidof", package, check=False).stdout.strip()
+              )
+
+              assert report["process_alive"]
+
+              print("ANDROID TECHNICAL RECIPE PASSED")
+
+          except Exception as exc:
+              report["error"] = str(exc)
+              raise
+
+          finally:
+              screenshot("03-final.png")
+
+              save_command("logcat.txt", "logcat", "-d", "-v", "threadtime")
+              save_command("crashes.txt", "logcat", "-b", "crash", "-d")
+              save_command("activities.txt", "shell", "dumpsys", "activity", "activities")
+              save_command("connectivity.txt", "shell", "dumpsys", "connectivity")
+
+              (proof / "rapport-recette.json").write_text(
+                  json.dumps(report, indent=2, ensure_ascii=False),
+                  encoding="utf-8"
+              )
+
+              print(json.dumps(report, indent=2))
+          PY
+
+      - name: Install and test existing APK
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-linux-hw-accel: false
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 "$RUNNER_TEMP/verify.py"
+
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-recette-l3-preuves
+          path: ${{ runner.temp }}/preuves/
+          retention-days: 30
+          if-no-files-found: warn
