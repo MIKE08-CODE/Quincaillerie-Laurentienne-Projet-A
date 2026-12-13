@@ -139,3 +139,65 @@ Les achats concurrents visent justement les mêmes lignes : c'est le cas favorab
   - test HTTP de #73, rapporté dans #108 avec 5 réponses 201, 45 réponses 409 `insufficient_stock`, 5 unités réservées et aucun écart au grand livre ;
   - tests A-D4 de #74 et #99.
 - **Actuelles :** sur `main` (`39d6ab8`), l'exécution `api-ci` [48363275679](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/48363275679) donne **872 tests réussis, 0 ignoré**, sur PostgreSQL 16. `test_inventory_reservations.py`, `test_orders_pickup.py`, `test_checkout.py`, `test_staff_inventory.py` et `test_cart.py` y passent sans échec. Le journal est en mode `-q` : il ne nomme pas les tests individuellement, et aucune mesure chiffrée n'en est extraite ici. Les résultats chiffrés de recette sont dans le [registre des preuves](livraison/L2-PREUVES.md).
+
+## A-D5 - Isolation des avis clients et protection du RAG
+
+### Risque
+
+Un avis client constitue une donnee non fiable. Son contenu
+ne doit pas modifier les instructions de l'assistant.
+
+### Solution retenue
+
+- Separation des avis clients et du corpus documentaire.
+- Ingestion depuis des documents Markdown controles.
+- Audit et validation humaine avant ingestion externe.
+- Exclusion des avis, independamment de leur statut.
+- Passages documentaires traites comme des donnees.
+- Garde-fous et filtrage des reponses du RAG.
+
+### Validation locale du 13 decembre 2026
+
+Commit source : `3d4ccc8843f6e03567aa3b026b331b31e3d8f14f`.
+
+| Verification | Resultat |
+| --- | --- |
+| Pipeline RAG, RAG V2 et audit du corpus | 90/90 |
+| Isolation des avis pending | Reussi |
+| Isolation des avis approved | Reussi |
+| Isolation des avis rejected | Reussi |
+| Regle documentaire FR | Reussi |
+| Regle documentaire EN | Reussi |
+
+Total : 95 tests reussis sur deux executions distinctes.
+
+Les tests utilisent PostgreSQL dans des bases isolees et
+HashingEmbedder pour eviter tout appel au fournisseur externe.
+
+Le marqueur synthetique des avis reste absent des fragments
+indexes et du contexte documentaire construit. Le document
+officiel reste accessible.
+
+Test de non-regression :
+`api/tests/test_ad5_review_isolation.py`.
+
+### References des preuves locales
+
+- `AD5-TESTS-20261213020103`
+- `AD5-ISOLATION-20261213020945`
+
+Les archives contiennent les journaux pytest, rapports XML,
+rapports JSON et empreintes SHA256.
+
+### Limites
+
+Les avis sont inseres directement dans la base de test.
+Le parcours complet de publication et de moderation via API
+n'est pas couvert par cette recette.
+
+Le contexte documentaire est verifie sans appel au modele
+Gemini reel. Le comportement du modele externe n'est donc
+pas valide par ces tests.
+
+Statut : isolation structurelle validee localement.
+Validation de bout en bout restante.
