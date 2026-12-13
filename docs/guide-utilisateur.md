@@ -40,3 +40,76 @@ Raccourcis / Shortcuts : F2 cueillette/pickup, F3 stocks/stock, F5 actualiser/re
 Tableau de bord, produits, personnel (création, rôle, magasins, désactivation), journal d'audit, avis à
 modérer, outils (import CSV, codes promotionnels, documents de l'assistant). MFA obligatoire.
 *Dashboard, products, staff, audit log, review moderation, tools (CSV import, promo codes, assistant documents). MFA required.*
+
+## Installation et acces / Installation and access
+
+### Web
+
+FR : ouvrir l'adresse Web communiquee par l'equipe.
+Utiliser un navigateur recent.
+
+EN: Open the Web address provided by the team.
+Use a recent browser.
+
+### Desktop - Windows
+
+FR :
+
+1. Recuperer l'installateur Windows autorise.
+2. Verifier son empreinte SHA256.
+3. Executer l'installation.
+4. Ouvrir Quincaillerie Laurentienne.
+5. Choisir FR ou EN.
+6. Se connecter avec un compte personnel autorise.
+7. Configurer le MFA si demande.
+
+EN:
+
+1. Obtain the authorized Windows installer.
+2. Verify its SHA256 checksum.
+3. Run the installer.
+4. Launch Quincaillerie Laurentienne.
+5. Select FR or EN.
+6. Sign in with an authorized staff account.
+7. Configure MFA when requested.
+
+L'installateur candidat RC3 n'est pas signe.
+The RC3 candidate installer is unsigned.
+
+### Mobile - Android
+
+FR : recuperer l'APK de recette autorise, verifier
+son empreinte, installer sur un appareil compatible
+puis ouvrir l'application.
+
+EN: Obtain the authorized test APK, verify its
+checksum, install on a compatible device and
+launch the application.
+
+L'APK actuel est un artefact de recette.
+The current APK is a test artifact.
+
+## Depannage / Troubleshooting
+
+| Probleme / Issue | Solution |
+|---|---|
+| Connexion impossible / Login failed | Verifier compte et mot de passe / Check credentials |
+| MFA refuse / MFA rejected | Verifier l'heure de l'appareil / Check device time |
+| Catalogue indisponible / Catalogue unavailable | Verifier la connexion / Check connectivity |
+| Paiement en attente / Pending payment | Consulter le statut avant de repayer / Check order status before paying again |
+| QR illisible / Unreadable QR | Utiliser numero et nom / Use order number and name |
+| Assistant indisponible / Advisor unavailable | Reessayer plus tard / Try again later |
+
+## Protection des donnees / Data protection
+
+Ne jamais partager son mot de passe ou son code MFA.
+Se deconnecter apres utilisation d'un poste partage.
+
+Never share passwords or MFA codes.
+Sign out after using a shared workstation.
+
+## Etat de validation
+
+Ce guide decrit les fonctionnalites implementees.
+Les recettes metier incompletes sont documentees
+dans le rapport de validation finale L3.
