@@ -20,6 +20,7 @@ from tests.conftest import PASSWORD
 from tests.test_mfa import ENABLE, LOGIN, SETUP, VERIFY, bearer, enroll
 
 NEW_PASSWORD = "Scie-Rabot-Équerre-2026"
+OTHER_NEW_PASSWORD = "Marteau-Clou-Vis-2027"
 ISSUE = 301
 APPROVER = "Araame"
 OPERATOR = "MIKE08-CODE"
@@ -254,7 +255,7 @@ def test_approval_is_single_use(db, enrolled_admin, client):
             source,
             email=user.email,
             issue_number=ISSUE,
-            new_password="Marteau-Clou-Vis-2027",
+            new_password=OTHER_NEW_PASSWORD,
             execute=True,
         )
     assert exc.value.code == "approval_already_used"
