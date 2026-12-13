@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SOURCE_SHA: 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f
+      SOURCE_SHA: d844af1b2defa0f01a791a08e601da7cd01b3224
       EXPO_PUBLIC_API_BASE_URL: https://quincaillerie-laurentienne-api.onrender.com/api/v1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f
+          ref: d844af1b2defa0f01a791a08e601da7cd01b3224
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -86,7 +86,7 @@ jobs:
           printf '%s\n' "$SOURCE_SHA" > SOURCE-SHA.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: quincaillerie-android-3d4ccc8-recette-l3
+          name: quincaillerie-android-d844af1-recette-l3
           path: ${{ runner.temp }}/ql-apk/
           if-no-files-found: error
           retention-days: 30
