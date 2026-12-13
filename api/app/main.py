@@ -231,6 +231,7 @@ def create_app() -> FastAPI:
         """En-têtes de sécurité ajoutés à chaque réponse (ENF-03)."""
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["X-Frame-Options"] = "DENY"
         if request.url.path.startswith("/api/"):

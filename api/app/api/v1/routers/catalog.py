@@ -127,7 +127,12 @@ def get_availability(request: Request, product_id: uuid.UUID, db: Session = Depe
 @limiter.limit(PUBLIC_READ_LIMIT)
 def search(
     request: Request,
-    q: str = Query(min_length=1, max_length=100, description="Texte recherché, en français ou en anglais."),
+    q: str = Query(
+        min_length=1,
+        max_length=100,
+        pattern=r"^[^\x00]*$",
+        description="Texte recherché, en français ou en anglais.",
+    ),
     page: int = PageParam,
     size: int = SizeParam,
     db: Session = Depends(get_db),
