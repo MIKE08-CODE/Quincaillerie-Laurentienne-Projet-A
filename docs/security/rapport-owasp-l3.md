@@ -55,3 +55,103 @@ Procédure (environnement isolé, jamais la production) :
 | `css-what` 8 forcé (module ESM sous `css-select` 5) | À valider par le responsable (#201) ; recette des codes QR Android |
 | Démarrages à froid et limites de l'hébergement gratuit | Accepté (§6.3) |
 | Analyse ZAP non encore exécutée | Ouvert : à faire avant la remise |
+
+
+---
+
+## Recette ZAP du 13 decembre 2026
+
+### Environnement
+
+- Candidat initial : 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f.
+- OWASP ZAP : version 2.17.1.
+- Scan actif OpenAPI non authentifie.
+- API locale et bases PostgreSQL isolees.
+- Stripe, Google OAuth et RAG desactives.
+- Meme image Docker et memes parametres de scan.
+- Restauration de la sauvegarde avant scan dans une nouvelle base.
+
+### Resultats avant et apres correction
+
+| Indicateur | Avant | Apres |
+|---|---:|---:|
+| URL recensees | 269 | 269 |
+| Regles signalees PASS | 119 | 120 |
+| Alertes elevees | 0 | 0 |
+| Alertes moyennes | 0 | 0 |
+| Alertes faibles | 2 | 1 |
+| Alertes informatives | 4 | 4 |
+| Occurrences HTTP 500 signalees | 1 | 0 |
+| Occurrences CORP absent | 5 | 0 |
+| Occurrences HTTP 503 signalees | 7 | 7 |
+| Duree du scan en secondes | 657.37 | 656.35 |
+
+### Corrections realisees
+
+1. Validation du parametre q de la recherche catalogue :
+   rejet du caractere NUL avant execution SQL.
+   Reponse HTTP 422 au lieu de HTTP 500.
+
+2. Ajout de Cross-Origin-Resource-Policy: same-origin
+   dans le middleware de securite.
+   Configuration CORS existante conservee.
+
+### Tests de non-regression
+
+- 88 tests reussis, aucun echec.
+- 7 avertissements non bloquants lies aux dependances
+  et aux routes du dispositif de test.
+- Ruff et compilation Python reussis.
+- 5 verifications HTTP reelles reussies.
+- Recherche normale FR et EN fonctionnelle.
+- Validation NUL et en-tetes CORP/CORS confirmes.
+
+### Risques residuels et limites
+
+L'unique alerte faible restante concerne sept reponses
+HTTP 503 attendues :
+
+- Google OAuth : 3 occurrences.
+- Stripe : 2 occurrences.
+- RAG : 2 occurrences.
+
+Ces services ont ete volontairement desactives dans
+l'environnement de recette.
+
+Les quatre alertes informatives subsistent.
+
+Le scan ne couvre pas integralement les parcours
+authentifies, les autorisations metier, le frontend
+et les services externes actifs.
+
+Les limitations de requetes, les limites de duree
+et les mises a jour automatiques des extensions ZAP
+peuvent affecter la couverture et la comparabilite.
+
+La compatibilite CORP avec les clients reels reste
+a verifier dans les recettes d'integration.
+
+L'absence d'alerte elevee ou moyenne ne constitue
+pas une certification de securite.
+
+### References des preuves locales
+
+- OWASP-ZAP-ACTIF-REPRISE-20261213-004114
+- OWASP-FIX-20261213005758
+- OWASP-ZAP-ACTIF-APRES-20261213010532
+
+Les archives contiennent les rapports HTML et JSON,
+les journaux, les resultats pytest, les comparaisons,
+les empreintes SHA256 et les references du code teste.
+
+Le code retour ZAP 2 correspond aux avertissements
+restants et non a un echec technique.
+
+### Conclusion
+
+Les deux anomalies ciblees sont corrigees et les
+tests de non-regression sont reussis.
+
+La comparaison ZAP avant/apres est disponible.
+La conformite globale reste soumise aux recettes
+complementaires et a la validation du candidat integre.
