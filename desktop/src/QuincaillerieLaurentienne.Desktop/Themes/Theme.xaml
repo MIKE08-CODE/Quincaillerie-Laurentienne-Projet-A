@@ -389,6 +389,12 @@
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Margin" Value="0,10,0,4"/>
     </Style>
+
+    <Style x:Key="FieldControlLabel" TargetType="Label">
+        <Setter Property="Foreground" Value="{StaticResource Ink2Brush}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Margin" Value="0,10,0,4"/>
+    </Style>
     <Style TargetType="ListBox">
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>

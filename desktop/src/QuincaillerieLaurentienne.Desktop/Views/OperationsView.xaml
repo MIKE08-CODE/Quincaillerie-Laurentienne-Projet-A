@@ -31,9 +31,9 @@
                     <StackPanel>
                         <TextBlock Text="{i18n:T adjust.title}" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{i18n:T adjust.hint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                        <Label Content="{i18n:T adjust.quantity}" Target="{Binding ElementName=AdjQty}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T adjust.quantity}" Target="{Binding ElementName=AdjQty}" Style="{StaticResource FieldControlLabel}"/>
                         <TextBox x:Name="AdjQty" Text="{Binding AdjustmentQuantity, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left"/>
-                        <Label Content="{i18n:T adjust.reason}" Target="{Binding ElementName=AdjReason}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T adjust.reason}" Target="{Binding ElementName=AdjReason}" Style="{StaticResource FieldControlLabel}"/>
                         <ComboBox x:Name="AdjReason" ItemsSource="{x:Static vm:StaffDashboardViewModel.AdjustmentReasons}" SelectedItem="{Binding AdjustmentReason}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
@@ -41,7 +41,7 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Label Content="{i18n:T adjust.note}" Target="{Binding ElementName=AdjNote}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T adjust.note}" Target="{Binding ElementName=AdjNote}" Style="{StaticResource FieldControlLabel}"/>
                         <TextBox x:Name="AdjNote" Text="{Binding AdjustmentNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="500"/>
                         <Button Content="{i18n:T adjust.submit}" Command="{Binding AdjustCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                         <TextBlock Text="{i18n:T adjust.pending}" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
@@ -71,9 +71,9 @@
                     <StackPanel>
                         <TextBlock Text="{i18n:T transfer.title}" Style="{StaticResource SectionTitle}"/>
                         <StackPanel Visibility="{Binding CanReceive, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
-                            <Label Content="{i18n:T transfer.from}" Target="{Binding ElementName=TrSource}" Style="{StaticResource FieldLabel}"/>
+                            <Label Content="{i18n:T transfer.from}" Target="{Binding ElementName=TrSource}" Style="{StaticResource FieldControlLabel}"/>
                             <ComboBox x:Name="TrSource" ItemsSource="{Binding OtherStores}" SelectedItem="{Binding TransferSource}" DisplayMemberPath="ShortName"/>
-                            <Label Content="{i18n:T transfer.quantity}" Target="{Binding ElementName=TrQty}" Style="{StaticResource FieldLabel}"/>
+                            <Label Content="{i18n:T transfer.quantity}" Target="{Binding ElementName=TrQty}" Style="{StaticResource FieldControlLabel}"/>
                             <TextBox x:Name="TrQty" Text="{Binding TransferQuantity, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left"/>
                             <Button Content="{i18n:T transfer.request}" Command="{Binding RequestTransferCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                         </StackPanel>
@@ -105,12 +105,12 @@
                     <StackPanel>
                         <TextBlock Text="{i18n:T return.title}" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{i18n:T return.hint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                        <Label Content="{i18n:T return.order}" Target="{Binding ElementName=RetOrder}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T return.order}" Target="{Binding ElementName=RetOrder}" Style="{StaticResource FieldControlLabel}"/>
                         <TextBox x:Name="RetOrder" Text="{Binding ReturnOrderNumber, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Width="200" HorizontalAlignment="Left"/>
-                        <Label Content="{i18n:T return.quantity}" Target="{Binding ElementName=RetQty}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T return.quantity}" Target="{Binding ElementName=RetQty}" Style="{StaticResource FieldControlLabel}"/>
                         <TextBox x:Name="RetQty" Text="{Binding ReturnQuantity, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left"/>
                         <CheckBox Content="{i18n:T return.resellable}" IsChecked="{Binding ReturnResellable}" Margin="0,10,0,0"/>
-                        <Label Content="{i18n:T return.reason}" Target="{Binding ElementName=RetReason}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T return.reason}" Target="{Binding ElementName=RetReason}" Style="{StaticResource FieldControlLabel}"/>
                         <TextBox x:Name="RetReason" Text="{Binding ReturnReason, UpdateSourceTrigger=PropertyChanged}" MaxLength="500"/>
                         <Button Content="{i18n:T return.submit}" Command="{Binding RecordReturnCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                     </StackPanel>

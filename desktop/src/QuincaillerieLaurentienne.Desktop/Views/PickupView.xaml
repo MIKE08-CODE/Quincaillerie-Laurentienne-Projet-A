@@ -16,14 +16,14 @@
             <StackPanel>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <Label Content="{i18n:T pickup.input}" Target="{Binding ElementName=ScanInput}" Style="{StaticResource FieldLabel}"/>
+                        <Label Content="{i18n:T pickup.input}" Target="{Binding ElementName=ScanInput}" Style="{StaticResource FieldControlLabel}"/>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="{i18n:T pickup.find}" Command="{Binding FindPickupCommand}" Margin="8,0,0,0"/>
                             <TextBox x:Name="ScanInput" Text="{Binding PickupInput, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnScanKeyDown"/>
                         </DockPanel>
                         <TextBlock Text="{Binding PickupHint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <StackPanel Visibility="{Binding PickupNeedsLastName, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
-                            <Label Content="{i18n:T pickup.lastName}" Target="{Binding ElementName=LastNameInput}" Style="{StaticResource FieldLabel}"/>
+                            <Label Content="{i18n:T pickup.lastName}" Target="{Binding ElementName=LastNameInput}" Style="{StaticResource FieldControlLabel}"/>
                             <TextBox x:Name="LastNameInput" Text="{Binding PickupLastName, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                         <WrapPanel Margin="0,12,0,0">
@@ -38,7 +38,7 @@
 
                 <!-- Résultat de la recherche -->
                 <Border Style="{StaticResource Card}" Margin="0,14,0,0"
-                        Visibility="{Binding PickupState, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=found}">
+                        Visibility="{Binding PickupState, Converter={x:Static conv:EqualsToVisibilityConverter.Instance}, ConverterParameter=found}">
                     <StackPanel>
                         <TextBlock Text="{Binding PickupFoundTitle}" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{Binding PickupMatch.Number}" FontWeight="SemiBold" FontSize="18" Margin="0,6,0,0"/>
@@ -50,7 +50,7 @@
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="0,14,0,0" Background="{StaticResource WarnBgBrush}"
-                        Visibility="{Binding PickupState, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=unknown}">
+                        Visibility="{Binding PickupState, Converter={x:Static conv:EqualsToVisibilityConverter.Instance}, ConverterParameter=unknown}">
                     <StackPanel>
                         <TextBlock Text="{i18n:T pickup.unknown}" TextWrapping="Wrap"/>
                         <WrapPanel Margin="0,12,0,0">
@@ -60,7 +60,7 @@
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="0,14,0,0" Background="{StaticResource OkBgBrush}"
-                        Visibility="{Binding PickupState, Converter={x:Static conv:EqualsConverter.Instance}, ConverterParameter=done}">
+                        Visibility="{Binding PickupState, Converter={x:Static conv:EqualsToVisibilityConverter.Instance}, ConverterParameter=done}">
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource OkBrush}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Assertive">
                         <Run Text="{i18n:T pickup.done}"/><Run Text=" "/><Run Text="{Binding PickupDoneNumber, Mode=OneWay}"/>
                     </TextBlock>
