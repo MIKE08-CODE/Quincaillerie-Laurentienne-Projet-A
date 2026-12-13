@@ -16,8 +16,8 @@ jobs:
     timeout-minutes: 30
 
     env:
-      APK_SOURCE: 3d4ccc8843f6e03567aa3b026b331b31e3d8f14f
-      APK_HASH: cb6da9c1e54eaa7e525f44981619c7c265b9f6b36703ad6f3c9561565f499d6f
+      APK_SOURCE: d844af1b2defa0f01a791a08e601da7cd01b3224
+      APK_HASH: 21853F2E48DF5F62F64A76593231CA1AC51149E61B3A42761F59FD8CBCECE398
       PACKAGE: ca.quincaillerielaurentienne.mobile
       API_URL: https://quincaillerie-laurentienne-api.onrender.com/api/v1
 
@@ -31,9 +31,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          gh run download 49031088088 \
+          gh run download 49124418901 \
             --repo "$GITHUB_REPOSITORY" \
-            --name quincaillerie-android-3d4ccc8-recette-l3 \
+            --name quincaillerie-android-d844af1-recette-l3 \
             --dir "$RUNNER_TEMP/apk"
 
           cd "$RUNNER_TEMP/apk"
@@ -42,7 +42,7 @@ jobs:
 
           sha256sum -c SHA256SUMS.txt
 
-          echo "$APK_HASH  Quincaillerie-Mobile-3d4ccc8-recette.apk" \
+          echo "$APK_HASH  Quincaillerie-Mobile-d844af1-recette.apk" \
             | sha256sum -c -
 
           cp SOURCE-SHA.txt SHA256SUMS.txt "$RUNNER_TEMP/preuves/"
@@ -96,7 +96,7 @@ jobs:
           proof = Path(os.environ["RUNNER_TEMP"]) / "preuves"
           package = os.environ["PACKAGE"]
           apk = Path(os.environ["RUNNER_TEMP"]) / "apk" / \
-              "Quincaillerie-Mobile-3d4ccc8-recette.apk"
+              "Quincaillerie-Mobile-d844af1-recette.apk"
 
           report = {
               "source": os.environ["APK_SOURCE"],
