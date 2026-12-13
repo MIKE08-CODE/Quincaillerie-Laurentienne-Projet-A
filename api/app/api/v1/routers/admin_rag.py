@@ -122,5 +122,6 @@ def remove(document_id: uuid.UUID, user: User = Depends(admin), db: Session = De
         raise NotFound("rag_document_not_found", "Document introuvable.")
     db.delete(document)  # fragments supprimés en cascade
     db.commit()
-    logger.info("rag.admin document %s removed by %s", document_id, user.id)
+    safe_document_id = str(document_id).replace("\r", "").replace("\n", "")
+    logger.info("rag.admin document %s removed by %s", safe_document_id, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
