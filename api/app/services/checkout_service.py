@@ -28,7 +28,7 @@ from app.core.errors import Conflict, ServiceUnavailable, ValidationFailed
 from app.models import Cart, CartItem, Order, OrderItem, OrderStatus, Product, Store, User
 from app.payments.stripe_client import StripeClient, StripeError
 from app.repositories import user_repository
-from app.services import inventory_service, order_state, pricing, promotions
+from app.services import inventory_service, order_state, pricing, promo_codes, promotions
 
 logger = logging.getLogger("app.payments")
 
@@ -68,6 +68,7 @@ def expire_due(
                 continue
         order_state.transition(db, order.id, OrderStatus.EXPIRED, order_state.SYSTEM)
         inventory_service.release_for_order(db, order.id)
+        promo_codes.release_for_order(db, order.id)
         expired += 1
     db.commit()
     if expired:
@@ -86,6 +87,7 @@ def _replace_pending_orders(db: Session, user: User) -> list[Order]:
     for order in previous:
         order_state.transition(db, order.id, OrderStatus.CANCELLED, user)
         inventory_service.release_for_order(db, order.id, actor_id=user.id)
+        promo_codes.release_for_order(db, order.id)
     return previous
 
 
@@ -111,6 +113,7 @@ def start_checkout(
     *,
     publishable_key: str,
     checkout_key: str | None = None,
+    promo_code: str | None = None,
 ) -> dict:
     expire_due(db, client)
 
@@ -146,6 +149,7 @@ def start_checkout(
         "cart_id": str(cart.id),
         "store_id": str(cart.store_id),
         "quantities": {str(item.id): item.quantity for item, _ in rows},
+        "promo_code": promo_codes.normalize(promo_code) if promo_code else None,
     }
     pending = db.scalar(
         select(Order)
@@ -166,7 +170,13 @@ def start_checkout(
     try:
         previous = _replace_pending_orders(db, user)
         # Prix relus EN BASE : le panier ne contient aucun prix, et la requête n'en accepte aucun (A-D2).
-        discount = promotions.active_discount(db, rows, now=datetime.now(UTC))
+        now = datetime.now(UTC)
+        discount = promotions.active_discount(db, rows, now=now)
+        subtotal = sum(p.price_cents * item.quantity for item, p in rows)
+        promo, code_discount = (
+            promo_codes.reserve(db, promo_code, subtotal - discount, now=now) if promo_code else (None, 0)
+        )
+        discount += code_discount
         totals = pricing.compute_totals(
             [(p.price_cents, item.quantity) for item, p in rows], discount_cents=discount
         )
@@ -185,6 +195,8 @@ def start_checkout(
         )
         db.add(order)
         db.flush()
+        if promo is not None:
+            promo_codes.record(db, order.id, promo, code_discount)
         db.add_all(
             OrderItem(
                 order_id=order.id,
@@ -227,6 +239,7 @@ def _payment_response(db: Session, client: StripeClient, order_id: uuid.UUID, pu
         # Compensation : la réservation ne doit pas bloquer le stock 15 minutes pour un paiement impossible.
         order_state.transition(db, order.id, OrderStatus.EXPIRED, order_state.SYSTEM)
         inventory_service.release_for_order(db, order.id)
+        promo_codes.release_for_order(db, order.id)
         db.commit()
         raise ServiceUnavailable(
             "payment_unavailable", "Le paiement est momentanément indisponible."

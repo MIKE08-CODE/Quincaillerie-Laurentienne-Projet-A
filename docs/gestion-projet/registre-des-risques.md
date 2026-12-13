@@ -15,7 +15,7 @@ probabilité × impact. **Responsables : à confirmer par l'équipe** (MIKE08-CO
 | R4 | Un seul développeur fusionne, sans relecture (0 approbation, §6.1 en exige 1) | 2 | 3 | 6 | CI obligatoire, fils résolus ; écart consigné | Accepté (décision du responsable) | MIKE08-CODE |
 | R15 | **Images** : stockage persistant | 1 | 1 | 1 | Cloudinary activé le 2026-11-26 ; image servie en production ; l'image téléversée devient l'image principale (#64) ; aucun secret dans les erreurs de démarrage (#63) | Fermé | MIKE08-CODE |
 | R16 | PR Dependabot de versions **majeures** | 1 | 1 | 1 | Traitées le 26 novembre 2026 : #44, #45, #47 fusionnées ; #43 et #48 remplacées par #60 et #61 ; #46 remplacée par #57 ; #42 (React 19.3.1 mobile) non fusionnée, incompatible avec Expo SDK 58 | Fermé | MIKE08-CODE |
-| R14 | **Alerte Dependabot n° 2** — `minimatch` GHSA-g3hv-75wg-m249 (déni de service par motifs glob, modérée), voir détail ci-dessous | 1 | 1 | 1 | Exception documentée dans `mobile/scripts/audit-check.mjs` ; **réévaluation au plus tard le 2026-12-21** | Toléré (fermeture de l'alerte : décision du responsable) | MIKE08-CODE |
+| R14 | **Alertes Dependabot n° 2 et n° 7** — `minimatch`, deux avis modérés ; voir le suivi L3 | 1 | 1 | 1 | Overrides ciblés vers 11.0.12 ; audits locaux à zéro ; exceptions retirées | Atténué localement — CI et intégration attendues | MIKE08-CODE |
 | R6 | PR Dependabot #24 bloquée (Ruff UP042, issue #26) ; #25 (`argon2-cffi` 25) en attente | 1 | 1 | 1 | #58 (`StrEnum`) puis #24 et #25 fusionnées le 26 novembre 2026 ; 426 tests verts ; dépréciations retirées (#59) | Fermé | MIKE08-CODE |
 | R5 | Écart entre le contrat d'API et le code (format d'erreur) | 2 | 2 | 4 | ADR-008 ; écart consigné au §18 du contrat | Ouvert | À confirmer |
 | R9 | Mise en veille de l'API gratuite pendant la démonstration | 2 | 2 | 4 | Réveil 15 min avant ; clients à 60 s (PR #51) ; plan de repli local | Atténué | Présentateur |
@@ -59,3 +59,26 @@ Cotations de travail à confirmer, sur trois niveaux. La criticité est le produ
 | L2-R07 | OpenAI et disponibilité des services externes | 3 | 3 | 9 | Accès autorisé, répétition et relevé des sorties | À désigner | Évaluation réelle bloquée |
 | L2-R08 | Corpus incohérent ou données sensibles dans les sources | 2 | 3 | 6 | Relecture individuelle, empreintes et contrôles §7 | À désigner | Approbation attendue |
 | L2-R09 | Retard de revues, déploiement et documentation décalée | 3 | 3 | 9 | Ordre des PR, revue indépendante et mise à jour du dossier sur SHA final | À désigner | Ouvert |
+
+## Suivi L3 au 11 décembre 2026
+
+### R14 — Correction des dépendances Mobile
+
+Ce suivi actualise le statut historique de R14 sans modifier
+sa cotation initiale.
+
+- Alertes concernées : Dependabot n° 2 et n° 7.
+- Avis : GHSA-g3hv-75wg-m249 et GHSA-c859-jr93-m5j4.
+- Correction locale : minimatch 10.2.6 remplacé par 11.0.12.
+- Audit complet : 22 entrées avant correction, zéro après.
+- Audit production : quatre entrées avant correction, zéro après.
+- Dix métadonnées Linux libc restaurées.
+- Exceptions temporaires retirées du script d'audit.
+- Contrôle strict : 15/15 scénarios simulés réussis.
+- Audit réel : zéro vulnérabilité, aucune exception.
+- Risque résiduel : compatibilité des overrides majeurs.
+- Statut actualisé : atténué localement, non fermé sur main.
+- Validation locale finale du lockfile : réussie le 2026-12-11,
+  dix contrôles sur dix, métadonnées libc préservées.
+- Clôture : après CI Linux, intégration autorisée sur main
+  et vérification des alertes Dependabot.

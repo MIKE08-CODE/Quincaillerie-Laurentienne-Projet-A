@@ -1,6 +1,7 @@
 """Générateurs de réponses (§7.1 étape 4; ADR-011).
 
-- `OpenAIChatProvider` : API `/chat/completions` d'OpenAI (clé fournie, §4.1), seul générateur réel.
+- `GeminiChatProvider` (app/rag/gemini.py) : offre gratuite de Gemini, générateur retenu (ADR-015).
+- `OpenAIChatProvider` : API `/chat/completions` d'OpenAI, facultatif, jamais activé par défaut.
 - `ExtractiveProvider` : générateur LOCAL de développement, sans modèle de langage : il recopie le début
   du passage le plus pertinent avec sa citation. Il sert à faire fonctionner le widget sans clé; ce n'est
   PAS une génération et il ne doit jamais servir à évaluer la qualité du RAG.
@@ -88,6 +89,12 @@ class ExtractiveProvider:
 def get_chat_provider(settings: Settings | None = None) -> ChatProvider:
     settings = settings or get_settings()
     backend = settings.effective_rag_embedding_backend
+    if backend == "gemini":
+        from app.rag.gemini import GeminiChatProvider
+
+        if settings.gemini_api_key is None:  # impossible : la configuration l'exige déjà
+            raise RagUnavailable("GEMINI_API_KEY absente.")
+        return GeminiChatProvider(settings.gemini_api_key.get_secret_value(), settings.gemini_chat_model)
     if backend == "openai":
         if settings.openai_api_key is None:  # impossible : la configuration l'exige déjà
             raise RagUnavailable("OPENAI_API_KEY absente.")

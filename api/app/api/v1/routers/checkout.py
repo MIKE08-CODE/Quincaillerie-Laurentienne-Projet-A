@@ -8,7 +8,7 @@ du webhook signé (A-ORD-05), jamais au retour du navigateur.
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Request, status
+from fastapi import APIRouter, Depends, Header, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_verified_email
@@ -60,6 +60,9 @@ def checkout(
     db: Session = Depends(get_db),
     client: StripeClient = Depends(stripe_client),
     idempotency_key: UUID | None = Header(default=None),
+    promo_code: str | None = Query(
+        None, min_length=3, max_length=30, description="Code promotionnel (A-ORD-10), facultatif."
+    ),
 ) -> dict:
     """Recalcule les prix et les taxes, réserve le stock pendant **15 minutes** et crée le paiement.
 
@@ -74,4 +77,5 @@ def checkout(
         client,
         publishable_key=get_settings().stripe_publishable_key,
         checkout_key=str(idempotency_key) if idempotency_key else None,
+        promo_code=promo_code,
     )

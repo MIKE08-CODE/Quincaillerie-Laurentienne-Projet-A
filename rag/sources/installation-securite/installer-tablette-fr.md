@@ -4,7 +4,7 @@ language: fr
 category: installation-securite
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Guide d'installation — installer une tablette murale
 

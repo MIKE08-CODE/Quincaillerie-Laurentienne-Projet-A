@@ -30,9 +30,11 @@ import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[3]
 QUESTIONS = ROOT / "rag" / "evaluation" / "questions-v1.json"
+QUESTION_SETS = {"v1": QUESTIONS, "v2": ROOT / "rag" / "evaluation" / "questions-v2.json"}
 RESULTS = ROOT / "rag" / "evaluation" / "resultats"
 
 # Comportements attendus → statuts de l'API qui les satisfont.
@@ -58,8 +60,9 @@ def percentile(values: list[float], p: float) -> float | None:
 def load_questions(path: Path = QUESTIONS) -> list[dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
     questions = data["questions"]
-    if len(questions) != 20 or len({q["id"] for q in questions}) != 20:
-        raise ValueError("Le jeu v1 doit contenir 20 questions aux identifiants uniques.")
+    expected_count = 40 if path.name == "questions-v2.json" else 20
+    if len(questions) != expected_count or len({q["id"] for q in questions}) != expected_count:
+        raise ValueError(f"Le jeu doit contenir {expected_count} questions aux identifiants uniques.")
     for q in questions:
         if q["expected_behavior"] not in ACCEPTED or q["language"] not in ("fr", "en"):
             raise ValueError(f"{q['id']} : comportement ou langue invalide.")
@@ -114,7 +117,10 @@ def _post(base_url: str, question: dict, timeout: float) -> dict:
 def run_api(
     base_url: str, questions: list[dict], pause: float, timeout: float
 ) -> tuple[list[dict], list[dict]]:
-    if not base_url.startswith("https://") and "localhost" not in base_url:
+    url = urlsplit(base_url)
+    if not url.hostname or not (
+        url.scheme == "https" or (url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"})
+    ):
         raise ValueError("--base-url doit être en https (ou localhost).")
     rows, answers = [], []
     for i, q in enumerate(questions):
@@ -156,6 +162,8 @@ def run_retrieval(k: int, questions: list[dict]) -> tuple[list[dict], str]:
     from app.rag.retrieval import retrieve
 
     embedder = get_embedder()
+    # Traitement hors ligne : réessais bornés sur 429 (quota gratuit), jamais de bascule.
+    embedder = getattr(embedder, "for_ingestion", lambda: embedder)()
     rows = []
     with SessionLocal() as db:
         for q in questions:
@@ -176,7 +184,12 @@ def run_retrieval(k: int, questions: list[dict]) -> tuple[list[dict], str]:
     return rows, embedder.model_name
 
 
-def write_grading_sheet(path: Path, questions: list[dict], answers: list[dict]) -> None:
+def write_grading_sheet(
+    path: Path, questions: list[dict], answers: list[dict], question_set: str = "v1"
+) -> None:
+    second_evaluator = SECOND_EVALUATOR | (
+        {"Q22", "Q26", "Q31", "Q35", "Q40"} if question_set == "v2" else set()
+    )
     expected = {q["id"]: q for q in questions}
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -205,7 +218,7 @@ def write_grading_sheet(path: Path, questions: list[dict], answers: list[dict]) 
                     " | ".join(a["cited"]),
                     "",
                     "",
-                    "oui" if a["id"] in SECOND_EVALUATOR else "non",
+                    "oui" if a["id"] in second_evaluator else "non",
                     "",
                     "",
                     "",
@@ -214,7 +227,15 @@ def write_grading_sheet(path: Path, questions: list[dict], answers: list[dict]) 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Évaluation du RAG v1 (20 questions).")
+    parser = argparse.ArgumentParser(
+        description="Évaluation du RAG : v1 (20 questions) ou v2 (40, dont adverses)."
+    )
+    parser.add_argument("--set", choices=sorted(QUESTION_SETS), default="v1", help="Jeu de questions.")
+    parser.add_argument(
+        "--ids",
+        default="",
+        help="Sous-ensemble (p. ex. Q21,Q22) : reprendre une évaluation interrompue par le quota gratuit.",
+    )
     sub = parser.add_subparsers(dest="mode", required=True)
     retrieval = sub.add_parser("retrieval", help="Succès @k et latence de récupération (base + embeddings).")
     retrieval.add_argument("--k", type=int, default=5)
@@ -226,13 +247,17 @@ def main(argv: list[str] | None = None) -> int:
     api.add_argument("--timeout", type=float, default=90.0)
     args = parser.parse_args(argv)
 
-    questions = load_questions()
+    questions = load_questions(QUESTION_SETS[args.set])
+    if args.ids:
+        wanted = {item.strip().upper() for item in args.ids.split(",") if item.strip()}
+        questions = [q for q in questions if q["id"] in wanted]
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     RESULTS.mkdir(parents=True, exist_ok=True)
     if args.mode == "retrieval":
         rows, model = run_retrieval(args.k, questions)
         result = {
             "mode": "retrieval",
+            "set": args.set,
             "k": args.k,
             "embedding_model": model,
             "metrics": retrieval_metrics(rows),
@@ -242,6 +267,7 @@ def main(argv: list[str] | None = None) -> int:
         rows, answers = run_api(args.base_url, questions, args.pause, args.timeout)
         result = {
             "mode": "api",
+            "set": args.set,
             "base_url": args.base_url,
             "metrics": api_metrics(rows),
             "rows": [
@@ -250,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
             ],
         }
         sheet = RESULTS / f"grille-notation-{stamp}.csv"
-        write_grading_sheet(sheet, questions, answers)
+        write_grading_sheet(sheet, questions, answers, args.set)
         print(f"Grille de notation à remplir par l'équipe : {sheet}")
     result["executed_at"] = stamp
     out = RESULTS / f"{args.mode}-{stamp}.json"

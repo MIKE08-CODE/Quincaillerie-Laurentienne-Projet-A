@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models.rag import DocumentChunk, RagDocument, Vector
-from app.rag.embeddings import Embedder
+from app.rag.embeddings import Embedder, embed_query
 
 logger = logging.getLogger("app.rag")
 
@@ -50,7 +50,7 @@ def retrieve(
         return []
 
     started = time.perf_counter()
-    query_vector = embedder.embed([question])[0]
+    query_vector = embed_query(embedder, question)
     embedded = time.perf_counter()
 
     query_param = bindparam("query_vector", value=query_vector, type_=Vector(len(query_vector)))

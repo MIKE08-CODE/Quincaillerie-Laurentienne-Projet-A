@@ -10,6 +10,20 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import type { Checkout } from "../../api/cart";
+import { Icon } from "../../components/Icon";
+import { currentLanguage } from "../../i18n";
+import { formatPrice } from "../../i18n/format";
+
+/** Style du champ carte de Stripe, aligné sur les champs du site. */
+const CARD_STYLE = {
+  base: {
+    color: "#16191A",
+    fontSize: "16px",
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "::placeholder": { color: "#8D9490" },
+  },
+  invalid: { color: "#A12A2A", iconColor: "#A12A2A" },
+};
 
 function CardPayment({ checkout }: { checkout: Checkout }) {
   const { t } = useTranslation();
@@ -19,6 +33,7 @@ function CardPayment({ checkout }: { checkout: Checkout }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,16 +58,39 @@ function CardPayment({ checkout }: { checkout: Checkout }) {
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
-      <CardElement onChange={(event) => setReady(event.complete)} />
-      {failed && <p role="alert">{t("cart.paymentError")}</p>}
-      <button
-        type="submit"
-        className="button"
-        disabled={!stripe || !ready || busy}
-      >
-        {t("cart.pay")}
-      </button>
+    <form className="payment-form" onSubmit={(event) => void submit(event)}>
+      <div className="field">
+        <span className="field__label">{t("checkout.cardLabel")}</span>
+        <div className={`card-field${focused ? " is-focused" : ""}`}>
+          <CardElement
+            options={{ style: CARD_STYLE, hidePostalCode: false }}
+            onChange={(event) => setReady(event.complete)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+          />
+        </div>
+        <span className="field__hint">{t("checkout.testMode")}</span>
+      </div>
+      {failed && (
+        <div className="notice notice--error" role="alert">
+          <Icon name="alert" />
+          <p>{t("cart.paymentError")}</p>
+        </div>
+      )}
+      <div>
+        <button
+          type="submit"
+          className="button button--lg"
+          disabled={!stripe || !ready || busy}
+        >
+          {busy && (
+            <span className="spinner spinner--light" aria-hidden="true" />
+          )}
+          {t("checkout.pay", {
+            total: formatPrice(checkout.total_cents, currentLanguage()),
+          })}
+        </button>
+      </div>
     </form>
   );
 }
@@ -65,7 +103,13 @@ export function PaymentForm({ checkout }: { checkout: Checkout }) {
     [checkout.publishable_key, valid],
   );
 
-  if (!valid) return <p role="alert">{t("cart.paymentError")}</p>;
+  if (!valid)
+    return (
+      <div className="notice notice--error" role="alert">
+        <Icon name="alert" />
+        <p>{t("cart.paymentError")}</p>
+      </div>
+    );
   return (
     <Elements
       stripe={stripe}

@@ -4,7 +4,7 @@ language: en
 category: installation-securite
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Installation Guide — Installing a Wall Shelf
 

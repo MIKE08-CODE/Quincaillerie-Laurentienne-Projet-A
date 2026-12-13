@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -13,6 +13,9 @@ const customer = {
   id: "u1",
   role: "client",
   first_name: "Marie",
+  last_name: "Tremblay",
+  email: "marie@example.com",
+  is_email_verified: true,
   language: "fr",
 };
 const pricedCart = {
@@ -58,7 +61,17 @@ it("fusionne le panier invité et utilise les taxes et l'identifiant de tentativ
       case "/api/v1/auth/me":
         return { body: customer };
       case "/api/v1/stores":
-        return { body: [{ id: "s1", name: "Saint-Jérôme" }] };
+        return {
+          body: [
+            {
+              id: "s1",
+              name: "Saint-Jérôme",
+              address: "1200, boulevard du Curé-Labelle",
+              phone: null,
+              opening_hours: {},
+            },
+          ],
+        };
       case "/api/v1/cart":
         return { body: pricedCart };
       case "/api/v1/cart/merge":
@@ -77,11 +90,12 @@ it("fusionne le panier invité et utilise les taxes et l'identifiant de tentativ
     }
   });
   const user = userEvent.setup();
-  renderAt("/panier");
+  renderAt("/paiement");
 
   const button = await screen.findByRole("button", {
-    name: /calculer les taxes/i,
+    name: /calculer le total/i,
   });
+  await waitFor(() => expect(button).toBeEnabled());
   await user.click(button);
   expect(await screen.findByTestId("stripe-form")).toBeInTheDocument();
   expect(screen.getByText("TPS (5 %)")).toBeInTheDocument();

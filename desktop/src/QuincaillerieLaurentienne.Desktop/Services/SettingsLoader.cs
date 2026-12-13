@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using QuincaillerieLaurentienne.Desktop.Models;
+using QuincaillerieLaurentienne.Desktop.I18n;
 
 namespace QuincaillerieLaurentienne.Desktop.Services;
 
@@ -44,7 +45,7 @@ public static class SettingsLoader
             && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
         if (!valid || uri is null)
         {
-            throw new InvalidOperationException($"URL de l'API invalide dans la configuration : « {url} ».");
+            throw new InvalidOperationException(Loc.F("config.urlInvalid", url));
         }
 
         return uri.ToString().TrimEnd('/');

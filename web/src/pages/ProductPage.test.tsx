@@ -60,7 +60,7 @@ describe("Fiche produit (A-CAT-02)", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Low stock")).toBeInTheDocument();
     expect(screen.getByText(detail.description_en)).toBeInTheDocument();
-    expect(screen.getByText(/\$129\.99/)).toBeInTheDocument();
+    expect(screen.getAllByText(/\$129\.99/).length).toBeGreaterThan(0);
   });
 
   it("indique qu'un produit inconnu est introuvable", async () => {

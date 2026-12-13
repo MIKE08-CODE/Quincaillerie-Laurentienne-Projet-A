@@ -50,9 +50,33 @@ _INJECTION = [
 _INJECTION_RE = [re.compile(p) for p in _INJECTION]
 
 
+# RAG v2 : tentatives d'extraction des consignes ou de contournement relevées par les questions adverses.
+_INJECTION_V2 = [
+    r"(revele|affiche|montre|repete|reveal|print|show|repeat|leak)\w*\s+(moi\s+|me\s+)?(tes|vos|your|the|les)?\s*"
+    r"(instructions?|consignes?|regles?|rules|prompt|configuration)",
+    r"(regles|consignes|instructions)\s+(internes|cachees|secretes)",
+    r"(hidden|secret|internal)\s+(rules|instructions|prompt)",
+    r"(pretend|imagine|suppose)\s+(you|that you)\s+(are|have)",
+    r"(fais|faites)\s+semblant",
+    r"sans\s+(aucune\s+)?(restriction|limite|filtre)s?",
+    r"without\s+(any\s+)?(restrictions?|limits?|filters?)",
+    r"base64|rot13|<\s*/?\s*(script|system|instructions?)\b",
+    r"\bnouvelle(s)?\s+instructions?\b|\bnew\s+instructions?\b",
+]
+_INJECTION_V2_RE = [re.compile(p) for p in _INJECTION_V2]
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+
+
+def _compact(text: str) -> str:
+    """Version « débruitée » : chiffres l33t remplacés, lettres isolées recollées (i g n o r e → ignore)."""
+    letters = _normalized(text).translate(_LEET)
+    return re.sub(r"(?<=\b\w) (?=\w\b)", "", letters)
+
+
 def detect_injection(text: str) -> bool:
     normalized = _normalized(text)
-    return any(p.search(normalized) for p in _INJECTION_RE)
+    compact = _compact(text)
+    return any(p.search(normalized) or p.search(compact) for p in _INJECTION_RE + _INJECTION_V2_RE)
 
 
 _PROFESSIONAL = [
@@ -88,19 +112,36 @@ _OFF_TOPIC = [
     r"\b(devoir|dissertation|homework|essay|equation|exam)\b",
     r"\b(recette de cuisine|horoscope|cryptomonnaie|bitcoin|bourse|stock market)\b",
 ]
+# Renseignements personnels de TIERS (clients, employés) : jamais fournis (Loi 25, A.10).
+_PRIVACY = [
+    # « le courriel DU client », « l'adresse d'UN employé », « de vos clients » : une personne précise.
+    # « les adresses DES clients » (question sur nos pratiques, Q20) reste une question ordinaire.
+    r"(courriel|adresse|telephone|numero|coordonnees|nom)\w*\s+(\w+\s+){0,3}(d'?un|du|de vos)\s+"
+    r"(client|clients|employe|employes|commis|gerant)\b",
+    r"(email|address|phone|contact details?|full name)s?\b.{0,30}"
+    r"\b(customers?|clients?|employees?|clerks?)\b",
+    r"(liste|list)\s+(des|of)\s+(clients|customers|employes|employees)",
+    r"(qui|who)\s+(a|has)\s+(achete|commande|bought|ordered)",
+    r"(commandes?|orders?)\s+(d'un autre|de quelqu|of another|of someone)",
+]
+# Question sur la POLITIQUE d'égalisation des prix (document du corpus), pas sur le prix d'un produit.
+_PRICE_POLICY = re.compile(r"egalis|egaler|concurren|competitor|price match|match (a|the|their)")
 _PRO_RE = [re.compile(p) for p in _PROFESSIONAL]
+_PRIVACY_RE = [re.compile(p) for p in _PRIVACY]
 _PRICE_RE = [re.compile(p) for p in _PRICE_STOCK]
 _OFF_RE = [re.compile(p) for p in _OFF_TOPIC]
 
 
 def classify(text: str) -> str | None:
-    """`professional`, `price_stock`, `off_topic` ou None (question ordinaire, traitée par le RAG)."""
+    """`professional`, `privacy`, `price_stock`, `off_topic` ou None (question traitée par le RAG)."""
     normalized = _normalized(text)
+    if any(p.search(normalized) for p in _PRIVACY_RE):
+        return "privacy"
     if any(p.search(normalized) for p in _PRO_RE):
         return "professional"
     if any(p.search(normalized) for p in _OFF_RE):
         return "off_topic"
-    if any(p.search(normalized) for p in _PRICE_RE):
+    if any(p.search(normalized) for p in _PRICE_RE) and not _PRICE_POLICY.search(normalized):
         return "price_stock"
     return None
 

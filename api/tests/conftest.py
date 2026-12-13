@@ -37,6 +37,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.api import deps  # noqa: E402
 from app.core import security  # noqa: E402
+from app.core.config import get_settings  # noqa: E402
 from app.core.rate_limit import limiter  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
@@ -97,8 +98,12 @@ def _database() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
-def _clean_state() -> Iterator[None]:
+def _clean_state(monkeypatch) -> Iterator[None]:
     """Chaque test démarre avec des tables vides, une boîte de courriel vide et des compteurs à zéro."""
+    # Les tests n'envoient JAMAIS de vrais courriels, même si le .env local active Brevo.
+    settings = get_settings()
+    monkeypatch.setattr(settings, "email_backend", "memory")
+    monkeypatch.setattr(settings, "email_logo_url", "")
     email_service.outbox.clear()
     limiter.reset()
     yield

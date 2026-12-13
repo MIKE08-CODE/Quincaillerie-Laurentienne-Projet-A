@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from app.models import Order, OrderStatus, PaymentEvent
 from app.payments.stripe_client import StripeClient
 from app.repositories import user_repository
-from app.services import inventory_service, order_state
+from app.services import inventory_service, order_state, promo_codes
 
 logger = logging.getLogger("app.payments")
 
@@ -102,6 +102,7 @@ def _payment_succeeded(
     ):
         order_state.transition(db, order.id, OrderStatus.EXPIRED, order_state.SYSTEM)
         inventory_service.release_for_order(db, order.id)
+        promo_codes.release_for_order(db, order.id)
 
     if order.status == OrderStatus.PENDING_PAYMENT:
         order_state.transition(db, order.id, OrderStatus.PAID, order_state.SYSTEM)

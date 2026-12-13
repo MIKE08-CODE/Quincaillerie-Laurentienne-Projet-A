@@ -72,13 +72,9 @@ npx expo export --platform android --output-dir /tmp/expo-export               #
 
 Le workflow `mobile-ci` exécute les types, les tests, le bundle Android et `npm run audit:check`.
 
-**Audit ciblé, sans exception globale** (`scripts/audit-check.mjs`) : le contrôle échoue sur toute
-vulnérabilité élevée ou critique et sur tout avis non documenté. Deux avis **modérés** sont tolérés
-nommément, jusqu'au **2026-12-21** (date de réévaluation obligatoire) : `minimatch` GHSA-g3hv-75wg-m249
-et `minimatch` GHSA-c859-jr93-m5j4, présents dans l'outillage en ligne de commande d'Expo et de Jest, qui
-n'est pas embarqué dans l'application installée. Réévaluation du 2026-11-21 : aucune version d'Expo SDK
-58 ne les corrige ; npm ne propose qu'une rétrogradation vers Expo 52 ou des montées majeures de `glob`
-et `minimatch` dans les dépendances d'Expo, écartées sans validation.
+**Audit strict, sans exception** (`scripts/audit-check.mjs`) : toute vulnérabilité détectée ou erreur du registre npm bloque la CI.
+
+Historique : les deux avis modérés `minimatch` GHSA-g3hv-75wg-m249 et GHSA-c859-jr93-m5j4 étaient auparavant tolérés jusqu'au 2026-12-21.
 
 Réévaluation du 2026-12-02 (avis publiés le 2026-12-01) :
 
@@ -96,7 +92,7 @@ Réévaluation du 2026-12-09 (issue #142, avis `glob` GHSA-c6wh-w8c3-cv3g publi�
 14.0.6) : **corrigé**. `overrides.glob: ^14.0.6` dans `package.json` impose glob 14 à tout l'outillage Jest
 (`@jest/*`, `jest-config`, `jest-runtime`, `test-exclude` 6 et 7). Cela corrige aussi GHSA-3g3m-2fjr-6pw4 et
 GHSA-qxr8-q827-836c, retirés des exceptions. Non-régression : ESLint, types, Jest (15 tests, avec et sans
-couverture), bundle Android et audit. Seuls les deux avis `minimatch` restent tolérés.
+couverture), bundle Android et audit. À cette date, seuls les deux avis `minimatch` restaient tolérés.
 
 Compatibilité de l'override (même date) : glob 14 n'a plus d'API à rappel. `test-exclude@6`, tiré par
 `babel-jest@29` → `babel-plugin-istanbul@6` de `@react-native/jest-preset`, ne se chargeait plus
@@ -104,6 +100,35 @@ Compatibilité de l'override (même date) : glob 14 n'a plus d'API à rappel. `t
 `babel-jest` 30. `overrides.test-exclude: ^7.0.2` l'aligne quand même sur la version compatible : même
 point d'entrée, instrumentation `babel-plugin-istanbul@6` vérifiée. glob 14 et minimatch 11 exigent
 Node 20 ou plus récent, et la CI utilise Node 22. À réexaminer à chaque montée de Jest ou d'Expo.
+
+Réévaluation du 2026-12-11 : les deux avis `minimatch` sont corrigés
+localement par des overrides ciblés imposant `11.0.12` à
+`@expo/fingerprint` et `test-exclude`. Cette version majeure dépasse
+leurs plages initialement déclarées : sa compatibilité doit être
+réévaluée à chaque mise à jour d'Expo ou de Jest.
+
+Les audits npm complet et production donnent zéro vulnérabilité.
+Les exceptions temporaires sont retirées. Le nouveau contrôle strict
+a réussi 15 scénarios simulés : un audit propre accepté et quatorze
+situations non conformes rejetées. Un audit réel a également réussi.
+
+La validation locale finale du lockfile restauré a réussi le
+2026-12-11 sous Windows avec Node 22.23.5 et npm 10.9.9 :
+installation reproductible de 1 063 paquets, ESLint, Prettier adapté
+aux fins de ligne Windows, TypeScript, 64 tests Jest réussis
+(un ignoré), bundle Android de 1 071 modules, 15 tests du contrôle
+d'audit et audits complet et production à zéro vulnérabilité.
+
+Les dix métadonnées Linux `libc` sont intactes et les empreintes
+SHA-256 des neuf fichiers contrôlés sont restées inchangées
+pendant la validation. Durée totale : 3 min 36 s.
+
+La CI Linux du lockfile final, la recette sur appareil Android
+et l'intégration autorisée restent attendues.
+
+Les 15 tests de non-régression du contrôle d'audit sont conservés dans `scripts/audit-check.test.mjs` et exécutés par la CI Mobile avec `node --test scripts/audit-check.test.mjs`.
+
+Les alertes Dependabot sur `main` restent à vérifier après intégration.
 
 **Non vérifié dans ce dépôt** : exécution sur un appareil ou un émulateur (aucun émulateur dans
 l'environnement de développement utilisé) ; la compilation du bundle Android et l'appel de l'API réelle

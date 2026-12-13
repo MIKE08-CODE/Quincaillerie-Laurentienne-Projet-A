@@ -379,3 +379,20 @@ def test_cli_rejects_invalid_sources(tmp_path, capsys):
     (tmp_path / "casse.md").write_text("sans en-tête", encoding="utf-8")
     assert ingest_main(["--sources", str(tmp_path), "--check"]) == 2
     assert "Refusé" in capsys.readouterr().err
+
+
+def test_large_unclosed_header_is_rejected():
+    malformed = "---\n" + "title: Document\n" * 12000
+    with pytest.raises(SourceError):
+        parse_document(malformed, "guides/test-fr.md")
+
+
+def test_markdown_body_preserves_separators_and_crlf():
+    body = "# Document\n\nPremier paragraphe.\n\n---\n\nSecond paragraphe."
+    source = (
+        "---\ntitle: Document\nlanguage: fr\ncategory: guides\n"
+        "version: 1.0\ndate: 2026-12-11\nstatus: valide\n---\n" + body
+    )
+    doc = parse_document(source.replace("\n", "\r\n"), "guides/test-fr.md")
+    assert doc.body == body
+    assert doc.status == "valide"

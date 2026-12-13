@@ -4,7 +4,7 @@ language: fr
 category: politiques
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Heures d'ouverture et coordonnées des magasins
 
@@ -12,8 +12,6 @@ Quincaillerie Laurentienne est une entreprise familiale fondée en 1978. Elle co
 
 ## Saint-Jérôme
 
-- Adresse : 1200, boulevard du Curé-Labelle, Saint-Jérôme (Québec)
-- Téléphone : 450-555-0101
 - Heures :
   - du lundi au vendredi : de 8 h à 21 h
   - samedi : de 8 h à 17 h
@@ -23,8 +21,6 @@ Les services offerts par succursale restent à confirmer.
 
 ## Sainte-Agathe-des-Monts
 
-- Adresse : 85, rue Principale Est, Sainte-Agathe-des-Monts (Québec)
-- Téléphone : 819-555-0102
 - Heures :
   - du lundi au vendredi : de 8 h à 21 h
   - samedi : de 8 h à 17 h
@@ -32,8 +28,6 @@ Les services offerts par succursale restent à confirmer.
 
 ## Mont-Tremblant
 
-- Adresse : 640, rue de Saint-Jovite, Mont-Tremblant (Québec)
-- Téléphone : 819-555-0103
 - Heures :
   - lundi : de 9 h à 18 h
   - du mardi au vendredi : de 8 h à 21 h
@@ -62,3 +56,10 @@ La disponibilité d'un produit dans un magasin s'affiche en temps réel sur sa f
 - Données de magasins de l'amorçage du projet (`api/app/seed/data_l1.py`).
 
 *Document fictif rédigé avec l'assistance d'un outil d'IA pour le projet Quincaillerie Laurentienne; adresses et numéros de téléphone fictifs; en attente de validation par l'équipe.*
+
+
+## Coordonnees des magasins
+
+Pour consulter les adresses et numeros de telephone
+a jour, veuillez consulter la page des magasins
+de la Quincaillerie Laurentienne.

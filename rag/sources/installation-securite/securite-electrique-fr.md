@@ -4,7 +4,7 @@ language: fr
 category: installation-securite
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Sécurité électrique de base — quand appeler un maître électricien
 

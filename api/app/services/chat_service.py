@@ -22,9 +22,10 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import Conflict, NotFound
 from app.models import ChatMessage, ChatSession, RagDocument, Store
-from app.rag import guardrails, prompts
+from app.rag import guardrails, prompts, tools
 from app.rag.chat_providers import ChatProvider, GenerationError
 from app.rag.embeddings import Embedder, EmbeddingError
+from app.rag.gemini import ProviderUnavailable
 from app.rag.retrieval import RetrievedChunk, retrieve
 
 logger = logging.getLogger("app.rag")
@@ -58,6 +59,12 @@ _MESSAGES = {
         "de nos magasins.",
         "en": "I don't give prices or availability: they change in real time. Check the product page on the "
         "website or in the app for the current price and availability in each of our stores.",
+    },
+    "unavailable": {
+        "fr": "Le Conseiller est momentanément indisponible (limite d'utilisation ou service externe). "
+        "Réessayez dans quelques minutes.",
+        "en": "The Advisor is temporarily unavailable (usage limit or external service). "
+        "Please try again in a few minutes.",
     },
     "insufficient": {
         "fr": "Je ne trouve pas cette information dans nos documents et je préfère ne pas inventer "
@@ -123,12 +130,18 @@ def _respond(
             [{"title": doc.title, "source_path": doc.source_path, "category": doc.category}] if doc else []
         )
         return "safety", _MESSAGES["safety"][language], sources
-    if category == "off_topic":
+    if category in ("off_topic", "privacy"):
         return "refused", _MESSAGES["refused"][language], []
     if category == "price_stock":
+        # Agent (RAG v2) : un SKU connu → statut réel par magasin, sans prix ni quantité.
+        tool = tools.availability_from_question(db, question, language)
+        if tool is not None:
+            return "answered", tool.answer, [tool.source]
         return "redirect", _MESSAGES["redirect"][language], []
 
     settings = get_settings()
+    # Aucun renseignement personnel n'est transmis au fournisseur externe (Loi 25) : question masquée.
+    question = guardrails.mask_pii(question)
     passages = [
         p for p in retrieve(db, embedder, question, language=language) if p.score >= settings.rag_min_score
     ]
@@ -160,6 +173,14 @@ def ask(
     started = time.perf_counter()
     try:
         status, answer, sources = _respond(db, embedder, provider, question, language)
+    except ProviderUnavailable:
+        # Quota (429), panne ou délai : on le dit, sans inventer de réponse ni changer de fournisseur.
+        status, answer, sources = (
+            "unavailable",
+            _MESSAGES["unavailable"][language] + " " + _store_phones(db, language).strip(),
+            [],
+        )
+        db.rollback()
     except (EmbeddingError, GenerationError):
         status, answer, sources = (
             "insufficient",

@@ -259,3 +259,20 @@ class BrandOut(BaseModel):
     name: str
     slug: str
     is_active: bool
+
+
+class ProductImportError(BaseModel):
+    line: int
+    field: str
+    message: str
+
+
+class ProductImportReport(BaseModel):
+    """Rapport d'importation CSV (A-ADM-06)."""
+
+    dry_run: bool
+    valid: bool
+    rows: int
+    created: int
+    updated: int
+    errors: list[ProductImportError] = Field(description="Au plus 200 erreurs, avec le numéro de ligne.")

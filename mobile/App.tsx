@@ -1,23 +1,29 @@
+// Import par graisse : seules les quatre polices utilisées entrent dans l'application.
+import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
+import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
+import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
+import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
+import { useFonts } from "expo-font";
 import * as SecureStore from "expo-secure-store";
-import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Button,
-  Platform,
-  StatusBar as NativeStatusBar,
-  StyleSheet,
-  View,
-} from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AppShell } from "./src/AppShell";
 import { deviceLanguage, type Language } from "./src/i18n";
-import { CustomerApp } from "./src/screens/CustomerApp";
-
-const LANGUAGE_KEY = "ql-language";
+import { AppProvider, LANGUAGE_KEY } from "./src/state/AppContext";
+import { NavigationProvider } from "./src/state/Navigation";
+import { colors } from "./src/theme/tokens";
 
 export default function App() {
-  const [lang, setLanguage] = useState<Language | null>(null);
-  const saved = useRef(Promise.resolve());
+  const [language, setLanguage] = useState<Language | null>(null);
+  // Si la police ne se charge pas, l'application s'affiche avec la police du système.
+  const [fontsLoaded, fontError] = useFonts({
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    Geist_700Bold,
+  });
 
   useEffect(() => {
     let active = true;
@@ -34,45 +40,30 @@ export default function App() {
     };
   }, []);
 
-  function changeLanguage(next: Language) {
-    setLanguage(next);
-    saved.current = saved.current
-      .then(() => SecureStore.setItemAsync(LANGUAGE_KEY, next))
-      .catch(() => undefined);
+  if (language === null || (!fontsLoaded && !fontError)) {
+    return (
+      <View style={styles.splash}>
+        <ActivityIndicator color={colors.onGreen} />
+      </View>
+    );
   }
 
   return (
-    <View style={styles.safe}>
-      <StatusBar style="dark" />
-      {lang === null ? (
-        <ActivityIndicator />
-      ) : (
-        <>
-          <View style={styles.languages}>
-            <Button
-              title="Français"
-              disabled={lang === "fr"}
-              onPress={() => changeLanguage("fr")}
-            />
-            <Button
-              title="English"
-              disabled={lang === "en"}
-              onPress={() => changeLanguage("en")}
-            />
-          </View>
-          <CustomerApp lang={lang} />
-        </>
-      )}
-    </View>
+    <SafeAreaProvider>
+      <AppProvider initialLanguage={language}>
+        <NavigationProvider>
+          <AppShell />
+        </NavigationProvider>
+      </AppProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  languages: { flexDirection: "row", justifyContent: "flex-end" },
-  safe: {
+  splash: {
     flex: 1,
-    backgroundColor: "#f7f6f2",
-    paddingTop:
-      Platform.OS === "android" ? (NativeStatusBar.currentHeight ?? 0) : 48,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.green900,
   },
 });

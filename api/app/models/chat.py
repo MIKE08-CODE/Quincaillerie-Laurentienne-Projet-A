@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
-CHAT_STATUSES = ("answered", "insufficient", "refused", "safety", "redirect")
+CHAT_STATUSES = ("answered", "insufficient", "refused", "safety", "redirect", "unavailable")
 
 
 class ChatSession(Base):

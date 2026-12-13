@@ -10,7 +10,7 @@
 import json
 import logging
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, BackgroundTasks, Request
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
@@ -18,7 +18,7 @@ from app.core.errors import AppError, PayloadTooLarge, ServiceUnavailable
 from app.db.session import SessionLocal
 from app.payments.stripe_client import SignatureError, StripeClient, StripeError, verify_signature
 from app.schemas.auth import ErrorResponse
-from app.services import payment_service
+from app.services import order_notifications, payment_service
 
 logger = logging.getLogger("app.payments")
 router = APIRouter(prefix="/webhooks", tags=["paiements"])
@@ -38,7 +38,7 @@ class InvalidSignature(AppError):
         503: {"model": ErrorResponse, "description": "Paiements non configurés ou Stripe injoignable."},
     },
 )
-async def stripe_webhook(request: Request) -> dict:
+async def stripe_webhook(request: Request, background: BackgroundTasks) -> dict:
     """Réservé à Stripe : confirme les paiements. Le navigateur du client ne confirme jamais un paiement."""
     settings = get_settings()
     if settings.stripe_webhook_secret is None:
@@ -62,6 +62,10 @@ async def stripe_webhook(request: Request) -> dict:
     )
     # Base de données synchrone : exécutée hors de la boucle d'événements.
     outcome = await run_in_threadpool(_process, event, client)
+    if outcome == "paid":
+        # Courriel de confirmation (A-ORD-08), envoyé après la réponse : Stripe n'attend pas le fournisseur.
+        intent_id = ((event.get("data") or {}).get("object") or {}).get("id")
+        background.add_task(order_notifications.send_for_payment_intent, str(intent_id))
     return {"received": True, "outcome": outcome}
 
 

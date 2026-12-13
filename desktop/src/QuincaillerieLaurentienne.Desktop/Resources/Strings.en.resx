@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="adjust.approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="adjust.hint" xml:space="preserve"><value>Negative for a loss or breakage. Over 20 units or $500, a manager must approve.</value></data>
+  <data name="adjust.note" xml:space="preserve"><value>Justification</value></data>
+  <data name="adjust.pending" xml:space="preserve"><value>Awaiting approval</value></data>
+  <data name="adjust.quantity" xml:space="preserve"><value>Difference (units, e.g. -2)</value></data>
+  <data name="adjust.reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="adjust.reason.count_correction" xml:space="preserve"><value>Count correction</value></data>
+  <data name="adjust.reason.damage" xml:space="preserve"><value>Breakage</value></data>
+  <data name="adjust.reason.loss" xml:space="preserve"><value>Loss or theft</value></data>
+  <data name="adjust.reason.other" xml:space="preserve"><value>Other</value></data>
+  <data name="adjust.reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="adjust.submit" xml:space="preserve"><value>Record adjustment</value></data>
+  <data name="adjust.title" xml:space="preserve"><value>Stock adjustment</value></data>
+  <data name="age.1" xml:space="preserve"><value>1 day</value></data>
+  <data name="age.n" xml:space="preserve"><value>{0} days</value></data>
+  <data name="age.stale" xml:space="preserve"><value>Flag it</value></data>
+  <data name="age.today" xml:space="preserve"><value>Today</value></data>
+  <data name="api.empty" xml:space="preserve"><value>Empty response from the API.</value></data>
+  <data name="api.httpError" xml:space="preserve"><value>HTTP error {0}.</value></data>
+  <data name="api.loginRequired" xml:space="preserve"><value>Sign in to continue.</value></data>
+  <data name="api.mfaSetupRequired" xml:space="preserve"><value>Set up your MFA before continuing.</value></data>
+  <data name="api.offline" xml:space="preserve"><value>API unreachable</value></data>
+  <data name="api.online" xml:space="preserve"><value>API online</value></data>
+  <data name="api.refused" xml:space="preserve"><value>Request refused ({0}).</value></data>
+  <data name="api.restartLogin" xml:space="preserve"><value>Please sign in again.</value></data>
+  <data name="api.sessionIncomplete" xml:space="preserve"><value>Native session unavailable.</value></data>
+  <data name="api.timeout" xml:space="preserve"><value>The API did not respond in time.</value></data>
+  <data name="api.unreachable" xml:space="preserve"><value>API unreachable.</value></data>
+  <data name="app.configInvalid" xml:space="preserve"><value>Invalid configuration: {0}</value></data>
+  <data name="app.name" xml:space="preserve"><value>Quincaillerie Laurentienne</value></data>
+  <data name="app.station" xml:space="preserve"><value>· Store station</value></data>
+  <data name="app.title" xml:space="preserve"><value>Quincaillerie Laurentienne — Store station</value></data>
+  <data name="catalog.count" xml:space="preserve"><value>{0} product(s).</value></data>
+  <data name="catalog.err.network" xml:space="preserve"><value>Cannot reach the API ({0}). Check the network connection or the address in appsettings.json.</value></data>
+  <data name="catalog.err.other" xml:space="preserve"><value>The API returned an error ({0} — {1}). Try again later.</value></data>
+  <data name="catalog.err.rateLimited" xml:space="preserve"><value>Too many requests. Try again in a moment.</value></data>
+  <data name="catalog.err.timeout" xml:space="preserve"><value>The API did not respond in time. Try again in a moment.</value></data>
+  <data name="catalog.failed" xml:space="preserve"><value>Loading failed.</value></data>
+  <data name="catalog.loading" xml:space="preserve"><value>Loading products…</value></data>
+  <data name="catalog.noMatch" xml:space="preserve"><value>No product matches "{0}".</value></data>
+  <data name="catalog.none" xml:space="preserve"><value>No products.</value></data>
+  <data name="catalog.ready" xml:space="preserve"><value>Ready.</value></data>
+  <data name="catalog.search" xml:space="preserve"><value>Search for a product</value></data>
+  <data name="catalog.searchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="catalog.title" xml:space="preserve"><value>Product catalogue</value></data>
+  <data name="code.already_decided" xml:space="preserve"><value>This operation was already processed.</value></data>
+  <data name="code.insufficient_stock" xml:space="preserve"><value>Not enough stock for this operation.</value></data>
+  <data name="code.order_not_found" xml:space="preserve"><value>Order not found at this store.</value></data>
+  <data name="code.order_not_picked_up" xml:space="preserve"><value>Only a picked-up order can be returned.</value></data>
+  <data name="code.payments_unavailable" xml:space="preserve"><value>Payments are not configured: refund impossible.</value></data>
+  <data name="code.product_not_in_order" xml:space="preserve"><value>This product is not in the order.</value></data>
+  <data name="code.return_quantity_exceeded" xml:space="preserve"><value>Quantity above what was bought.</value></data>
+  <data name="code.return_window_expired" xml:space="preserve"><value>The 30-day return period has passed.</value></data>
+  <data name="code.stripe_unavailable" xml:space="preserve"><value>The payment service is not responding; try again.</value></data>
+  <data name="col.available" xml:space="preserve"><value>Available</value></data>
+  <data name="col.brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="col.onHand" xml:space="preserve"><value>On hand</value></data>
+  <data name="col.price" xml:space="preserve"><value>Price</value></data>
+  <data name="col.product" xml:space="preserve"><value>Product</value></data>
+  <data name="col.reserved" xml:space="preserve"><value>Reserved</value></data>
+  <data name="col.sku" xml:space="preserve"><value>SKU</value></data>
+  <data name="col.status" xml:space="preserve"><value>Status</value></data>
+  <data name="col.threshold" xml:space="preserve"><value>Threshold</value></data>
+  <data name="common.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="common.close" xml:space="preserve"><value>Close</value></data>
+  <data name="common.refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="config.urlInvalid" xml:space="preserve"><value>Invalid API URL in the configuration: "{0}".</value></data>
+  <data name="err.adjustNote" xml:space="preserve"><value>A justification is required.</value></data>
+  <data name="err.adjustProduct" xml:space="preserve"><value>Choose the product to adjust.</value></data>
+  <data name="err.adjustQuantity" xml:space="preserve"><value>Enter a non-zero difference from -10,000 to 10,000.</value></data>
+  <data name="err.badCredentials" xml:space="preserve"><value>Invalid credentials.</value></data>
+  <data name="err.conflict" xml:space="preserve"><value>The operation is already recorded or the status changed. The list was refreshed.</value></data>
+  <data name="err.contract" xml:space="preserve"><value>The API response does not match the expected contract.</value></data>
+  <data name="err.credentialsRequired" xml:space="preserve"><value>Enter your email and password.</value></data>
+  <data name="err.forbidden" xml:space="preserve"><value>Access denied. Check your role and store assignment.</value></data>
+  <data name="err.insufficientRole" xml:space="preserve"><value>A staff account is required.</value></data>
+  <data name="err.invalidTransition" xml:space="preserve"><value>Select an order with the expected status.</value></data>
+  <data name="err.locked" xml:space="preserve"><value>Account temporarily locked. Try again later.</value></data>
+  <data name="err.mfaCodeInvalid" xml:space="preserve"><value>The code must have 6 digits.</value></data>
+  <data name="err.mfaSetupCode" xml:space="preserve"><value>Code refused. Check your device's clock and enter the current code.</value></data>
+  <data name="err.mfaSetupExpired" xml:space="preserve"><value>Activation expired. Please sign in again.</value></data>
+  <data name="err.network" xml:space="preserve"><value>API unreachable. Check the network connection.</value></data>
+  <data name="err.noStoreAssigned" xml:space="preserve"><value>No store is assigned to your account. Contact an administrator.</value></data>
+  <data name="err.pickupEmpty" xml:space="preserve"><value>Scan the QR code or type the order number.</value></data>
+  <data name="err.pickupInput" xml:space="preserve"><value>Scan the QR code or type the number and name.</value></data>
+  <data name="err.pickupLastName" xml:space="preserve"><value>Type the customer's last name for a pickup by number.</value></data>
+  <data name="err.pickupUnreadable" xml:space="preserve"><value>Unreadable code. Scan the QR code again or type the order number.</value></data>
+  <data name="err.preparationIncomplete" xml:space="preserve"><value>Check every item before marking the order ready.</value></data>
+  <data name="err.quantity" xml:space="preserve"><value>Enter a quantity from 1 to 10,000.</value></data>
+  <data name="err.receiptEmpty" xml:space="preserve"><value>Choose a store and add at least one product to the slip.</value></data>
+  <data name="err.receiptProduct" xml:space="preserve"><value>Choose the store and the product to receive.</value></data>
+  <data name="err.receiptTooLarge" xml:space="preserve"><value>A slip can hold at most 100 products.</value></data>
+  <data name="err.returnInput" xml:space="preserve"><value>Enter the order number and choose the product.</value></data>
+  <data name="err.returnReason" xml:space="preserve"><value>A return reason is required.</value></data>
+  <data name="err.sessionExpired" xml:space="preserve"><value>Session expired. Please sign in again.</value></data>
+  <data name="err.storeRequired" xml:space="preserve"><value>Choose an authorized store.</value></data>
+  <data name="err.storeRequiredFirst" xml:space="preserve"><value>Choose a store first.</value></data>
+  <data name="err.transferInput" xml:space="preserve"><value>Choose the source store and the product.</value></data>
+  <data name="items.1" xml:space="preserve"><value>{0} item</value></data>
+  <data name="items.n" xml:space="preserve"><value>{0} items</value></data>
+  <data name="language.label" xml:space="preserve"><value>Language</value></data>
+  <data name="login.email" xml:space="preserve"><value>Email</value></data>
+  <data name="login.password" xml:space="preserve"><value>Password</value></data>
+  <data name="login.submit" xml:space="preserve"><value>Sign in</value></data>
+  <data name="login.subtitle" xml:space="preserve"><value>Clerks, managers and administrators.</value></data>
+  <data name="login.title" xml:space="preserve"><value>Staff sign-in</value></data>
+  <data name="mfa.code" xml:space="preserve"><value>6-digit code</value></data>
+  <data name="mfa.otherAccount" xml:space="preserve"><value>Use another account</value></data>
+  <data name="mfa.subtitle" xml:space="preserve"><value>Enter the 6-digit code from your authenticator app.</value></data>
+  <data name="mfa.title" xml:space="preserve"><value>Two-step verification</value></data>
+  <data name="mfa.verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="mfaSetup.enable" xml:space="preserve"><value>Turn on</value></data>
+  <data name="mfaSetup.key" xml:space="preserve"><value>Key for manual entry</value></data>
+  <data name="mfaSetup.qr" xml:space="preserve"><value>Activation QR code</value></data>
+  <data name="mfaSetup.subtitle" xml:space="preserve"><value>Required for staff. Scan this QR code with your authenticator app, then enter the code it shows.</value></data>
+  <data name="mfaSetup.title" xml:space="preserve"><value>Turn on two-step verification</value></data>
+  <data name="msg.adjustApplied" xml:space="preserve"><value>Adjustment applied to stock.</value></data>
+  <data name="msg.adjustPending" xml:space="preserve"><value>Adjustment awaiting a manager's approval.</value></data>
+  <data name="msg.mfaEnabled" xml:space="preserve"><value>Two-step verification turned on.</value></data>
+  <data name="msg.orderCancelled" xml:space="preserve"><value>Order {0} cancelled and refunded.</value></data>
+  <data name="msg.orderReady" xml:space="preserve"><value>Order {0} is ready for pickup.</value></data>
+  <data name="msg.received" xml:space="preserve"><value>Receipt recorded: {0} unit(s).</value></data>
+  <data name="msg.returnRecorded" xml:space="preserve"><value>Return recorded for {0}: {1} refunded.</value></data>
+  <data name="msg.transferRequested" xml:space="preserve"><value>Transfer requested.</value></data>
+  <data name="nav.catalog" xml:space="preserve"><value>Catalogue</value></data>
+  <data name="nav.label" xml:space="preserve"><value>Navigation</value></data>
+  <data name="nav.login" xml:space="preserve"><value>Staff sign-in</value></data>
+  <data name="nav.logout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="nav.operations" xml:space="preserve"><value>Operations</value></data>
+  <data name="nav.orders" xml:space="preserve"><value>Orders</value></data>
+  <data name="nav.pickup" xml:space="preserve"><value>Pickup</value></data>
+  <data name="nav.receive" xml:space="preserve"><value>Receiving</value></data>
+  <data name="nav.shortcuts" xml:space="preserve"><value>F2 pickup · F3 stock · F5 refresh</value></data>
+  <data name="nav.stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="nav.store" xml:space="preserve"><value>Store</value></data>
+  <data name="ops.lead" xml:space="preserve"><value>Pick the product from the list, then the operation. Thresholds and permissions are checked by the server.</value></data>
+  <data name="ops.product" xml:space="preserve"><value>Product</value></data>
+  <data name="ops.title" xml:space="preserve"><value>Stock operations</value></data>
+  <data name="order.at" xml:space="preserve"><value>at {0}</value></data>
+  <data name="order.summary" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="order.summaryPaid" xml:space="preserve"><value>{0} · paid {1} · {2}</value></data>
+  <data name="orders.awaiting" xml:space="preserve"><value>Waiting for the customer.</value></data>
+  <data name="orders.checklist" xml:space="preserve"><value>Items to prepare</value></data>
+  <data name="orders.empty.paid" xml:space="preserve"><value>No orders to prepare.</value></data>
+  <data name="orders.empty.preparing" xml:space="preserve"><value>No orders being prepared.</value></data>
+  <data name="orders.empty.ready" xml:space="preserve"><value>No orders ready for pickup.</value></data>
+  <data name="orders.filters" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="orders.list" xml:space="preserve"><value>Order list</value></data>
+  <data name="orders.lowStock" xml:space="preserve"><value>View low stock</value></data>
+  <data name="orders.print" xml:space="preserve"><value>Print slip</value></data>
+  <data name="orders.stale" xml:space="preserve"><value>Orders ready for more than 7 days:</value></data>
+  <data name="orders.start" xml:space="preserve"><value>Start preparing</value></data>
+  <data name="orders.title" xml:space="preserve"><value>Orders to prepare</value></data>
+  <data name="paging.next" xml:space="preserve"><value>Next ▶</value></data>
+  <data name="paging.page" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="paging.previous" xml:space="preserve"><value>◀ Previous</value></data>
+  <data name="paging.range" xml:space="preserve"><value>{0}–{1} of {2}</value></data>
+  <data name="pickup.cameraOn" xml:space="preserve"><value>Hold the QR code up to the camera.</value></data>
+  <data name="pickup.confirm" xml:space="preserve"><value>Hand over the order</value></data>
+  <data name="pickup.confirmAnyway" xml:space="preserve"><value>Verify and hand over</value></data>
+  <data name="pickup.done" xml:space="preserve"><value>Pickup recorded:</value></data>
+  <data name="pickup.find" xml:space="preserve"><value>Find</value></data>
+  <data name="pickup.found.code" xml:space="preserve"><value>Valid code — order ready</value></data>
+  <data name="pickup.found.number" xml:space="preserve"><value>Ready order found</value></data>
+  <data name="pickup.hint.default" xml:space="preserve"><value>Scan the customer's QR code or type the order number.</value></data>
+  <data name="pickup.hint.number" xml:space="preserve"><value>Order number: also type the customer's last name.</value></data>
+  <data name="pickup.input" xml:space="preserve"><value>QR code or order number</value></data>
+  <data name="pickup.lastName" xml:space="preserve"><value>Customer's last name</value></data>
+  <data name="pickup.orderFallback" xml:space="preserve"><value>the order</value></data>
+  <data name="pickup.preview" xml:space="preserve"><value>Camera preview</value></data>
+  <data name="pickup.readyList" xml:space="preserve"><value>Ready orders</value></data>
+  <data name="pickup.scan" xml:space="preserve"><value>Scan with webcam</value></data>
+  <data name="pickup.stopScan" xml:space="preserve"><value>Stop camera</value></data>
+  <data name="pickup.title" xml:space="preserve"><value>In-store pickup</value></data>
+  <data name="pickup.unknown" xml:space="preserve"><value>This order is not in this store's ready list. You can still ask the API to verify it.</value></data>
+  <data name="prep.progress" xml:space="preserve"><value>{0} of {1} items prepared</value></data>
+  <data name="ready.label.0" xml:space="preserve"><value>Mark ready</value></data>
+  <data name="ready.label.1" xml:space="preserve"><value>1 item left to check</value></data>
+  <data name="ready.label.n" xml:space="preserve"><value>{0} items left to check</value></data>
+  <data name="receive.add" xml:space="preserve"><value>Add to slip</value></data>
+  <data name="receive.empty" xml:space="preserve"><value>Add at least one product to the slip.</value></data>
+  <data name="receive.find" xml:space="preserve"><value>Find the product</value></data>
+  <data name="receive.managerOnly" xml:space="preserve"><value>Receiving is limited to managers and administrators. You can view the stock.</value></data>
+  <data name="receive.openStock" xml:space="preserve"><value>Open stock</value></data>
+  <data name="receive.product" xml:space="preserve"><value>Product</value></data>
+  <data name="receive.quantity" xml:space="preserve"><value>Quantity received</value></data>
+  <data name="receive.reference" xml:space="preserve"><value>Supplier reference (optional)</value></data>
+  <data name="receive.remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="receive.slip" xml:space="preserve"><value>Receiving slip</value></data>
+  <data name="receive.submit" xml:space="preserve"><value>Record receipt</value></data>
+  <data name="receive.title" xml:space="preserve"><value>Receiving goods</value></data>
+  <data name="receive.units" xml:space="preserve"><value>Units</value></data>
+  <data name="return.hint" xml:space="preserve"><value>Order picked up at this store within 30 days. Pro-rated refund.</value></data>
+  <data name="return.order" xml:space="preserve"><value>Order number</value></data>
+  <data name="return.quantity" xml:space="preserve"><value>Quantity returned</value></data>
+  <data name="return.reason" xml:space="preserve"><value>Return reason</value></data>
+  <data name="return.resellable" xml:space="preserve"><value>Resellable item (back in stock)</value></data>
+  <data name="return.submit" xml:space="preserve"><value>Record return</value></data>
+  <data name="return.title" xml:space="preserve"><value>Item return</value></data>
+  <data name="role.admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="role.clerk" xml:space="preserve"><value>Clerk</value></data>
+  <data name="role.manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="since.n" xml:space="preserve"><value>Paid {0} days ago</value></data>
+  <data name="since.today" xml:space="preserve"><value>Paid today at {0}</value></data>
+  <data name="since.yesterday" xml:space="preserve"><value>Paid yesterday</value></data>
+  <data name="slip.eyebrow" xml:space="preserve"><value>PICKING SLIP</value></data>
+  <data name="slip.failed" xml:space="preserve"><value>Printing failed. Check the printer.</value></data>
+  <data name="slip.item" xml:space="preserve"><value>Item</value></data>
+  <data name="slip.jobName" xml:space="preserve"><value>Picking slip {0}</value></data>
+  <data name="slip.preview" xml:space="preserve"><value>Picking slip preview</value></data>
+  <data name="slip.print" xml:space="preserve"><value>Print</value></data>
+  <data name="slip.quantity" xml:space="preserve"><value>Qty</value></data>
+  <data name="slip.sent" xml:space="preserve"><value>Slip sent to the printer.</value></data>
+  <data name="slip.signature" xml:space="preserve"><value>{0} handed to the customer. Signature: ______________________</value></data>
+  <data name="stale.cancel" xml:space="preserve"><value>Cancel and refund</value></data>
+  <data name="stale.hint" xml:space="preserve"><value>Ready for more than 7 days. A manager can cancel and refund.</value></data>
+  <data name="stale.summary" xml:space="preserve"><value>{0} · {1} days · {2}</value></data>
+  <data name="stale.title" xml:space="preserve"><value>Orders not picked up</value></data>
+  <data name="status.paid" xml:space="preserve"><value>To prepare</value></data>
+  <data name="status.preparing" xml:space="preserve"><value>Preparing</value></data>
+  <data name="status.ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="stock.exportCsv" xml:space="preserve"><value>Export low stock (CSV)</value></data>
+  <data name="stock.filter.all" xml:space="preserve"><value>All</value></data>
+  <data name="stock.filters" xml:space="preserve"><value>Filter by stock status</value></data>
+  <data name="stock.in" xml:space="preserve"><value>In stock</value></data>
+  <data name="stock.low" xml:space="preserve"><value>Low stock</value></data>
+  <data name="stock.out" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="stock.search" xml:space="preserve"><value>Search stock</value></data>
+  <data name="stock.searchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="stock.summary.0" xml:space="preserve"><value>No products</value></data>
+  <data name="stock.summary.1" xml:space="preserve"><value>1 product</value></data>
+  <data name="stock.summary.n" xml:space="preserve"><value>{0} products</value></data>
+  <data name="stock.title" xml:space="preserve"><value>Store stock</value></data>
+  <data name="time.yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="transfer.confirm" xml:space="preserve"><value>Confirm shipment</value></data>
+  <data name="transfer.decline" xml:space="preserve"><value>Decline or cancel</value></data>
+  <data name="transfer.from" xml:space="preserve"><value>Request from store</value></data>
+  <data name="transfer.incoming" xml:space="preserve"><value>Requested: {0} × {1} from {2}</value></data>
+  <data name="transfer.managerOnly" xml:space="preserve"><value>Transfers are requested and confirmed by managers.</value></data>
+  <data name="transfer.outgoing" xml:space="preserve"><value>To send: {0} × {1} to {2}</value></data>
+  <data name="transfer.pending" xml:space="preserve"><value>Pending transfers</value></data>
+  <data name="transfer.quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="transfer.request" xml:space="preserve"><value>Request transfer</value></data>
+  <data name="transfer.title" xml:space="preserve"><value>Transfers between stores</value></data>
+  <data name="user.line" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="user.noStore" xml:space="preserve"><value>No store</value></data>
+  <data name="view.grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="view.label" xml:space="preserve"><value>Layout</value></data>
+  <data name="view.list" xml:space="preserve"><value>List</value></data>
+  <data name="webcam.busy" xml:space="preserve"><value>The webcam is unavailable or in use by another application.</value></data>
+  <data name="webcam.none" xml:space="preserve"><value>No webcam detected.</value></data>
+</root>

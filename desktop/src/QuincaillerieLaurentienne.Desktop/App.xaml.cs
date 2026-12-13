@@ -3,6 +3,7 @@ using System.Windows;
 using QuincaillerieLaurentienne.Desktop.Services;
 using QuincaillerieLaurentienne.Desktop.ViewModels;
 using QuincaillerieLaurentienne.Desktop.Views;
+using QuincaillerieLaurentienne.Desktop.I18n;
 
 namespace QuincaillerieLaurentienne.Desktop;
 
@@ -24,8 +25,8 @@ public partial class App : Application
         catch (Exception ex) when (ex is InvalidOperationException or System.Text.Json.JsonException)
         {
             MessageBox.Show(
-                $"Configuration invalide : {ex.Message}",
-                "Quincaillerie Laurentienne",
+                Loc.F("app.configInvalid", ex.Message),
+                Loc.T("app.name"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(1);

@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using QuincaillerieLaurentienne.Desktop.Models;
+using QuincaillerieLaurentienne.Desktop.I18n;
 
 namespace QuincaillerieLaurentienne.Desktop.Services;
 
@@ -48,11 +49,11 @@ public sealed class CatalogApiClient(HttpClient http) : ICatalogApiClient
         }
         catch (HttpRequestException)
         {
-            throw new ApiException(0, "network_error", "API injoignable.");
+            throw new ApiException(0, "network_error", Loc.T("api.unreachable"));
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ApiException(0, "timeout", "L'API n'a pas répondu à temps.");
+            throw new ApiException(0, "timeout", Loc.T("api.timeout"));
         }
 
         using (response)
@@ -61,11 +62,11 @@ public sealed class CatalogApiClient(HttpClient http) : ICatalogApiClient
             if (!response.IsSuccessStatusCode)
             {
                 var code = await ReadErrorCodeAsync(response, cancellationToken).ConfigureAwait(false);
-                throw new ApiException(status, code, $"Erreur HTTP {status}.");
+                throw new ApiException(status, code, Loc.F("api.httpError", status));
             }
 
             var body = await response.Content.ReadFromJsonAsync<T>(cancellationToken).ConfigureAwait(false);
-            return body ?? throw new ApiException(status, "empty_response", "Réponse vide de l'API.");
+            return body ?? throw new ApiException(status, "empty_response", Loc.T("api.empty"));
         }
     }
 

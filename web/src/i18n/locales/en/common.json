@@ -8,7 +8,8 @@
     "login": "Sign in",
     "account": "My account",
     "admin": "Administration",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "skip": "Skip to content"
   },
   "language": {
     "switch": "Français",
@@ -20,14 +21,35 @@
     "submit": "Search",
     "title": "Results for “{{q}}”",
     "empty": "No product matches “{{q}}”.",
-    "prompt": "Type a word to search, in English or French."
+    "prompt": "Type a word to search, in English or French.",
+    "eyebrow": "Search",
+    "emptyTitle": "No results"
   },
   "home": {
     "title": "Everything for your projects, close to home",
     "intro": "Browse the catalogue and check availability in our Saint-Jérôme, Sainte-Agathe-des-Monts and Mont-Tremblant stores.",
     "categories": "Shop by category",
     "newest": "New arrivals",
-    "seeAll": "See the full catalogue"
+    "seeAll": "See the full catalogue",
+    "promiseLabel": "Our commitments",
+    "promises": {
+      "pickup": {
+        "title": "Free pickup",
+        "body": "A QR code is waiting for you as soon as your order is ready at the counter."
+      },
+      "returns": {
+        "title": "30-day returns",
+        "body": "With your order number, refunded to the original payment method."
+      },
+      "payment": {
+        "title": "Secure payment",
+        "body": "By card, processed by Stripe: we never see your card details."
+      }
+    },
+    "newestLead": "The latest products on our shelves.",
+    "categoriesLead": "Tools, plumbing, electrical: organized just like in store.",
+    "subcategories_one": "{{count}} subcategory",
+    "subcategories_other": "{{count}} subcategories"
   },
   "catalog": {
     "title": "Catalogue",
@@ -43,13 +65,42 @@
     },
     "count_one": "{{count}} product",
     "count_other": "{{count}} products",
-    "empty": "No products in this category."
+    "empty": "No products in this category.",
+    "bandTitle": "Everything for your projects, close to home.",
+    "showFilters": "Show filters",
+    "hideFilters": "Hide filters",
+    "reset": "Reset",
+    "category": "Category",
+    "activeFilters": "Active filter",
+    "removeFilter": "Remove filter {{name}}",
+    "add": "Add",
+    "added": "Added",
+    "addLabel": "Add {{name}} to cart",
+    "departments": "Departments",
+    "yourSelection": "Your selection",
+    "searchCategories": "Search categories",
+    "clearSearch": "Clear search",
+    "noCategoryMatch": "No matching category.",
+    "expand": "Show subcategories of {{name}}",
+    "collapse": "Hide subcategories of {{name}}",
+    "showResults_one": "Show {{count}} product",
+    "showResults_other": "Show {{count}} products",
+    "filterRange": {
+      "price": "Price ($)",
+      "min": "Minimum",
+      "max": "Maximum",
+      "store": "Available at store",
+      "anyStore": "All stores",
+      "invalidRange": "Minimum is above maximum."
+    },
+    "filters": "Filters"
   },
   "pagination": {
     "label": "Pagination",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {{page}} of {{pages}}"
+    "page": "Page {{page}} of {{pages}}",
+    "goTo": "Go to page {{page}}"
   },
   "product": {
     "sku": "SKU",
@@ -60,7 +111,33 @@
     "back": "Back to the catalogue",
     "notFound": "This product cannot be found or is no longer offered.",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "breadcrumb": "Breadcrumb",
+    "notFoundTitle": "Product not found",
+    "imageN": "Show image {{n}}",
+    "taxesExtra": "plus taxes",
+    "stepStore": "1. Pickup store",
+    "stepQuantity": "2. Quantity",
+    "max": "max. {{max}}",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "addToCart": "Add to cart · {{price}}",
+    "addMore": "Add more · {{price}}",
+    "buyNow": "Order now",
+    "inCart": "{{count}} in your cart · pickup in {{store}}",
+    "inCartNoStore": "{{count}} in your cart",
+    "outHere": "Out of stock in {{store}}: choose another store for this product.",
+    "trust": {
+      "pickup": "Free pickup, QR code at the counter",
+      "returns": "30-day returns with your order number",
+      "payment": "Secure payment with Stripe"
+    },
+    "askTitle": "A question about this product?",
+    "askBody": "The Laurentian Advisor answers from our guides and cites its sources.",
+    "askChipProduct": "Usage tips",
+    "askChipReturns": "Return policy",
+    "askAbout": "Any tips for choosing and using: {{name}}?",
+    "askReturns": "What is your return policy?"
   },
   "status": {
     "in_stock": "In stock",
@@ -70,7 +147,8 @@
   "stores": {
     "title": "Our stores",
     "hours": "Opening hours",
-    "phone": "Phone"
+    "phone": "Phone",
+    "lead": "Three stores in the Laurentians: the same team, online and at the counter."
   },
   "days": {
     "mon": "Monday",
@@ -90,7 +168,8 @@
   },
   "notFound": {
     "title": "Page not found",
-    "back": "Back to home"
+    "back": "Back to home",
+    "body": "The address may be wrong, or the page has moved."
   },
   "auth": {
     "fields": {
@@ -100,7 +179,10 @@
       "password": "Password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
-      "mfaCode": "6-digit code from your authenticator app"
+      "mfaCode": "6-digit code from your authenticator app",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "emailPlaceholder": "name@example.com"
     },
     "register": {
       "title": "Create an account",
@@ -110,14 +192,26 @@
       "marketing": "I want to receive promotions by email (optional).",
       "done": "If this address can be used, a verification email has just been sent. Open the link it contains (valid for 24 hours) to activate your account.",
       "privacyLink": "Read the privacy policy (draft pending approval)",
-      "haveAccount": "I already have an account"
+      "haveAccount": "I already have an account",
+      "lead": "Order online and pick up in store, no waiting.",
+      "doneTitle": "Check your email",
+      "doneTo": "We sent a confirmation link to {{email}}.",
+      "next1": "Open the “Confirm your email” message (check your spam folder too).",
+      "next2": "Click the link: it is valid for 24 hours.",
+      "next3": "Come back and sign in to place your order.",
+      "noEmail": "Nothing after a few minutes?",
+      "resend": "Resend the link"
     },
     "login": {
-      "title": "Sign in",
+      "title": "Welcome back",
       "submit": "Sign in",
       "verify": "Verify code",
       "forgot": "Forgot your password?",
-      "register": "Create an account"
+      "register": "Create an account",
+      "lead": "Sign in to find your cart and your orders.",
+      "leadCheckout": "Sign in to pay: your cart comes with you.",
+      "mfaTitle": "Two-step verification",
+      "mfaLead": "Enter the 6-digit code shown in your authenticator app."
     },
     "verify": {
       "title": "Email verification",
@@ -130,7 +224,9 @@
     "forgot": {
       "title": "Forgot password",
       "submit": "Get a reset link",
-      "done": "If an account exists for this address, a reset email has just been sent (link valid for 30 minutes)."
+      "done": "If an account exists for this address, a reset email has just been sent (link valid for 30 minutes).",
+      "lead": "Enter your email: we will send you a link to choose a new password.",
+      "doneTo": "If an account exists for {{email}}, a reset link has just been sent. It is valid for 30 minutes."
     },
     "reset": {
       "title": "New password",
@@ -145,7 +241,11 @@
       "role": "Role",
       "logout": "Sign out",
       "signedOut": "You are not signed in.",
-      "mfaSetupRequired": "Your role requires multi-factor authentication: set it up before using staff features."
+      "mfaSetupRequired": "Your role requires multi-factor authentication: set it up before using staff features.",
+      "emailStatus": "Email",
+      "navLabel": "Account shortcuts",
+      "staffTitle": "Staff account",
+      "staffBody": "Your account gives access to your store's staff tools (desktop app). The customer profile does not apply."
     },
     "roles": {
       "client": "Customer",
@@ -168,6 +268,21 @@
       "password_too_common": "This password is too common. Choose another one.",
       "password_too_simple": "The password is too repetitive. Choose another one.",
       "password_contains_personal_info": "The password must not contain your email, your name or the store name."
+    },
+    "show": "Show",
+    "hide": "Hide",
+    "backToLogin": "Back to sign in",
+    "google": {
+      "button": "Continue with Google",
+      "consent": "I accept the privacy policy (required to create an account).",
+      "errors": {
+        "generic": "Google sign-in failed. Try again or use your password.",
+        "google_cancelled": "Google sign-in cancelled.",
+        "privacy_consent_required": "Accept the privacy policy to create your account.",
+        "staff_password_required": "Staff sign in with their password and MFA.",
+        "google_email_unverified": "Your Google email is not verified.",
+        "google_unavailable": "Google sign-in is not available right now."
+      }
     }
   },
   "admin": {
@@ -193,7 +308,8 @@
       "name": "Product",
       "price": "Price",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "image": "Image"
     },
     "fields": {
       "nameFr": "Name (French)",
@@ -217,11 +333,114 @@
       "not_authenticated": "Session expired: sign in again.",
       "invalid_token": "Session expired: sign in again.",
       "network_error": "Server unreachable: check the connection and try again (the first call can take up to a minute)."
-    }
+    },
+    "lead": "Catalogue products, prices, visibility and images.",
+    "navLabel": "Administration",
+    "nav": {
+      "products": "Products",
+      "shop": "Back to the store",
+      "dashboard": "Dashboard",
+      "catalog": "Categories and brands",
+      "promotions": "Promotions",
+      "users": "Users and roles",
+      "audit": "Audit log",
+      "knowledge": "Knowledge base",
+      "soon": "Soon",
+      "reviews": "Customer reviews",
+      "tools": "Import, promotions and documents"
+    },
+    "pricePreview": "Shown as: {{price}}",
+    "priceHint": "In dollars, for example 129.99",
+    "dashboard": {
+      "title": "Dashboard",
+      "all": "All",
+      "allStores": "All stores",
+      "storeFilter": "Store shown",
+      "periodLabel": "Period",
+      "period": {
+        "7": "Last 7 days",
+        "28": "Last 4 weeks"
+      },
+      "periodOption": {
+        "7": "7 days",
+        "28": "4 weeks"
+      },
+      "kpi": {
+        "sales": "Sales",
+        "orders": "Orders",
+        "basket": "Average basket",
+        "lowStock": "Items below threshold",
+        "vsPrevious": "{{delta}} vs previous period",
+        "outOfStock_one": "{{count}} out of stock",
+        "outOfStock_other": "{{count}} out of stock",
+        "noneOut": "Nothing out of stock",
+        "unavailable": "Unavailable right now",
+        "noPrevious": "No sales in the previous period"
+      },
+      "sales": {
+        "titleDaily": "Sales by day and store",
+        "titleWeekly": "Sales by week and store",
+        "legend": "Stores",
+        "view": "View",
+        "chart": "Chart",
+        "table": "Table",
+        "chartLabel": "Grouped columns of sales by period and store. Exact amounts are in the Table view.",
+        "tableCaption": "Sales by period and store",
+        "period": "Period",
+        "total": "Total",
+        "net": "Net sales, before taxes",
+        "none": "No sales in this period."
+      },
+      "orders": {
+        "title": "Orders by status",
+        "toHandle": "To handle",
+        "paid": "Paid, to prepare",
+        "preparing": "Being prepared",
+        "ready_for_pickup": "Ready at the counter",
+        "picked_up": "Picked up",
+        "cancelled": "Cancelled or refunded",
+        "expired": "Expired without payment",
+        "over": {
+          "7": "Created in the last 7 days",
+          "28": "Created in the last 4 weeks"
+        }
+      },
+      "top": {
+        "title": "Top products",
+        "all": "View all",
+        "product": "Product",
+        "units": "Units",
+        "sales": "Sales",
+        "none": "No sales in this period."
+      },
+      "risk": {
+        "title": "Running low",
+        "sub": "Below the reorder threshold",
+        "export": "Export CSV",
+        "none": "All stock is above its thresholds.",
+        "out": "Out of stock",
+        "level": "{{available}} / threshold {{threshold}}",
+        "more_one": "+ {{count}} more item in the export",
+        "more_other": "+ {{count}} more items in the export"
+      },
+      "retry": "Try again",
+      "loadError": "The data could not be loaded.",
+      "refresh": "Refresh",
+      "updatedAt": "updated at {{time}}"
+    },
+    "view": {
+      "label": "Product display",
+      "list": "List",
+      "grid": "Grid"
+    },
+    "range": "{{first}}–{{last}} of {{total}}",
+    "editShort": "Edit"
   },
   "mfa": {
     "title": "Multi-factor authentication",
-    "intro": "Your role requires a one-time code. Add the key below to an authenticator app (manual entry), then enter the 6-digit code it shows.",
+    "intro": "Your role requires a one-time code. Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator…), then enter the 6-digit code it shows.",
+    "qrAlt": "Multi-factor authentication setup QR code",
+    "qrHelp": "Can't scan? Enter the key below in the app instead.",
     "secret": "Key to enter",
     "uri": "Setup address (otpauth)",
     "enable": "Enable",
@@ -284,9 +503,21 @@
       "network": "The server cannot be reached. Check your connection, then try again.",
       "generic": "An error occurred. Please try again later.",
       "feedback": "Your feedback could not be saved."
+    },
+    "subtitle": "Answers from our guides and cites its sources.",
+    "closePanel": "Close the advisor",
+    "suggestions": {
+      "returns": "Can I return an opened tool?",
+      "pickup": "How does pickup work?",
+      "concrete": "Which drill bit for concrete?"
     }
   },
-  "footer": "© Quincaillerie Laurentienne — demonstration project, no real sales.",
+  "footer": {
+    "about": "Three hardware stores in the Laurentians. Order online, pick up at your store's counter.",
+    "shop": "Shop",
+    "stores": "Our stores",
+    "legal": "© Quincaillerie Laurentienne — demonstration project, no real sales."
+  },
   "orders": {
     "title": "My orders",
     "detailTitle": "Order",
@@ -318,14 +549,27 @@
     "qr": {
       "alt": "Pickup QR code for order {{number}}",
       "help": "Show this code at the pickup counter of the {{store}} store.",
-      "expires": "Valid until {{date}}, once."
+      "expires": "Valid until {{date}}, once.",
+      "title": "Your pickup code"
     },
     "errors": {
       "notFound": "Order not found.",
       "network": "The server cannot be reached. Try again.",
       "generic": "An error occurred. Please try again later.",
       "qr": "The pickup code could not be displayed. Try again or give your order number."
-    }
+    },
+    "lead": "Track your orders and find your pickup QR code.",
+    "summary": "Amounts",
+    "progressLabel": "Order progress",
+    "steps": {
+      "paid": "Payment received",
+      "preparing": "In progress",
+      "ready_for_pickup": "Ready at the counter",
+      "picked_up": "Handed over"
+    },
+    "cancel": "Cancel order",
+    "cancelConfirm": "Cancel this order? The payment will be refunded and the items released.",
+    "cancelled": "Order cancelled and refunded."
   },
   "profile": {
     "title": "Customer profile",
@@ -333,7 +577,8 @@
     "marketing": "Receive promotional emails",
     "save": "Save profile",
     "saved": "Your profile has been saved.",
-    "error": "Your profile could not be saved."
+    "error": "Your profile could not be saved.",
+    "unsaved": "Unsaved changes"
   },
   "cart": {
     "confirmationRetrying": "Could not check the payment. Retrying.",
@@ -357,7 +602,7 @@
     "quantity": "Quantity for {{name}}",
     "remove": "Remove",
     "subtotal": "Subtotal",
-    "prepare": "Calculate taxes and prepare payment",
+    "prepare": "Reserve and calculate total",
     "payment": "Test payment",
     "discount": "Discount",
     "gst": "GST (5%)",
@@ -370,6 +615,288 @@
       "no_store_selected": "Choose a store.",
       "insufficient_stock": "Quantity unavailable at this store.",
       "product_inactive": "This product is no longer in the catalogue."
+    },
+    "drawerTitle": "Your cart",
+    "drawerMeta_one": "{{count}} item · pickup in {{store}}",
+    "drawerMeta_other": "{{count}} items · pickup in {{store}}",
+    "drawerMetaNoStore_one": "{{count}} item",
+    "drawerMetaNoStore_other": "{{count}} items",
+    "close": "Close cart",
+    "checkout": "Go to checkout",
+    "viewCart": "View full cart",
+    "estimatedTotal": "Estimated total",
+    "estimateNote": "Estimated taxes. The exact amount is calculated by our servers at checkout.",
+    "emptyTitle": "Your cart is empty",
+    "emptyBody": "Add items from the catalogue: they stay here while you shop.",
+    "browse": "Browse the catalogue",
+    "continue": "Continue shopping",
+    "lead_one": "{{count}} item",
+    "lead_other": "{{count}} items",
+    "items": "Cart items",
+    "summary": "Summary",
+    "limit": "Maximum of 20 units per product.",
+    "guestNote": "You will sign in at the next step; your cart is kept."
+  },
+  "brandHome": "Quincaillerie Laurentienne — home",
+  "header": {
+    "store": "Pickup store",
+    "cart": "Cart",
+    "cartLabel_one": "Cart, {{count}} item",
+    "cartLabel_other": "Cart, {{count}} items",
+    "accountMenu": "My account ({{name}})",
+    "storeButton": "Store: {{store}}. Change store",
+    "pickupAt": "Pickup:"
+  },
+  "hero": {
+    "eyebrow": "Since 1978 · Saint-Jérôme · Sainte-Agathe · Mont-Tremblant",
+    "title1": "Order online.",
+    "title2": "Pick up in store.",
+    "lead": "Availability shown is for your store. You get a QR code as soon as your order is ready."
+  },
+  "storeCard": {
+    "label": "Your store",
+    "change": "Change",
+    "openUntil": "Open · closes at {{time}}",
+    "closedOpens": "Closed · opens at {{time}}",
+    "closedOpensDay": "Closed · opens {{day}} at {{time}}",
+    "closed": "Closed"
+  },
+  "checkout": {
+    "title": "Complete your order",
+    "secure": "Secure payment",
+    "contact": "Contact details",
+    "edit": "Edit",
+    "verified": "email verified",
+    "notVerified": "email not verified",
+    "changeStore": "Change store",
+    "allAvailable_one": "The item is available",
+    "allAvailable_other": "All {{count}} items are available",
+    "someUnavailable": "Some items are not available in this store.",
+    "stockChanged": "Stock changed during your visit: check the flagged items, then try again.",
+    "payment": "Payment",
+    "paymentIntro": "Card payment is processed by Stripe: we never see or store your card details. Your items are held for 15 minutes.",
+    "holdNote": "15-minute hold",
+    "reservation": "Hold: {{time}} left",
+    "expired": "The hold has expired and the items are back on the shelf.",
+    "restart": "Reserve again",
+    "cardLabel": "Payment card",
+    "testMode": "Stripe test mode: no real sale.",
+    "pay": "Pay {{total}}",
+    "marketing": "I would like to receive promotions by email (optional)",
+    "summary_one": "Summary · {{count}} item",
+    "summary_other": "Summary · {{count}} items",
+    "qty": "Qty {{count}}",
+    "pickup": "Pickup",
+    "free": "Free",
+    "signInTitle": "Sign in to pay",
+    "signInBody": "Your cart is kept: it will be added to your account when you sign in.",
+    "clientOnlyTitle": "Payment is for customer accounts",
+    "clientOnlyBody": "Staff accounts cannot place online orders.",
+    "backToCart": "Back to cart",
+    "pickupAt": "Pickup at"
+  },
+  "authLayout": {
+    "title": "Your hardware store, from home to the counter.",
+    "intro": "With an account, you can",
+    "benefits": {
+      "stock": "See your store's availability and reserve online",
+      "cart": "Find the same cart on the web and on mobile",
+      "orders": "Track your orders and get the pickup QR code",
+      "advisor": "Ask the Laurentian Advisor your questions"
+    },
+    "stores": "Saint-Jérôme · Sainte-Agathe-des-Monts · Mont-Tremblant",
+    "back": "Back to the store",
+    "tabs": "Sign in or create an account"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "tooLong": "This text is too long.",
+    "emailTooLong": "This address is too long (254 characters maximum).",
+    "emailFormat": "Enter a valid email address, for example marie.gagnon@example.ca.",
+    "emailDomain": "The domain (after the @) looks wrong. Please check it.",
+    "otp": "The code is exactly 6 digits.",
+    "price": "Enter a price in dollars, for example 129.99 (two decimals at most).",
+    "priceMax": "The price cannot exceed $1,000,000.",
+    "imageType": "Unsupported format. Choose a JPEG, PNG or WebP image.",
+    "imageSize": "Image too large: 5 MB maximum.",
+    "imageUnreadable": "This file is not a readable image.",
+    "imageDimensions": "Image too big: 6000 pixels per side maximum.",
+    "acceptPrivacy": "You must accept the privacy policy to create an account.",
+    "counter": "{{used}} / {{limit}}",
+    "optional": "(optional)",
+    "allRequired": "All fields are required unless marked otherwise.",
+    "rules": {
+      "title": "Password rules",
+      "length": "Between 12 and 128 characters",
+      "varied": "Not a simple repetition (e.g. “aaaa…”)",
+      "personal": "No name, email or store name",
+      "common": "Not a common password",
+      "ok": "met",
+      "todo": "not met yet"
+    }
+  },
+  "storeChooser": {
+    "title": "Choose my store",
+    "titleLower": "store",
+    "lead": "Availability and pickup adapt to the store you choose.",
+    "listLabel": "Stores",
+    "current": "Your store",
+    "choose": "Choose",
+    "close": "Close",
+    "dismiss": "Dismiss message",
+    "allHours": "See hours for all stores",
+    "changed": "Store selected: {{store}}. Availability is up to date.",
+    "changedUnavailable": "Store selected: {{store}}. Some items in your cart are not available there.",
+    "seeCart": "View cart"
+  },
+  "cookies": {
+    "label": "Cookie notice",
+    "text": "This site uses a single essential cookie to keep you signed in. No analytics or advertising cookies.",
+    "more": "Read the privacy policy",
+    "ok": "Got it"
+  },
+  "staff": {
+    "title": "Staff",
+    "lead": "Staff accounts, roles and stores. A deactivated account is kept with its history.",
+    "search": "Search (email, first or last name)",
+    "empty": "No matching account.",
+    "create": "New staff account",
+    "createSubmit": "Create and send invitation",
+    "invited": "Account created: a link to set the password was sent.",
+    "role": "Role",
+    "stores": "Stores",
+    "mfaOn": "Enabled",
+    "mfaOff": "To set up",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "invite": "Resend invitation",
+    "columns": {
+      "person": "Person",
+      "state": "Status",
+      "actions": "Actions"
+    },
+    "errors": {
+      "email_taken": "An account already uses this email.",
+      "store_required": "A clerk or manager must be assigned to at least one store.",
+      "cannot_deactivate_self": "You cannot deactivate your own account.",
+      "cannot_change_own_role": "You cannot change your own role.",
+      "staff_inactive": "Reactivate this account first.",
+      "validation_error": "Check the form fields."
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "lead": "Who changed prices, roles, accounts or stock, and when.",
+    "action": "Action",
+    "all": "All actions",
+    "since": "Since",
+    "empty": "No event for these filters.",
+    "when": "Date",
+    "who": "Author",
+    "target": "Target",
+    "details": "Details",
+    "system": "System",
+    "actions": {
+      "price_changed": "Price changed",
+      "product_updated": "Product updated",
+      "staff_created": "Account created",
+      "role_changed": "Role changed",
+      "stores_changed": "Stores changed",
+      "staff_deactivated": "Account deactivated",
+      "staff_reactivated": "Account reactivated",
+      "stock_adjusted": "Stock adjustment",
+      "adjustment_decided": "Adjustment rejected",
+      "transfer_decided": "Transfer processed",
+      "return_recorded": "Return recorded"
+    },
+    "targets": {
+      "product": "Product",
+      "user": "Account",
+      "inventory": "Stock",
+      "order": "Order"
+    }
+  },
+  "reviews": {
+    "title": "Customer reviews",
+    "none": "No published review yet.",
+    "average": "{{rating}} out of 5 · {{count}} reviews",
+    "ratingLabel": "{{rating}} out of 5 stars",
+    "write": "Write a review",
+    "rating": "Rating",
+    "reviewTitle": "Title",
+    "body": "Your review",
+    "submit": "Send my review",
+    "pending": "Thank you! Your review will be published after moderation.",
+    "onlyBuyers": "Only customers who picked up this product can review it.",
+    "moderation": "Review moderation",
+    "moderationLead": "Reviews are published only after your approval.",
+    "status": "Status",
+    "states": {
+      "pending": "To moderate",
+      "approved": "Published",
+      "rejected": "Rejected"
+    },
+    "queueEmpty": "No review in this list.",
+    "approve": "Publish",
+    "reject": "Reject",
+    "errors": {
+      "purchase_required": "Only customers who picked up this product can review it.",
+      "review_exists": "You already reviewed this product."
+    },
+    "related": "Frequently bought together"
+  },
+  "privacyRights": {
+    "title": "My personal data",
+    "lead": "Quebec Law 25: you can get a copy of your information or delete your account.",
+    "export": "Download my data (JSON)",
+    "exported": "File downloaded.",
+    "delete": "Delete my account",
+    "deleteLead": "Permanent deletion: your information is erased; your orders are kept without your name for accounting.",
+    "password": "Current password",
+    "confirm": "I understand that deletion is permanent.",
+    "deleteSubmit": "Delete permanently",
+    "errors": {
+      "invalid_password": "Incorrect password.",
+      "open_orders": "A paid order is in progress: pick it up or cancel it first.",
+      "client_only": "Staff accounts are deactivated by an administrator."
+    }
+  },
+  "tools": {
+    "title": "Administration tools",
+    "import": {
+      "title": "Import products (CSV)",
+      "lead": "Columns: sku;name_fr;name_en;price, then brand;category;description_fr;description_en;active. Check first: nothing is written while an error remains.",
+      "file": "CSV file",
+      "check": "Check file",
+      "run": "Import",
+      "checked": "Check: {{created}} to create, {{updated}} to update, {{errors}} error(s).",
+      "done": "Import done: {{created}} created, {{updated}} updated.",
+      "line": "Line {{line}}"
+    },
+    "promo": {
+      "title": "Promo codes",
+      "code": "Code",
+      "percent": "Discount (%)",
+      "maxUses": "Maximum uses",
+      "days": "Duration (days)",
+      "create": "Create code",
+      "usage": "{{used}} / {{max}} uses",
+      "deactivate": "Deactivate"
+    },
+    "rag": {
+      "title": "Assistant documents",
+      "lead": "Markdown with a header (title, language, category, version, date, status). With Gemini, only documents marked \"status: valide\" and free of sensitive data are accepted.",
+      "chunks_one": "{{count}} chunk",
+      "chunks_other": "{{count}} chunks",
+      "remove": "Remove",
+      "path": "Path (category/name-en.md)",
+      "markdown": "Markdown content",
+      "save": "Save and index",
+      "outcome": {
+        "added": "Document added and indexed.",
+        "updated": "Document updated.",
+        "unchanged": "No change."
+      }
     }
   }
 }

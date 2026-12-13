@@ -1,0 +1,6 @@
+# Coordonnées PUBLIQUES de l'entreprise permises dans le corpus envoyé au fournisseur d'IA (ADR-015).
+# Une expression exacte par ligne. Décision humaine : à remplir par la personne qui valide le corpus (#102),
+# après avoir vérifié qu'il s'agit bien de coordonnées publiques d'un magasin et non d'une personne.
+# Candidats relevés par `python -m app.rag.corpus_audit` (adresses et téléphones des trois magasins) :
+#   1200, boulevard du Curé-Labelle / 450-555-0101 (Saint-Jérôme)
+#   85, rue … / 819-555-0102 et 640, rue … / 819-555-0103 (voir politiques/magasins-heures-*.md)

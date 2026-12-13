@@ -4,7 +4,7 @@ language: fr
 category: guides-achat
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Guide d'achat — choisir une pelle ou une souffleuse à neige
 

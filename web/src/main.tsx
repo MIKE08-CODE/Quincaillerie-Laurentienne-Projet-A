@@ -1,8 +1,11 @@
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
-import "./assets/styles.css";
+import "./styles/index.css";
 import "./i18n";
 import { AppRoutes } from "./routes/AppRoutes";
 

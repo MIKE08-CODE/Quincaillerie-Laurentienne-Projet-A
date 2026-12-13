@@ -19,6 +19,7 @@ export const fr = {
     home: "Accueil",
     cart: "Panier",
     orders: "Commandes",
+    advisor: "Conseiller",
   },
   language: {
     switchTo: "EN",
@@ -95,6 +96,11 @@ export const fr = {
     added: "Ajouté au panier",
     loadError: "Impossible de charger cette fiche.",
     noImage: "Image non disponible",
+    reviews: "Avis des clients",
+    noReviews: "Aucun avis publié pour l’instant.",
+    reviewAverage: (rating: number, count: number) =>
+      `${rating.toFixed(1).replace(".", ",")} sur 5 · ${count} avis`,
+    related: "Souvent achetés ensemble",
   },
   store: {
     title: "Magasin de cueillette",
@@ -184,6 +190,10 @@ export const fr = {
     loadError: "Impossible de charger vos commandes.",
     previous: "Précédentes",
     next: "Suivantes",
+    cancel: "Annuler la commande",
+    cancelTitle: "Annuler cette commande?",
+    cancelBody: "Le paiement sera remboursé et les articles remis en vente.",
+    cancelled: "Commande annulée et remboursée.",
   },
   pickup: {
     offline: "Disponible hors ligne",
@@ -283,6 +293,7 @@ export const fr = {
     otp: "Le code contient exactement 6 chiffres.",
     consent:
       "Vous devez accepter la politique de confidentialité pour créer un compte.",
+    question: "Posez une question de 1 000 caractères au maximum.",
   },
   profile: {
     title: "Mon compte",
@@ -299,6 +310,38 @@ export const fr = {
     privacy: "Confidentialité",
     privacyText:
       "Vos renseignements servent uniquement à gérer votre compte et vos commandes (Loi 25).",
+    rightsTitle: "Mes données (Loi 25)",
+    exportData: "Obtenir une copie de mes données",
+    deleteAccount: "Supprimer mon compte",
+    deleteBody:
+      "Suppression définitive : vos renseignements sont effacés; vos commandes sont conservées sans nom pour la comptabilité.",
+    currentPassword: "Mot de passe actuel",
+    confirmDelete: "Je comprends que la suppression est définitive.",
+    deleteSubmit: "Supprimer définitivement",
+    deleteErrors: {
+      invalid_password: "Mot de passe incorrect.",
+      open_orders:
+        "Une commande payée est en cours : récupérez-la ou annulez-la d’abord.",
+    } as Record<string, string>,
+  },
+  advisor: {
+    title: "Conseiller Laurentien",
+    lead: "Posez vos questions sur nos produits, la cueillette, les retours ou vos projets.",
+    placeholder: "Votre question",
+    send: "Envoyer",
+    thinking: "Le Conseiller rédige sa réponse…",
+    sources: "Sources",
+    helpful: "Réponse utile",
+    notHelpful: "Réponse peu utile",
+    thanks: "Merci pour votre avis.",
+    suggestions: [
+      "Quelle perceuse pour du béton?",
+      "Comment fonctionne la cueillette?",
+      "Quelle est la politique de retour?",
+    ],
+    disclaimer:
+      "Réponses fondées sur la documentation de la quincaillerie. Vérifiez les consignes de sécurité du fabricant.",
+    error: "Le Conseiller est momentanément indisponible.",
   },
 };
 

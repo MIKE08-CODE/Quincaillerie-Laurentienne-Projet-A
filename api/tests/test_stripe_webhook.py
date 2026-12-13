@@ -286,3 +286,18 @@ def test_stripe_client_refuses_live_keys():
 
 def test_oversized_webhook_is_rejected(client):
     assert post(client, b"x" * (64 * 1024 + 1)).status_code == 413
+
+
+def test_payment_confirmation_email_has_number_and_summary(client, db, make_order):
+    """A-ORD-08 : un courriel avec le numéro et le résumé suit la confirmation du paiement."""
+    from app.services import email_service
+
+    order = make_order()
+    email_service.outbox.clear()
+    assert post(client, event(order.stripe_payment_intent_id, order.total_cents)).json()["outcome"] == "paid"
+    assert len(email_service.outbox) == 1
+    mail = email_service.outbox[0]
+    assert order.number in mail.subject and "Total" in mail.body
+    # Rejeu du même paiement : aucun second courriel.
+    post(client, event(order.stripe_payment_intent_id, order.total_cents))
+    assert len(email_service.outbox) == 1

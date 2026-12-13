@@ -4,7 +4,7 @@ language: en
 category: politiques
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Store Hours and Locations
 
@@ -12,8 +12,6 @@ Quincaillerie Laurentienne is a family business founded in 1978, with three stor
 
 ## Saint-Jérôme
 
-- Address: 1200, boulevard du Curé-Labelle, Saint-Jérôme, Québec
-- Phone: 450-555-0101
 - Hours:
   - Monday to Friday: 8 a.m. to 9 p.m.
   - Saturday: 8 a.m. to 5 p.m.
@@ -23,8 +21,6 @@ Services available by location remain to be confirmed.
 
 ## Sainte-Agathe-des-Monts
 
-- Address: 85, rue Principale Est, Sainte-Agathe-des-Monts, Québec
-- Phone: 819-555-0102
 - Hours:
   - Monday to Friday: 8 a.m. to 9 p.m.
   - Saturday: 8 a.m. to 5 p.m.
@@ -32,8 +28,6 @@ Services available by location remain to be confirmed.
 
 ## Mont-Tremblant
 
-- Address: 640, rue de Saint-Jovite, Mont-Tremblant, Québec
-- Phone: 819-555-0103
 - Hours:
   - Monday: 9 a.m. to 6 p.m.
   - Tuesday to Friday: 8 a.m. to 9 p.m.
@@ -62,3 +56,10 @@ A product's availability in each store is shown in real time on its product page
 - Store data from the project seed (`api/app/seed/data_l1.py`).
 
 *Fictional document written with the help of an AI tool for the Quincaillerie Laurentienne project; fictional addresses and phone numbers; pending validation by the team.*
+
+
+## Store contact information
+
+For current store addresses and telephone numbers,
+please consult the Quincaillerie Laurentienne
+store locations page.

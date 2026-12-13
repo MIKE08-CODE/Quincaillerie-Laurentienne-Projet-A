@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.core import security, security_log
-from app.core.errors import AppError, Conflict, Unauthorized
+from app.core.errors import AppError, Conflict, Forbidden, Unauthorized
 from app.models import User
 from app.repositories import user_repository
 from app.services import auth_service
@@ -26,8 +26,18 @@ class MfaSetup:
     otpauth_uri: str
 
 
+STAFF_ONLY = ("mfa_staff_only", "L'authentification multifacteur est réservée au personnel.")
+
+
+def _ensure_staff(user: User) -> None:
+    """La MFA (et donc son code QR) ne concerne que le personnel : commis, gérant, administrateur."""
+    if not user.is_staff:
+        raise Forbidden(*STAFF_ONLY)
+
+
 def setup(db: Session, user: User) -> MfaSetup:
     """Génère un nouveau secret (non actif tant qu'un premier code n'a pas été confirmé)."""
+    _ensure_staff(user)
     if user.mfa_enabled:
         raise Conflict("mfa_already_enabled", "L'authentification multifacteur est déjà activée.")
     secret = security.generate_totp_secret()
@@ -53,6 +63,7 @@ def _check_code(user: User, code: str) -> bool:
 def enable(db: Session, user: User, code: str) -> auth_service.AuthSession:
     """Confirme la configuration avec un premier code, puis ouvre une session complète."""
     user = user_repository.lock_by_id(db, user.id)
+    _ensure_staff(user)
     if user.mfa_enabled:
         raise Conflict("mfa_already_enabled", "L'authentification multifacteur est déjà activée.")
     if not user.mfa_secret_encrypted:

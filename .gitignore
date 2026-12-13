@@ -62,3 +62,6 @@ rag/**/vectorstore/
 /publish-bureau/
 /QuincaillerieLaurentienne-Bureau-*.zip
 /QuincaillerieLaurentienne-Bureau-*.zip.sha256
+
+# Sauvegardes locales de l'index RAG (recette Gemini, ADR-015) : jamais versionnées
+rag/evaluation/resultats/sauvegarde-rag-*.sql

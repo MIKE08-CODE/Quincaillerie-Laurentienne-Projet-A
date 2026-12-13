@@ -158,3 +158,53 @@ def test_brevo_unexpected_status_is_an_error(backend, monkeypatch, caplog):
     with caplog.at_level(logging.ERROR, logger="app.email"):
         assert email_service.send_already_registered_email("marie@example.com", "fr") is False
     assert "HTTP 500" in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# Mise en forme : version HTML (logo, bouton, lien de secours) + version texte
+# ---------------------------------------------------------------------------
+def test_verification_email_has_a_button_a_fallback_link_and_a_text_version(backend, monkeypatch):
+    backend("memory", web_base_url="https://ql.example", email_logo_url="")
+    assert email_service.send_verification_email("marie@example.com", "fr", TOKEN) is True
+    message = email_service.outbox[-1]
+    link = f"https://ql.example/verifier-courriel#token={TOKEN}"
+    assert message.html.count(f'href="{link}"') == 2  # le bouton et le lien de secours
+    assert "Confirmer mon courriel" in message.html and "Copiez ce lien" in message.html
+    assert "Laurentienne" in message.html and "<img" not in message.html  # logo dessiné en HTML
+    assert link in message.body and "<" not in message.body
+
+
+def test_logo_image_is_used_when_a_public_url_is_configured(backend):
+    backend("memory", email_logo_url="https://cdn.example/logo.png")
+    email_service.send_password_reset_email("marie@example.com", "en", TOKEN)
+    message = email_service.outbox[-1]
+    assert '<img src="https://cdn.example/logo.png"' in message.html
+    assert "Choose a new password" in message.html
+
+
+def test_already_registered_email_has_no_button(backend):
+    backend("memory")
+    email_service.send_already_registered_email("marie@example.com", "fr")
+    message = email_service.outbox[-1]
+    assert "href=" not in message.html and "<h1" in message.html and "Tentative d" in message.html
+
+
+def test_unknown_language_falls_back_to_french(backend):
+    backend("memory")
+    email_service.send_verification_email("marie@example.com", "de", TOKEN)
+    assert email_service.outbox[-1].subject == "Confirmez votre courriel"
+
+
+def test_brevo_payload_contains_the_html_version(backend, monkeypatch):
+    backend("brevo", brevo_api_key=SecretStr("cle-de-test"), email_from_address="ql@example.com")
+    calls = []
+
+    def fake_urlopen(request, timeout):
+        calls.append(request)
+        return _FakeResponse(201)
+
+    monkeypatch.setattr(email_service.urllib.request, "urlopen", fake_urlopen)
+    email_service.send_verification_email("marie@example.com", "fr", TOKEN)
+    body = json.loads(calls[0].data)
+    assert body["htmlContent"].startswith("<!DOCTYPE html>") and f"#token={TOKEN}" in body["htmlContent"]
+    assert f"#token={TOKEN}" in body["textContent"]

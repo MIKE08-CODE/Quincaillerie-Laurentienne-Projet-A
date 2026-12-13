@@ -25,5 +25,10 @@ Option 1. Le web et le mobile ne partagent aucun code React ; seul le contrat de
 - `@testing-library/react-native` 14 : `render` et `fireEvent` sont asynchrones (adapté dans les tests).
 - Dependabot n'impose pas de montée majeure d'Expo ou de React Native : un changement de SDK se fait
   par une décision de l'équipe et `npx expo install --fix`.
-- `npm audit` signale 3 vulnérabilités modérées dans l'outillage CLI d'Expo/Jest (non embarqué) ;
-  exception documentée dans `mobile/README.md`.
+- Historique : lors de la rédaction initiale, `npm audit` signalait trois vulnérabilités
+  modérées dans l'outillage CLI d'Expo/Jest ; une exception était documentée dans
+  `mobile/README.md`.
+- Réévaluation du 2026-12-11 : les audits npm complet et production sont à zéro
+  vulnérabilité dans la branche de correction Mobile. Les exceptions sont retirées.
+  Les overrides ciblés de minimatch 11.0.12 nécessitent une validation de compatibilité
+  lors des futures mises à jour Expo/Jest. La CI Linux finale reste attendue.

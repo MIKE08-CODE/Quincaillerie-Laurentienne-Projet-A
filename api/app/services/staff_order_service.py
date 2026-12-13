@@ -40,6 +40,10 @@ def _staff_view(db: Session, order: Order, customer: User | None) -> dict:
     }
 
 
+def staff_view(db: Session, order: Order) -> dict:
+    return _staff_view(db, order, db.get(User, order.user_id))
+
+
 def list_store_orders(db: Session, store_id: uuid.UUID, *, status: str | None, page: int, size: int) -> dict:
     if db.get(Store, store_id) is None:
         raise NotFound("store_not_found", "Magasin introuvable.")

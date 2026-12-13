@@ -123,3 +123,17 @@ def test_client_is_not_forced_to_use_mfa(client, make_user):
     body = client.post(LOGIN, json={"email": user.email, "password": PASSWORD}).json()
     assert body["mfa_setup_required"] is False
     assert client.get("/test/any", headers=bearer(body["access_token"])).status_code == 200
+
+
+def test_client_cannot_set_up_mfa_nor_get_a_qr_code(client, db, make_user):
+    """Le code QR (adresse otpauth) est réservé au personnel : un client connecté ne peut pas en obtenir."""
+    user = make_user(UserRole.CLIENT)
+    token = client.post(LOGIN, json={"email": user.email, "password": PASSWORD}).json()["access_token"]
+    setup = client.post(SETUP, headers=bearer(token))
+    assert setup.status_code == 403
+    assert setup.json()["detail"]["code"] == "mfa_staff_only"
+    assert "otpauth" not in setup.text and "secret" not in setup.json()
+    enable = client.post(ENABLE, headers=bearer(token), json={"code": "123456"})
+    assert enable.status_code == 403
+    db.refresh(user)
+    assert user.mfa_secret_encrypted is None and user.mfa_enabled is False

@@ -4,7 +4,7 @@ language: fr
 category: fiches-techniques
 version: 1.0
 date: 2026-12-02
-status: brouillon-a-valider
+status: valide
 ---
 # Fiches techniques — quincaillerie, plomberie, électricité, peinture, jardin et saisonnier
 

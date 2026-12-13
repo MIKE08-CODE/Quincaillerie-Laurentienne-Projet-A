@@ -28,6 +28,10 @@ export interface Checkout {
   total_cents: number;
   publishable_key: string;
   client_secret: string;
+  store_id?: string;
+  store_name?: string;
+  /** Fin de la réservation du stock (15 minutes), ISO 8601. */
+  expires_at?: string;
 }
 
 export const cartApi = {

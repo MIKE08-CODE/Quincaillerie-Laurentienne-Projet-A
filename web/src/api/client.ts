@@ -22,6 +22,45 @@ export class ApiError extends Error {
   }
 }
 
+type SessionRefresh = (rejectedToken: string) => Promise<string | null>;
+
+let sessionRefresh: SessionRefresh | null = null;
+
+export function registerSessionRefresh(handler: SessionRefresh): () => void {
+  sessionRefresh = handler;
+  return () => {
+    if (sessionRefresh === handler) sessionRefresh = null;
+  };
+}
+
+async function retryCartRequest<T>(
+  path: string,
+  token: string | undefined,
+  error: ApiError,
+  retry: (freshToken: string) => Promise<T>,
+): Promise<T> {
+  const isCart =
+    path === "/cart" ||
+    path === "/cart/items" ||
+    path.startsWith("/cart/items/") ||
+    path === "/cart/store" ||
+    path === "/cart/merge";
+  if (
+    !isCart ||
+    !token ||
+    error.status !== 401 ||
+    error.code !== "invalid_token" ||
+    !sessionRefresh
+  ) {
+    throw error;
+  }
+
+  const freshToken = await sessionRefresh(token);
+  if (!freshToken) throw error;
+
+  return retry(freshToken);
+}
+
 export type QueryValue = string | number | boolean | null | undefined;
 
 export function buildUrl(
@@ -89,6 +128,7 @@ export async function sendJson<T>(
     token,
     idempotencyKey,
   }: { method?: string; token?: string; idempotencyKey?: string } = {},
+  allowRefresh = true,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -105,7 +145,18 @@ export async function sendJson<T>(
   } catch {
     throw new ApiError(0, "network_error", "API injoignable");
   }
-  if (!response.ok) throw await parseError(response);
+  if (!response.ok) {
+    const error = await parseError(response);
+    if (!allowRefresh) throw error;
+    return retryCartRequest(path, token, error, (freshToken) =>
+      sendJson<T>(
+        path,
+        body,
+        { method, token: freshToken, idempotencyKey },
+        false,
+      ),
+    );
+  }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
@@ -142,6 +193,7 @@ export async function getJsonAuth<T>(
   token: string,
   params: Record<string, QueryValue> = {},
   signal?: AbortSignal,
+  allowRefresh = true,
 ): Promise<T> {
   let response: Response;
   try {
@@ -153,6 +205,13 @@ export async function getJsonAuth<T>(
   } catch {
     throw new ApiError(0, "network_error", "API injoignable");
   }
-  if (!response.ok) throw await parseError(response);
+  if (!response.ok) {
+    const error = await parseError(response);
+    if (!allowRefresh || signal?.aborted) throw error;
+    return retryCartRequest(path, token, error, (freshToken) => {
+      if (signal?.aborted) throw error;
+      return getJsonAuth<T>(path, freshToken, params, signal, false);
+    });
+  }
   return (await response.json()) as T;
 }
