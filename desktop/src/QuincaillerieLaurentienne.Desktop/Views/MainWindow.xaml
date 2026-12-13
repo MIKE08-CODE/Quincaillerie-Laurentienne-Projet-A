@@ -5,12 +5,15 @@
         xmlns:conv="clr-namespace:QuincaillerieLaurentienne.Desktop.Converters"
         xmlns:i18n="clr-namespace:QuincaillerieLaurentienne.Desktop.I18n"
         Title="{i18n:T app.title}"
-        Width="1280" Height="800" MinWidth="960" MinHeight="600"
+        Width="1100" Height="700" MinWidth="800" MinHeight="500"
         WindowStartupLocation="CenterScreen"
+         WindowStyle="SingleBorderWindow"
+         ResizeMode="CanResize"
+         WindowState="Maximized"
         Style="{StaticResource AppWindow}" Background="{StaticResource FrameBrush}">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="52"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
@@ -18,26 +21,58 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Barre du haut : poste, langue, état de l'API, magasin et employé -->
-        <DockPanel Grid.ColumnSpan="2" Margin="18,0" LastChildFill="False">
-            <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="14">
-                <Run Text="{i18n:T app.name}" FontWeight="SemiBold" Foreground="{StaticResource OnPrimaryBrush}"/>
-                <Run Text="{i18n:T app.station}" Foreground="{StaticResource OnGreenMutedBrush}"/>
+        <!-- Barre du haut adaptable -->
+        <Grid Grid.ColumnSpan="2" Margin="18,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap" FontSize="14">
+                <Run Text="{i18n:T app.name}"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource OnPrimaryBrush}"/>
+                <Run Text="{i18n:T app.station}"
+                     Foreground="{StaticResource OnGreenMutedBrush}"/>
             </TextBlock>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{Binding UserLine}" Foreground="{StaticResource OnPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,18,0"/>
-                <TextBlock Text="{i18n:T api.online}" Foreground="{StaticResource OnGreenMutedBrush}" VerticalAlignment="Center" Margin="0,0,18,0"
-                           Visibility="{Binding ApiOnline, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
-                <TextBlock Text="{i18n:T api.offline}" Foreground="#FFF3C7C1" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0"
-                           Visibility="{Binding ApiOnline, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=inverse}"/>
-                <TextBlock Text="{i18n:T language.label}" Foreground="{StaticResource OnGreenMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <ComboBox x:Name="LanguagePicker" Width="110" SelectionChanged="OnLanguageChanged"
+
+            <StackPanel Grid.Row="0" Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="12,0,0,0">
+                <TextBlock Text="{i18n:T language.label}"
+                           Foreground="{StaticResource OnGreenMutedBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,6,0"/>
+                <ComboBox x:Name="LanguagePicker"
+                          Width="120"
+                          SelectionChanged="OnLanguageChanged"
                           AutomationProperties.Name="{i18n:T language.label}">
-                    <ComboBoxItem Tag="fr" Content="Français"/>
-                    <ComboBoxItem Tag="en" Content="English"/>
+                    <ComboBoxItem Tag="fr" Content="FR - Français"/>
+                    <ComboBoxItem Tag="en" Content="EN - English"/>
                 </ComboBox>
             </StackPanel>
-        </DockPanel>
+
+            <WrapPanel Grid.Row="1" Grid.ColumnSpan="2"
+                       Margin="0,6,0,0">
+                <TextBlock Text="{Binding UserLine}"
+                           Foreground="{StaticResource OnPrimaryBrush}"
+                           Margin="0,0,18,0"/>
+                <TextBlock Text="{i18n:T api.online}"
+                           Foreground="{StaticResource OnGreenMutedBrush}"
+                           Visibility="{Binding ApiOnline, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}"/>
+                <TextBlock Text="{i18n:T api.offline}"
+                           Foreground="#FFF3C7C1"
+                           FontWeight="SemiBold"
+                           Visibility="{Binding ApiOnline, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=inverse}"/>
+            </WrapPanel>
+        </Grid>
 
         <!-- Navigation -->
         <Border Grid.Row="1" Background="{StaticResource SidebarBrush}" CornerRadius="12" Margin="10,0,0,10" Padding="10">
