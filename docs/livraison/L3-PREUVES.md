@@ -1,30 +1,47 @@
-﻿# Registre des preuves L3
+# Inventaire final des preuves L3
 
-Candidat technique : 21b4f9cca7555177ca928c120c96df840415e841
+Candidat : a6f8e1f261471f3ce7808f4c6fe9a5a0b0fc678d
 
-Les archives sont conservees localement hors du depot.
-Leur presence ne signifie pas que toutes les recettes sont completes.
+PR : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/211
 
-| Archive | Disponible | Nombre de fichiers |
-|---|---|---:|
-| API-FINALE-20261213021921 | Oui | 141 |
-| API-FINALE-REPRISE-20261213032750 | Oui | 9 |
-| RAG-CORPUS-REPRISE-20261213033235 | Oui | 6 |
-| WEB-FINAL-REPRISE-20261213034652 | Oui | 13 |
-| WEB-CORRECTION-20261213035246 | Oui | 7 |
-| CLIENTS-FINAUX-20261213035446 | Oui | 24 |
-| VALIDATION-TECHNIQUE-FINALE-20261213143817 | Oui | 12 |
-| OWASP-FINAL-REPRISE-20261213-012138 | Oui | 15 |
-| AD5-FINAL-20261213-021230 | Oui | 8 |
-| RAG-V2-EVALUATION-REELLE-20261212-230306 | Oui | 13 |
-| RAG-V2-CORRECTION-SOURCES-20261212-232653 | Oui | 12 |
-| DESKTOP-PACKAGE-20261212-212121 | Oui | 19 |
-| MOBILE-APK-BUILD-20261212-215355 | Oui | 10 |
-| MOBILE-EMULATEUR-REPRISE-20261212-233505 | Oui | 24 |
+## Archives principales
+
+| Domaine | Archive locale |
+|---|---|
+| CI finale | CI-FINALE-VERTE-20261213145620 |
+| Candidat actualise | CANDIDAT-FINAL-ACTUALISE-20261213152816 |
+| API | API-FINALE-20261213021921 |
+| Web | WEB-CORRECTION-20261213035246 |
+| Desktop et Mobile | CLIENTS-FINAUX-20261213035446 |
+| Performance | VALIDATION-TECHNIQUE-FINALE-20261213143817 |
+| OWASP | OWASP-FINAL-REPRISE-20261213-012138 |
+| RAG | RAG-V2-EVALUATION-REELLE-20261212-230306 |
+| Correction RAG | RAG-V2-CORRECTION-SOURCES-20261212-232653 |
+| A-D5 | AD5-FINAL-20261213-021230 |
+| Installateur | DESKTOP-RC3-FINAL-20261213150730 |
+| Artefacts | ARTEFACTS-L3-20261213151109 |
+| Recette Android | RECETTES-ARTEFACTS-FINAUX-20261213151227 |
+| W3/W4 historiques | W3-W4-3ebfa17-20261212-020046036 |
+| W5 historique | W5-3ebfa17-valide-20261211-225438473 |
+| Manifeste livraison | LIVRAISON-FINALE-20261213151815 |
 
 ## References GitHub
 
-- APK : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49031088088
-- Emulateur : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49040977806
-- Corpus initial : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/102
-- Ces executions correspondent a des candidats anterieurs.
+- CI API : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49125706904
+- Construction APK : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49124418901
+- Recette Android : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49126248177
+
+## Integrite et limites
+
+Les archives locales contiennent les resultats bruts,
+journaux, rapports et manifestes disponibles.
+
+La presence d'une archive ou d'un manifeste SHA256
+ne signifie pas que son contenu a ete integralement
+recontrole pendant cette consolidation.
+
+Les recettes manuelles recentes non corroborees sont
+conservees pour la tracabilite mais exclues des preuves
+de conformite fonctionnelle definitive.
+
+Nombre d'archives recensees : 111

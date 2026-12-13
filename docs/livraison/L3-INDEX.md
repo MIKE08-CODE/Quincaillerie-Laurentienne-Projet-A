@@ -1,36 +1,32 @@
-﻿# Livraison L3 - Quincaillerie Laurentienne
+# Dossier de livraison L3
 
-## Etat
+Projet : Quincaillerie Laurentienne - Projet A
 
-- Version cible : 1.0.0
-- Candidat technique : 21b4f9cca7555177ca928c120c96df840415e841
-- Branche : integration/v1.0.0-final-candidate
-- Statut : candidat local, livraison publique non effectuee.
+Candidat : a6f8e1f261471f3ce7808f4c6fe9a5a0b0fc678d
 
-## Documents de reference
+## Livrables
 
-- [Validation finale](VALIDATION-FINALE-L3.md)
-- [Registre des preuves](L3-PREUVES.md)
+| Livrable | Reference | Etat |
+|---|---|---|
+| Application et release | PR 211 | Candidat disponible, publication en attente |
+| Securite | ../security/rapport-owasp-l3.md | Realise avec reserves |
+| Loi 25 | ../vie-privee/dossier-loi-25.md | Documente avec reserves |
+| Defis techniques | ../challenges.md | Tests disponibles, A-D5 partiel |
+| Evaluation RAG | ../rag/evaluation-rag-v2.md | Partielle |
+| Documentation technique | ../architecture/ et ../deploiement/ | Disponible, revue finale requise |
+| Guide utilisateur | ../guide-utilisateur.md | Disponible, video restante |
+| Demonstration finale | A preparer | En attente |
+| Reflexion individuelle | A rediger | En attente |
+
+## Documents de synthese
+
+- [Validation technique finale](VALIDATION-FINALE-L3.md)
+- [Inventaire des preuves](L3-PREUVES.md)
 - [Matrice de tracabilite](../gestion-projet/matrice-tracabilite-l3.md)
 - [Notes de version](../gestion-projet/notes-de-version-v1.0.0.md)
-- [Architecture](../architecture/architecture_Quincaillerie_Laurentienne.md)
-- [Exploitation](../deploiement/exploitation-l3.md)
-- [Guide utilisateur](../guide-utilisateur.md)
-- [Rapport OWASP](../security/rapport-owasp-l3.md)
-- [Dossier Loi 25](../vie-privee/dossier-loi-25.md)
-- [Evaluation RAG](../rag/evaluation-rag-v2.md)
-- [Challenges](../challenges.md)
-- [Recettes manuelles](recettes-manuelles-l3.md)
 
-## Conditions de publication
+## Statut
 
-- Approbation independante du candidat.
-- Verification des controles CI sur la version livree.
-- Recettes metier restantes.
-- Deploiement Web et API.
-- Production des artefacts finaux.
-- Publication de la release.
-- Video et reflexions individuelles.
-
-Les documents historiques peuvent contenir des statuts anterieurs.
-La presente synthese ne constitue pas une certification integrale L3.
+Candidat techniquement valide sur les controles executes.
+Recettes incompletes et reserves documentees.
+Fusion et publication finale non effectuees.

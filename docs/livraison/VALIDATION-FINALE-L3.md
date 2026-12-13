@@ -1,22 +1,27 @@
-﻿# Validation technique finale L3
+# Validation technique finale L3
 
-## Resultats
+Candidat : a6f8e1f261471f3ce7808f4c6fe9a5a0b0fc678d
+
+PR : https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/pull/211
+
+## Resultats techniques
 
 | Controle | Resultat | Statut |
 |---|---|---|
-| API | 1031 tests valides cumulativement | Avec reserve |
-| Couverture API | 94,37 % | Objectif atteint |
-| Web | 176 reussis, 1 ignore | Technique |
-| Desktop | 66 reussis, 0 echec | Technique |
-| Mobile | 64 reussis, 1 ignore | Technique |
-| Audit npm Web | 0 vulnerabilite | Conforme |
-| Audit npm Mobile | 0 vulnerabilite | Conforme |
-| Audit NuGet | 0 paquet vulnerable detecte | Conforme |
-| OWASP ZAP apres correction | 0 haute, 0 moyenne, 1 basse, 4 informatives | Avec reserve |
-| Corpus RAG | 34 documents, 42 fragments indexes | Realise |
-| References RAG | 39 references presentes | Conforme |
-| Evaluation RAG | 30/40 comportements attendus | Partielle |
+| API | 1031 tests reussis en CI | Valide techniquement |
+| Couverture API | Environ 94,38 % | Objectif de 70 % atteint |
+| Web | 176 reussis, 1 ignore | Valide techniquement |
+| Desktop | 66 reussis | Valide techniquement |
+| Mobile | 64 reussis, 1 ignore | Valide techniquement |
+| CI du candidat | 25/25 controles reussis | Valide techniquement |
+| Audit npm Web | 0 vulnerabilite detectee | Conforme au controle |
+| Audit npm Mobile | 0 vulnerabilite detectee | Conforme au controle |
+| Audit NuGet | 0 paquet vulnerable detecte | Conforme au controle |
+| OWASP ZAP apres correction | 0 haute, 0 moyenne, 1 basse, 4 informatives | Avec reserves |
+| RAG V2 | 30/40 comportements attendus | Partiel |
 | A-D5 | 5 tests specifiques reussis | Isolation structurelle |
+| Installateur Windows | RC3 genere | Artefact candidat |
+| APK Android | Genere, installation et catalogue testes | Validation technique |
 
 ## Performance API locale
 
@@ -26,27 +31,40 @@
 | Categories | 20 | 20 | 38,55 ms | 48,94 ms |
 | Magasins | 20 | 20 | 36,80 ms | 39,63 ms |
 
-Objectif de 300 ms atteint sur les trois routes mesurees.
+Objectif de 300 ms atteint sur les routes locales mesurees.
 
-## Reserves
+## Cloture des recettes manuelles
 
-- Les 1031 tests API sont valides sur plusieurs executions.
-- La couverture provient de la suite API initiale.
-- Deux tests clients d'integration restent ignores.
-- Le formatage a ete controle avec adaptation des fins de ligne Windows.
-- Les performances de production ne sont pas mesurees.
-- Le scan OWASP local ne couvre pas tous les parcours authentifies.
-- Le RAG a rencontre des indisponibilites et limites du fournisseur.
-- La pertinence humaine et la comparaison historique V1/V2 restent a terminer.
-- L'objectif de premiere reponse IA sous 8 secondes n'est pas demontre.
-- Les recettes metier Web, Desktop et Mobile restent partielles.
-- La conformite Loi 25 ne constitue pas une certification juridique.
-- Les anciens artefacts Desktop et Android ne sont pas les artefacts finaux.
-- Les seuils Must/Should doivent etre confirmes par la recette et la matrice.
-- La livraison publique et les approbations restent a effectuer.
+La campagne de recettes manuelles a ete interrompue
+par decision du testeur afin de privilegier la livraison.
+
+Les declarations recentes de succes ne sont pas retenues
+comme preuves de validation fonctionnelle complete.
+
+La verification de la base Stripe/Desktop a retourne
+zero commande. Les scenarios correspondants restent
+non corroborés.
+
+Les preuves historiques W3, W4 et W5 sont conservees
+avec leurs reserves et leur commit source respectif.
+
+Les recettes Mobile completes ne sont pas executees.
+
+## Reserves restantes
+
+- Couverture fonctionnelle Must/Should non certifiee.
+- Scan OWASP local non exhaustif des parcours authentifies.
+- Performance de production non mesuree.
+- Evaluation humaine RAG et comparaison V1/V2 incompletes.
+- Conformite Loi 25 non certifiee juridiquement.
+- Installateur Windows non signe.
+- APK de recette, version applicative 0.1.0.
+- Fusion PR 211, deploiement et release finale en attente.
 
 ## Conclusion
 
-Le candidat est techniquement teste et pret pour la phase de revue
-et de preparation de livraison. La conformite integrale L3
-n'est pas encore prononcee.
+Le candidat est valide sur le plan des controles techniques
+effectues. La conformite integrale L3 reste partielle.
+
+La cloture documentaire ne constitue pas une autorisation
+de mise en production.

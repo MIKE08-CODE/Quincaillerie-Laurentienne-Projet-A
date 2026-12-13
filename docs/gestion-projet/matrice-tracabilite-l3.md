@@ -1,6 +1,6 @@
 # Matrice de traçabilité L3 — projet A (candidat v1.0.0-rc)
 
-Candidat de contrôle : branche `integration/v1.0.0-rc` (PR brouillon #210, à ne pas fusionner). « Code et
+Candidat de contrôle : branche `integration/v1.0.0-final-candidate` (PR #211, fusion en attente). « Code et
 tests » = livré avec tests automatisés ; « recette » = vérification manuelle à faire sur le SHA final ;
 « clé » = dépend d'identifiants externes en attente (fonction désactivée proprement sans eux).
 
@@ -34,7 +34,7 @@ tests » = livré avec tests automatisés ; « recette » = vérification manuel
 | A-PRV-02 export | Should | #180, #191, #195 | `test_privacy` | Code et tests |
 | A-PRV-03 suppression | Should | #180, #191, #195 | `test_privacy`, Web `L3.test` | Code et tests |
 | A-PRV-04 témoins | Should | #184 | Web `CookieNotice.test` | Code et tests |
-| RAG v1/v2 (§7, §9.3 art. 5) | Obligatoire | L2, #197, #205 | `test_rag_*`, `test_corpus_audit`, `test_rag_gemini` (simulé) | Code et tests ; **corpus #102 et clé Gemini en attente** : aucune mesure de génération réelle |
+| RAG v1/v2 (§7, §9.3 art. 5) | Obligatoire | L2, #197, #205 | `test_rag_*`, `test_corpus_audit`, `test_rag_gemini` (simulé) | Code et tests ; Corpus approuve et indexe ; evaluation reelle partielle |
 | A.8.2 Mobile | Obligatoire | #179, #195, #201 | Jest | Code et tests ; recette APK |
 | A.8.3 Bureau | Obligatoire | #178, #193 | xUnit | Code et tests ; recette Windows |
 | ENF-10 FR/EN | Obligatoire | tous clients | tests i18n | Livré |
@@ -42,3 +42,32 @@ tests » = livré avec tests automatisés ; « recette » = vérification manuel
 
 Couverture des priorités sur le candidat : **Must 100 %** ; **Should 100 %** du code (dont A-ORD-08 et RAG
 dépendants de fournisseurs externes) ; **Could 100 %** du code (A-AUTH-08 inactif sans clé).
+
+## Addendum final - 13 decembre 2026
+
+Candidat : a6f8e1f261471f3ce7808f4c6fe9a5a0b0fc678d
+
+Les pourcentages Must, Should et Could ci-dessus
+representent la couverture declaree du code,
+et non une conformite fonctionnelle certifiee.
+
+| Domaine | Etat final |
+|---|---|
+| Exigences Must | Code et tests disponibles ; recettes incompletes |
+| Exigences Should | Code et tests disponibles ; seuil fonctionnel non certifie |
+| Exigences Could | Implementations disponibles ; services externes partiels |
+| Couverture API | Objectif atteint |
+| Performance API locale | Objectif atteint sur trois routes |
+| Securite OWASP | Conforme aux controles effectues, avec reserves |
+| Loi 25 | Mesures techniques implementees, validation partielle |
+| RAG V2 | Evaluation executee, conformite partielle |
+| A-D5 | Isolation structurelle testee |
+| Desktop | Artefact RC3 et tests techniques disponibles |
+| Mobile | APK et recette technique sur emulateur disponibles |
+| Recettes metier | Campagne interrompue, non integralement validee |
+| Livraison publique | En attente |
+
+Les declarations de recettes non corroborees ne sont pas
+comptabilisees comme des validations fonctionnelles acquises.
+
+Voir aussi : ../livraison/VALIDATION-FINALE-L3.md
