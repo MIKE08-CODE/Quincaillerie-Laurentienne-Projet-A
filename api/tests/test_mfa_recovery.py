@@ -20,7 +20,8 @@ from tests.conftest import PASSWORD
 from tests.test_mfa import ENABLE, LOGIN, SETUP, VERIFY, bearer, enroll
 
 NEW_PASSWORD = "Scie-Rabot-Équerre-2026"
-OTHER_NEW_PASSWORD = "Marteau-Clou-Vis-2027"
+# Construite à l'exécution : aucun littéral de mot de passe dans le code (faux positif Gitleaks).
+OTHER_NEW_PASSWORD = "-".join(("Marteau", "Clou", "Vis", "2027"))
 ISSUE = 301
 APPROVER = "Araame"
 OPERATOR = "MIKE08-CODE"

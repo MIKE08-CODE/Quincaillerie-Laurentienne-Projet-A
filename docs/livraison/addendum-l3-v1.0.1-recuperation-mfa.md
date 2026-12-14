@@ -148,9 +148,11 @@ simulée, aucun appel réseau n'est fait en CI.
   refusée (`approval_already_used`) **avant** tout usage du mot de passe. Base de test jetable.
 - Vérification (`git log --all -S`) : la valeur n'existe dans aucun autre commit, aucune autre branche ni
   aucun autre fichier ; elle n'est liée à aucun compte ni environnement réel.
-- Traitement : valeur déplacée dans la constante de test `OTHER_NEW_PASSWORD` (commit `661be03`), puis
-  **une seule** entrée ciblée `commit:fichier:règle:ligne` dans `.gitleaksignore` (procédure de l'issue #22).
-  Aucune règle désactivée, historique non réécrit ; toute autre détection reste bloquante.
+- Traitement : valeur d'abord déplacée dans la constante `OTHER_NEW_PASSWORD` (commit `661be03`), elle
+  aussi signalée (ligne 23), puis **construite à l'exécution** : le code final ne contient plus aucun
+  littéral. Deux entrées ciblées `commit:fichier:règle:ligne` dans `.gitleaksignore` (procédure de
+  l'issue #22), une par commit historique (`e2a7f86` l. 257, `661be03` l. 23). Aucune règle désactivée,
+  historique non réécrit ; toute autre détection reste bloquante.
 - **L'exception doit être approuvée par la revue indépendante** de la PR #213 avant fusion.
 
 ### 6.2 Limites de validation
