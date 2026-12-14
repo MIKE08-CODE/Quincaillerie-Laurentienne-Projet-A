@@ -162,13 +162,23 @@ def decrypt_secret(value: str) -> str:
 TOTP_ISSUER = "Quincaillerie Laurentienne"
 
 
+def totp_issuer() -> str:
+    """Émetteur affiché dans l'application d'authentification (v1.0.1).
+
+    La production garde le libellé de la v1.0.0 (aucun enrôlement existant n'est touché). Les autres
+    environnements sont suffixés : une entrée locale ne peut plus être confondue avec celle de production.
+    """
+    env = get_settings().app_env
+    return TOTP_ISSUER if env == "production" else f"{TOTP_ISSUER} ({env})"
+
+
 def generate_totp_secret() -> str:
     return pyotp.random_base32()
 
 
 def totp_provisioning_uri(secret: str, email: str) -> str:
     """Adresse `otpauth://` à afficher en code QR dans l'application d'authentification."""
-    return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name=TOTP_ISSUER)
+    return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name=totp_issuer())
 
 
 def verify_totp(secret: str, code: str, last_used_step: int | None) -> int | None:

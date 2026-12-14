@@ -23,9 +23,12 @@ MFA_FAILED = "mfa_failed"
 PASSWORD_RESET_REQUESTED = "password_reset_requested"  # nom d'événement, pas un secret  # nosec B105
 PASSWORD_RESET_COMPLETED = "password_reset_completed"  # nom d'événement, pas un secret  # nosec B105
 MFA_ENABLED = "mfa_enabled"
+# v1.0.1 : MFA réinitialisée par la procédure d'exploitation autorisée (app.ops.mfa_recovery).
+MFA_RECOVERY_REFUSED = "mfa_recovery_refused"
+MFA_RECOVERY_COMPLETED = "mfa_recovery_completed"
 ACCOUNT_DELETED = "account_deleted"  # A-PRV-03 : anonymisation demandée par le client
 
-_WARNINGS = {LOGIN_FAILED, ACCOUNT_LOCKED, REFRESH_TOKEN_REUSE, MFA_FAILED}
+_WARNINGS = {LOGIN_FAILED, ACCOUNT_LOCKED, REFRESH_TOKEN_REUSE, MFA_FAILED, MFA_RECOVERY_REFUSED}
 
 
 def security_event(event: str, user_id: uuid.UUID | None = None, **details: object) -> None:

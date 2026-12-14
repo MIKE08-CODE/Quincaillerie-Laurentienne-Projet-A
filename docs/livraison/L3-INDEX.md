@@ -24,6 +24,7 @@ Candidat : a6f8e1f261471f3ce7808f4c6fe9a5a0b0fc678d
 - [Inventaire des preuves](L3-PREUVES.md)
 - [Matrice de tracabilite](../gestion-projet/matrice-tracabilite-l3.md)
 - [Notes de version](../gestion-projet/notes-de-version-v1.0.0.md)
+- [Addendum v1.0.1 - recuperation MFA](addendum-l3-v1.0.1-recuperation-mfa.md)
 
 ## Statut
 

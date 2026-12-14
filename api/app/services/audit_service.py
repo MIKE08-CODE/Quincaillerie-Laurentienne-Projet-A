@@ -22,6 +22,7 @@ STOCK_ADJUSTED = "stock_adjusted"
 ADJUSTMENT_DECIDED = "adjustment_decided"
 TRANSFER_DECIDED = "transfer_decided"
 RETURN_RECORDED = "return_recorded"
+MFA_RECOVERED = "mfa_recovered"  # v1.0.1 : procédure d'exploitation app.ops.mfa_recovery
 
 
 def _jsonable(value: object) -> object:
