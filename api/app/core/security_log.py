@@ -26,9 +26,19 @@ MFA_ENABLED = "mfa_enabled"
 # v1.0.1 : MFA réinitialisée par la procédure d'exploitation autorisée (app.ops.mfa_recovery).
 MFA_RECOVERY_REFUSED = "mfa_recovery_refused"
 MFA_RECOVERY_COMPLETED = "mfa_recovery_completed"
+# #215 : création d'un administrateur par la procédure d'exploitation autorisée (app.ops.admin_provisioning).
+ADMIN_PROVISIONING_REFUSED = "admin_provisioning_refused"
+ADMIN_PROVISIONING_COMPLETED = "admin_provisioning_completed"
 ACCOUNT_DELETED = "account_deleted"  # A-PRV-03 : anonymisation demandée par le client
 
-_WARNINGS = {LOGIN_FAILED, ACCOUNT_LOCKED, REFRESH_TOKEN_REUSE, MFA_FAILED, MFA_RECOVERY_REFUSED}
+_WARNINGS = {
+    LOGIN_FAILED,
+    ACCOUNT_LOCKED,
+    REFRESH_TOKEN_REUSE,
+    MFA_FAILED,
+    MFA_RECOVERY_REFUSED,
+    ADMIN_PROVISIONING_REFUSED,
+}
 
 
 def security_event(event: str, user_id: uuid.UUID | None = None, **details: object) -> None:

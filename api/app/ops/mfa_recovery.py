@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core import security, security_log
@@ -121,8 +121,18 @@ def _contains_phrase(body: str, phrase: str) -> bool:
 
 
 def check_approval(
-    source: ApprovalSource, *, issue_number: int, user_id: uuid.UUID, now: datetime
+    source: ApprovalSource,
+    *,
+    issue_number: int,
+    user_id: uuid.UUID | None,
+    now: datetime,
+    phrase: str | None = None,
 ) -> Approval:
+    """`phrase` : phrase propre à un autre mécanisme (#215) ; par défaut, celle de la récupération MFA."""
+    if phrase is None:
+        if user_id is None:
+            raise ValueError("user_id ou phrase requis")
+        phrase = approval_phrase(user_id, issue_number)
     if not AUTHORIZED_APPROVERS:
         raise RecoveryRefused(
             "no_approver_designated",
@@ -139,7 +149,6 @@ def check_approval(
             "approval_issue_invalid", f"L'issue #{issue_number} doit porter l'étiquette « {REQUIRED_LABEL} »."
         )
 
-    phrase = approval_phrase(user_id, issue_number)
     reasons: list[str] = []
     for comment in sorted(issue.comments, key=lambda c: c.created_at, reverse=True):
         if not _contains_phrase(comment.body, phrase):
@@ -248,16 +257,28 @@ class Result:
     applied: bool
 
 
-def _approval_already_used(db: Session, comment_id: int) -> bool:
-    return (
-        db.scalar(
-            select(AuditEvent.id).where(
-                AuditEvent.action == audit_service.MFA_RECOVERED,
-                AuditEvent.details["comment_id"].as_integer() == comment_id,
-            )
-        )
-        is not None
+# Actions qui consomment une approbation GitHub : une approbation ne sert qu'une fois, tous mécanismes
+# confondus (récupération MFA, provisionnement d'un administrateur #215).
+APPROVAL_ACTIONS = (audit_service.MFA_RECOVERED, audit_service.ADMIN_PROVISIONED)
+
+
+def claim_approval(db: Session, comment_id: int) -> None:
+    """Refuse une approbation déjà consommée. Le verrou transactionnel sérialise deux exécutions
+    simultanées sur la même approbation : la seconde attend la fin de la première, puis voit sa trace."""
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"ql-approval:{comment_id}"},
     )
+    used = db.scalar(
+        select(AuditEvent.id).where(
+            AuditEvent.action.in_(APPROVAL_ACTIONS),
+            AuditEvent.details["comment_id"].as_integer() == comment_id,
+        )
+    )
+    if used is not None:
+        raise RecoveryRefused(
+            "approval_already_used", "Cette approbation a déjà servi : en demander une autre."
+        )
 
 
 def recover(
@@ -290,10 +311,7 @@ def recover(
             )
 
         approval = check_approval(source, issue_number=issue_number, user_id=user.id, now=now)
-        if _approval_already_used(db, approval.comment_id):
-            raise RecoveryRefused(
-                "approval_already_used", "Cette approbation a déjà servi : en demander une autre."
-            )
+        claim_approval(db, approval.comment_id)
 
         if not new_password:
             raise RecoveryRefused("password_missing", f"Définir la variable {PASSWORD_ENV}.")
