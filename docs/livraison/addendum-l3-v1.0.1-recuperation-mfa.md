@@ -123,9 +123,45 @@ Local (13 déc. 2026, base `127.0.0.1:5433`, Python 3.12.10) :
 anciens jetons, le 403 `mfa_required` avant enrôlement, 14 cas de refus d'autorisation, l'usage unique,
 l'absence de secrets dans les traces et la garde production.
 
-La suite API complète, la couverture et les contrôles de sécurité sont confiés à GitHub Actions
-(`api-ci`, `security`) sur la PR v1.0.1 ; leurs résultats y sont consignés. Le correctif n'est
-considéré comme validé qu'après leur réussite **et** une revue indépendante.
+GitHub Actions, PR #213, commit `e2a7f86` (13 déc. 2026,
+[api-ci](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49179362439),
+[security](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49179362385)) :
+
+| Contrôle | Résultat |
+|---|---|
+| Suite API complète (PostgreSQL 16 + pgvector) | **1 064 réussis**, 0 échec (4 min 03 s) |
+| Couverture API | **94 %** (6 640 instructions, 387 non couvertes) ; `app/ops/mfa_recovery.py` **87 %** (204 / 27), `app/core/security.py` 100 % |
+| Ruff, Bandit (`bandit -r app`), pip-audit | Aucun constat ; aucune vulnérabilité connue |
+| Démarrage de l'API en mode production | Réussi |
+| CodeQL (Python, JavaScript/TypeScript, C#, Actions) | Réussi |
+| Gitleaks (commits de la PR) | **Échec — 1 faux positif** (voir 6.1) |
+
+Les lignes non couvertes de `mfa_recovery.py` sont le client HTTP GitHub réel (`GitHubApprovalSource`,
+`_parse_time`), sa création dans `main()` et le point d'entrée `__main__` : les tests utilisent une source
+simulée, aucun appel réseau n'est fait en CI.
+
+### 6.1 Faux positif Gitleaks
+
+- Constat : règle `generic-api-key`, `api/tests/test_mfa_recovery.py:257`, commit `e2a7f86`. C'est
+  l'**unique** constat de ce commit.
+- Nature : mot de passe **factice** passé à `recover()` dans le test d'usage unique ; la procédure est
+  refusée (`approval_already_used`) **avant** tout usage du mot de passe. Base de test jetable.
+- Vérification (`git log --all -S`) : la valeur n'existe dans aucun autre commit, aucune autre branche ni
+  aucun autre fichier ; elle n'est liée à aucun compte ni environnement réel.
+- Traitement : valeur déplacée dans la constante de test `OTHER_NEW_PASSWORD` (commit `661be03`), puis
+  **une seule** entrée ciblée `commit:fichier:règle:ligne` dans `.gitleaksignore` (procédure de l'issue #22).
+  Aucune règle désactivée, historique non réécrit ; toute autre détection reste bloquante.
+- **L'exception doit être approuvée par la revue indépendante** de la PR #213 avant fusion.
+
+### 6.2 Limites de validation
+
+- Campagne locale de la suite complète **inachevée** : la suite complète n'est validée que par la CI.
+- Contrôles CI des commits de correction (`661be03`, `ebcda53` et suivants) : **à relancer** ; résultats
+  définitifs à consigner ici.
+- **Aucun essai réel** de la procédure contre GitHub ni contre la base de production : ce sera la première
+  exécution autorisée (section 5), précédée d'une vérification seule.
+- Gitleaks n'a pas pu être exécuté en local (outil absent du poste).
+- Revue indépendante : **non obtenue**. Le correctif n'est validé qu'après la CI verte **et** cette revue.
 
 ## 7. Risques résiduels
 
