@@ -1,8 +1,8 @@
 # Addendum L3 — Correctif v1.0.1 : récupération MFA autorisée
 
-Statut : **préparé, NON VALIDÉ — non fusionné, non déployé, aucune intervention sur Neon.** La
-validation exige la réussite des contrôles CI (`api-ci` complet avec couverture, `security`) et une revue
-indépendante (voir section 6).
+Statut : **préparé, CI verte, NON VALIDÉ — revue indépendante en attente.** Non fusionné, non déployé,
+aucune intervention sur Neon. La validation exige la CI verte (obtenue, section 6) **et** une revue
+indépendante (non obtenue).
 Branche : `fix/mfa-recovery`. La release v1.0.0 et ses artefacts ne sont pas modifiés.
 
 Cet addendum complète les livrables L3 sans les remplacer. Les campagnes de tests, les rapports OWASP,
@@ -123,9 +123,10 @@ Local (13 déc. 2026, base `127.0.0.1:5433`, Python 3.12.10) :
 anciens jetons, le 403 `mfa_required` avant enrôlement, 14 cas de refus d'autorisation, l'usage unique,
 l'absence de secrets dans les traces et la garde production.
 
-GitHub Actions, PR #213, commit `e2a7f86` (13 déc. 2026,
-[api-ci](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49179362439),
-[security](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49179362385)) :
+GitHub Actions, PR #213 — **résultats définitifs sur le code final, commit `fb46a5b`** (14 déc. 2026,
+[api-ci](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49190079972),
+[security](https://github.com/MIKE08-CODE/Quincaillerie-Laurentienne-Projet-A/actions/runs/49190079995)).
+Les commits suivants ne modifient que cet addendum.
 
 | Contrôle | Résultat |
 |---|---|
@@ -134,7 +135,13 @@ GitHub Actions, PR #213, commit `e2a7f86` (13 déc. 2026,
 | Ruff, Bandit (`bandit -r app`), pip-audit | Aucun constat ; aucune vulnérabilité connue |
 | Démarrage de l'API en mode production | Réussi |
 | CodeQL (Python, JavaScript/TypeScript, C#, Actions) | Réussi |
-| Gitleaks (commits de la PR) | **Échec — 1 faux positif** (voir 6.1) |
+| Gitleaks (5 commits de la PR, `0dfc5eb..fb46a5b`) | **Aucune fuite** (« no leaks found »), avec 2 exceptions ciblées (voir 6.1) |
+| `web-ci`, `mobile-ci`, `desktop-ci` | Réussis (aucun fichier client modifié : jobs de build sautés) |
+| Preview Vercel (2 projets) | Constructions annulées (« Canceled by Ignored Build Step ») : aucune Preview déployée |
+
+Première exécution (commit `e2a7f86`, 13 déc.) : mêmes résultats, sauf Gitleaks en échec sur le faux
+positif décrit en 6.1 ; elle avait aussi créé deux Preview Vercel, avant la configuration de « Ignored
+Build Step » pour la branche.
 
 Les lignes non couvertes de `mfa_recovery.py` sont le client HTTP GitHub réel (`GitHubApprovalSource`,
 `_parse_time`), sa création dans `main()` et le point d'entrée `__main__` : les tests utilisent une source
@@ -153,13 +160,11 @@ simulée, aucun appel réseau n'est fait en CI.
   littéral. Deux entrées ciblées `commit:fichier:règle:ligne` dans `.gitleaksignore` (procédure de
   l'issue #22), une par commit historique (`e2a7f86` l. 257, `661be03` l. 23). Aucune règle désactivée,
   historique non réécrit ; toute autre détection reste bloquante.
-- **L'exception doit être approuvée par la revue indépendante** de la PR #213 avant fusion.
+- **Les deux exceptions doivent être approuvées par la revue indépendante** de la PR #213 avant fusion.
 
 ### 6.2 Limites de validation
 
 - Campagne locale de la suite complète **inachevée** : la suite complète n'est validée que par la CI.
-- Contrôles CI des commits de correction (`661be03`, `ebcda53` et suivants) : **à relancer** ; résultats
-  définitifs à consigner ici.
 - **Aucun essai réel** de la procédure contre GitHub ni contre la base de production : ce sera la première
   exécution autorisée (section 5), précédée d'une vérification seule.
 - Gitleaks n'a pas pu être exécuté en local (outil absent du poste).
